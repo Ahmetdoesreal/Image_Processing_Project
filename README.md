@@ -3,9 +3,9 @@
 Image Spatter is a local image-inspection project. It compares JPEG recompression differences, highlights possible repeated regions, maps local noise variation, and shows metadata clues about capture and editing.
 
 - **Jupyter demo** · [Run the notebook](Image_Spatter_Demo.ipynb) to follow the ELA calculation and try the shared Python engine.
-- **Interactive desktop app** · Open images, compare two JPEG qualities, inspect copy-move candidates, noise patterns, and metadata, and save a PNG comparison.
+- **Interactive desktop app** · Use the ELA comparison for a quick check or switch to Forensics Studio to try additional tools in linked split and quad views.
 
-**[Watch the Desktop 1.3 GIF walkthrough](ELECTRON_DEMO.md)** · [Candidate changes](CANDIDATE_CHANGES.md)
+**[Forensics Studio guide and GIF](STUDIO_GUIDE.md)** · [ELA comparison GIF walkthrough](ELECTRON_DEMO.md) · [Candidate changes](CANDIDATE_CHANGES.md)
 
 ## Desktop application
 
@@ -28,7 +28,11 @@ IMAGE_SPATTER_PYTHON="$HOME/anaconda3/envs/imagepr_env/bin/python" \
   npx --yes --package=node@22 -c 'npm --prefix desktop start'
 ```
 
-### Analyze an image
+### Forensics Studio
+
+Choose **Forensics Studio** in the **Workspace** menu. Each tool shows a short explanation and tips for reading the result. The [Studio guide](STUDIO_GUIDE.md) walks through every tool, explains the controls, and compares the two copy-move methods on eight controlled examples.
+
+### ELA comparison
 
 1. Choose **Open image** or use the bundled **Control** and **Controlled edit** samples.
 2. Set **JPEG A** and **JPEG B**, then select **Compare** to recompute the ELA maps. Drag any zoomed panel or use the arrow keys to pan all three. **Show overlay** and **Opacity** blend the heatmap with the input.
@@ -65,7 +69,7 @@ The **Custom image** section runs independently. Set `custom_image_path` to a lo
 
 The notebook’s **Compare İrem’s examples** section runs the six bundled JPEG, WebP, and AVIF examples at quality 80 using a shared color scale. Adjust `example_filenames` to select a subset. It saves plots to `outputs/irem_examples/`. The [full report](data/iremimg/outputs/index.html) includes additional JPEG qualities and left/right views.
 
-Sections 10 and 11 use the same copy-move, metadata, and noise routines as Electron. Section 10 marks potential copies on the bundled edited JPEG. Section 11 compares a synthetic noisy patch with its flat background using the same noise scale as the desktop app.
+Sections 10 and 11 use the same copy-move, metadata, and noise routines as Electron. Section 10 marks potential copies on the bundled edited JPEG. Section 11 compares a synthetic noisy patch with its flat background using the same noise scale as the desktop app. Section 12 demonstrates the Studio engine, including histograms, brightness changes, color components, and the two copy-move methods.
 
 ELA visualizes mean absolute differences across three color channels after recompression. For non-JPEG inputs it displays differences introduced by conversion to JPEG. Ordinary texture and sharp edges can produce large values. The known mask in the controlled demo marks the patch placement from the experiment. [Forensically’s ELA explanation](https://29a.ch/photo-forensics/#error-level-analysis)
 
@@ -75,7 +79,7 @@ ELA visualizes mean absolute differences across three color channels after recom
 |---|---|
 | [Technical report](academic/REPORT.md) and [evaluation data](academic/evaluation.csv) | Controlled academic ELA experiment and measured quality comparison |
 | [Class presentation](academic/presentation.html) | Offline slides with keyboard navigation |
-| [V2 guided notebook](Image_Spatter_Demo_V2_Anlatimli.ipynb) | Narrated version of the notebook experiment with its own output directory |
+| [Guided ELA notebook (revision 2)](Image_Spatter_Demo_V2_Anlatimli.ipynb) | Narrated version of the notebook experiment with its own output directory |
 | [V3 HTML demo](Image_Spatter_V3_Sade_Anlatim.html) | Standalone visual explanation with quality and opacity controls |
 | [V1 project overview](Image_Spatter_V1_Proje_Anlatimi.ipynb) | Original scope, architecture, schedule, and presentation notes |
 | [Compositor experiments](Image_Spatter_Compositor_Denemeleri.ipynb) | Layer renders and full-resolution ELA comparisons |

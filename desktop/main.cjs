@@ -44,16 +44,8 @@ ipcMain.handle('image:sample', (event, sample) => {
   return path.basename(selectedPath);
 });
 
-ipcMain.handle('image:analyze', async (event, qualities) => {
-  checkSender(event);
-  if (!selectedPath) throw new Error('Open an image first.');
-  if (!Array.isArray(qualities) || qualities.length !== 2
-      || !qualities.every((quality) => Number.isInteger(quality) && quality >= 1 && quality <= 100)) {
-    throw new Error('Both JPEG qualities must be integers between 1 and 100.');
-  }
-
+async function analyzeImage(args) {
   const python = process.env.IMAGE_SPATTER_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
-  const args = ['-m', 'image_spatter', selectedPath, ...qualities.map(String)];
   try {
     const { stdout } = await runFile(python, args, {
       cwd: projectDir,
@@ -69,6 +61,22 @@ ipcMain.handle('image:analyze', async (event, qualities) => {
     }
     throw new Error(error.stderr?.trim().split('\n').at(-1) || 'Analysis did not complete.');
   }
+}
+
+ipcMain.handle('image:analyze', async (event, qualities) => {
+  checkSender(event);
+  if (!selectedPath) throw new Error('Open an image first.');
+  if (!Array.isArray(qualities) || qualities.length !== 2
+      || !qualities.every((quality) => Number.isInteger(quality) && quality >= 1 && quality <= 100)) {
+    throw new Error('Both JPEG qualities must be integers between 1 and 100.');
+  }
+  return analyzeImage(['-m', 'image_spatter', selectedPath, ...qualities.map(String)]);
+});
+
+ipcMain.handle('image:studio', async (event) => {
+  checkSender(event);
+  if (!selectedPath) throw new Error('Open an image first.');
+  return analyzeImage(['-m', 'image_spatter.studio', selectedPath]);
 });
 
 ipcMain.handle('image:saveComparison', async (event, bytes) => {

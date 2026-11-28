@@ -1,7 +1,6 @@
 """Emit Image Spatter comparison previews and measurements as JSON."""
 
 import argparse
-import base64
 import json
 import sys
 from pathlib import Path
@@ -15,25 +14,9 @@ from .duplicates import detect_duplicates
 from .ela import decode_image, ela_channel_sum
 from .metadata import read_metadata
 from .noise import NOISE_DISPLAY_MAX, noise_map
+from .previews import png_data, preview
 
-PREVIEW_EDGE = 1200
 DISPLAY_MAX = 20
-
-
-def preview(image):
-    height, width = image.shape[:2]
-    scale = min(1, PREVIEW_EDGE / max(height, width))
-    if scale < 1:
-        size = (max(1, round(width * scale)), max(1, round(height * scale)))
-        return cv2.resize(image, size, interpolation=cv2.INTER_AREA)
-    return image
-
-
-def png_data(image):
-    success, encoded = cv2.imencode(".png", image, [cv2.IMWRITE_PNG_COMPRESSION, 1])
-    if not success:
-        raise OSError("Could not create the preview.")
-    return "data:image/png;base64," + base64.b64encode(encoded).decode("ascii")
 
 
 def noise_preview(image):

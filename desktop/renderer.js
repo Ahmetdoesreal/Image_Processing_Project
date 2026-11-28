@@ -38,9 +38,12 @@ function syncView() {
   panHint.hidden = !zoomed;
   resetView.disabled = !zoomed;
   zoom.disabled = !lastResult;
-  overlay.disabled = !lastResult;
-  opacity.disabled = !lastResult || !overlay.checked;
-  gallery.style.setProperty('--opacity', overlay.checked ? opacity.value / 100 : 1);
+  const hasLayer = Boolean(gallery.querySelector('.heatmap:not([hidden]), .studio-markers'));
+  overlay.disabled = !hasLayer;
+  opacity.disabled = !hasLayer || !overlay.checked;
+  const layerOpacity = overlay.checked ? opacity.value / 100 : 1;
+  gallery.style.setProperty('--opacity', layerOpacity);
+  gallery.style.setProperty('--marker-opacity', overlay.checked ? layerOpacity : null);
   gallery.style.setProperty('--zoom', scale);
   gallery.style.setProperty('--pan-x', `${panX * 100}%`);
   gallery.style.setProperty('--pan-y', `${panY * 100}%`);
@@ -77,9 +80,9 @@ function panel(title, original, result) {
     source.alt = '';
     const heatmap = figure.querySelector('.heatmap');
     heatmap.src = result.heatmap;
-    heatmap.alt = title + ' ELA map';
+    heatmap.alt = title;
     heatmap.hidden = false;
-    figure.querySelector('.metrics').textContent = resultMetrics(result);
+    figure.querySelector('.metrics').textContent = result.caption ?? resultMetrics(result);
   }
   return figure;
 }
@@ -104,7 +107,7 @@ async function run(selectImage) {
     lastResult = undefined;
     gallery.replaceChildren();
     clearFindings();
-    syncView();
+    renderWorkspace();
     if (!qualities.every((quality) => Number.isInteger(quality) && quality >= 1 && quality <= 100)) {
       showStatus('Enter JPEG qualities between 1 and 100.', true);
       return;
@@ -112,19 +115,13 @@ async function run(selectImage) {
     showStatus('Analyzing…');
     const result = await window.imageSpatter.analyze(qualities);
     lastResult = result;
-    gallery.style.setProperty('--image-ratio', result.width / result.height);
-    gallery.replaceChildren(
-      panel('Input', result.preview),
-      ...result.results.map((item) => panel(`JPEG quality ${item.quality}`, result.preview, item)),
-    );
-    renderFindings(result, gallery.querySelector(".picture-content"));
-    syncView();
+    renderWorkspace();
     showStatus(resultSummary(result));
   } catch (error) {
     lastResult = undefined;
     gallery.replaceChildren();
     clearFindings();
-    syncView();
+    renderWorkspace();
     showStatus(errorText(error), true);
   } finally {
     setBusy(false);

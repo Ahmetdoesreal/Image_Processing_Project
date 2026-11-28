@@ -9,12 +9,13 @@
   <script defer src="comparison-export.js"></script>
   <script defer src="forensics.js"></script>
   <script defer src="renderer.js"></script>
+  <script defer src="studio.js"></script>
 </head>
 <body>
   <header>
     <div>
       <h1>Image Spatter</h1>
-      <p>Inspect JPEG recompression differences</p>
+      <p>Explore clues in digital images</p>
     </div>
     <button id="open" class="primary" type="button">Open image</button>
   </header>
@@ -32,6 +33,9 @@
         <label>JPEG B <input id="quality-b" type="number" min="1" max="100" required value="95"></label>
         <button id="analyze" type="submit">Compare</button>
       </form>
+      <label>Workspace
+        <select id="workspace"><option value="comparison">ELA comparison</option><option value="studio">Forensics Studio</option></select>
+      </label>
       <button id="save" type="button" disabled>Save PNG</button>
     </section>
     <section class="inspection" aria-label="Image and ELA results">
@@ -47,15 +51,49 @@
           <label>Opacity <input id="opacity" aria-label="Overlay opacity" type="range" min="0" max="100" value="65" disabled></label>
         </div>
       </div>
-      <p id="pan-hint" hidden>Drag any panel or use the arrow keys to pan all three.</p>
-      <div id="viewport" class="viewport" tabindex="0" aria-label="Image comparison" aria-describedby="pan-hint">
-        <div id="gallery" class="gallery"></div>
+      <section id="studio-controls" aria-label="Studio settings" hidden>
+        <div class="studio-settings">
+          <label>Tool <select id="studio-tool" aria-describedby="tool-guide"></select></label>
+          <label>Layout
+            <select id="studio-layout"><option value="split">Split view</option><option value="quad">Quad view</option></select>
+          </label>
+          <button id="studio-retry" type="button" hidden>Retry Studio analysis</button>
+        </div>
+        <p id="tool-guide"></p>
+        <p id="studio-status" role="status"></p>
+        <div id="level-settings" class="studio-settings" hidden>
+          <label>Black point <input id="level-black" type="range" min="0" max="254" value="0"></label>
+          <label>White point <input id="level-white" type="range" min="1" max="255" value="255"></label>
+          <output id="level-values" for="level-black level-white"></output>
+        </div>
+        <div id="pca-settings" class="studio-settings" hidden>
+          <label>Color component <select id="pca-axis"><option value="0">1 · Most variation</option><option value="1">2</option><option value="2">3 · Least variation</option></select></label>
+        </div>
+      </section>
+      <p id="pan-hint" hidden>Drag any panel or use the arrow keys to pan the images together.</p>
+      <div class="studio-workarea">
+        <div id="viewport" class="viewport" tabindex="0" aria-label="Image comparison" aria-describedby="pan-hint">
+          <div id="gallery" class="gallery"></div>
+        </div>
+        <div class="studio-details">
+          <section id="histogram-panel" class="finding studio-detail" aria-label="Histogram results" hidden>
+            <label>Channel <select id="histogram-channel"><option>Brightness</option><option>Red</option><option>Green</option><option>Blue</option></select></label>
+            <canvas id="histogram-plot" width="768" height="160" aria-label="Pixel count by intensity from 0 to 255"></canvas>
+            <label>Intensity to inspect <input id="histogram-bin" type="range" min="0" max="255" value="128"></label>
+            <output id="histogram-value" for="histogram-bin"></output>
+          </section>
+          <section id="jpeg-panel" class="finding studio-detail" aria-label="JPEG settings" hidden></section>
+          <section id="pixel-panel" class="studio-detail" aria-label="Pixel inspector" hidden>
+            <canvas id="pixel-loupe" width="90" height="90" aria-label="Enlarged pixel neighborhood"></canvas>
+            <output id="pixel-readout"></output>
+          </section>
+        </div>
       </div>
-      <footer><span class="legend" aria-hidden="true"></span><span>ELA color scale 0–20</span><span>Brighter areas have larger pixel differences.</span></footer>
+      <footer id="ela-legend"><span class="legend" aria-hidden="true"></span><span>ELA color scale 0–20</span><span>Brighter areas have larger pixel differences.</span></footer>
     </section>
     <section id="evidence" class="evidence" aria-label="Image analysis clues" hidden>
-      <div class="finding">
-        <div><h2>Copy-move detection</h2><p id="duplicate-status"></p></div>
+      <div class="finding" id="duplicate-panel">
+        <div><h2>Copy-move detection</h2><p>This looks for matching details in different parts of the same image.</p><p id="duplicate-status"></p></div>
         <label class="check"><input id="show-duplicates" type="checkbox" checked> Show matches on input</label>
       </div>
       <details class="finding" id="noise-panel">

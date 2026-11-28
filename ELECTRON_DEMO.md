@@ -1,5 +1,7 @@
 # Image Spatter Electron demo
 
+See the [Forensics Studio guide and GIF](STUDIO_GUIDE.md) for the V2 workspace and tools.
+
 Recorded in Desktop 1.3. The walkthrough uses the bundled control and edited images, plus synthetic noise and metadata fixtures.
 
 ## Compare JPEG qualities

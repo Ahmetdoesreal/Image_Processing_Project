@@ -60,7 +60,7 @@ function addRegionMarkers(image, pairs) {
 }
 
 function renderFindings({ duplicates, metadata, noise, preview }, image) {
-  addRegionMarkers(image, duplicates);
+  if (image) addRegionMarkers(image, duplicates);
   duplicateToggle.disabled = duplicates.length === 0;
   duplicateStatus.textContent = duplicates.length
     ? `${duplicates.length} candidate ${duplicates.length === 1 ? 'pair' : 'pairs'} · ${duplicates.map((pair) => pair.matches).join(', ')} matching features per pair. Repeated textures can also match.`

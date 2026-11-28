@@ -11,6 +11,7 @@ This branch contains a [Jupyter demo](Image_Spatter_Demo.ipynb) and an [interact
 | GIF walkthrough · `d69666e` | Recorded the desktop workflow and linked it from the README. |
 | Desktop 1.2 | Localized the current interface and teaching text to English, added copy-move candidates and metadata provenance highlights, and added focused tests. |
 | Desktop 1.3 | Added a local noise-residual map and notebook experiment, clarified the Copy-move detection panel, and tested a rotated pasted patch. Refreshed the notebook outputs and recorded the full 1.3 walkthrough, including the noise panel. |
+| Desktop 2.0 | Added Forensics Studio with linked split and quad views, a second copy-move method and benchmark, level sweep, brightness gradients, color components, histogram, pixel inspection, and JPEG settings. Added plain-language guidance in the app, a [Studio guide and GIF](STUDIO_GUIDE.md), and a runnable Studio section in the main notebook. |
 
 ## Snapshot from the shared-engine milestone
 
