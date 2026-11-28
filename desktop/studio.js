@@ -46,22 +46,22 @@ function setStudioImage(result) {
   previewPixels = undefined;
 }
 
-function loadStudio() {
+async function loadStudio() {
   if (!studioImage || studioData || studioRequest || studioError) return;
   const image = studioImage;
-  studioRequest = window.imageSpatter.studio().then((data) => {
+  studioRequest = window.imageSpatter.studio();
+  try {
+    const data = await studioRequest;
+    // The user may have opened a new image while Python was working.
     if (studioImage === image) studioData = data;
-  }).catch((error) => {
+  } catch (error) {
     if (studioImage === image) studioError = errorText(error);
-  }).finally(() => {
-    if (studioImage !== image) return;
-    studioRequest = undefined;
-    if (workspace.value === 'studio') renderWorkspace();
-  });
-}
-
-function writePixelInfo(text) {
-  pixelReadout.textContent = text;
+  } finally {
+    if (studioImage === image) {
+      studioRequest = undefined;
+      if (workspace.value === 'studio') renderWorkspace();
+    }
+  }
 }
 
 function makePreviewPixels(result) {
@@ -91,10 +91,12 @@ function refreshLevels() {
   const ctx = displayCanvas.getContext('2d');
   const adjusted = ctx.createImageData(previewPixels.width, previewPixels.height);
   const values = previewPixels.data;
+  const range = high - low;
+  // Canvas stores each pixel as red, green, blue and alpha. It clips values to 0–255.
   for (let i = 0; i < values.length; i += 4) {
-    adjusted.data[i] = (values[i] - low) * 255 / (high - low);
-    adjusted.data[i + 1] = (values[i + 1] - low) * 255 / (high - low);
-    adjusted.data[i + 2] = (values[i + 2] - low) * 255 / (high - low);
+    adjusted.data[i] = (values[i] - low) * 255 / range;
+    adjusted.data[i + 1] = (values[i + 1] - low) * 255 / range;
+    adjusted.data[i + 2] = (values[i + 2] - low) * 255 / range;
     adjusted.data[i + 3] = 255;
   }
   ctx.putImageData(adjusted, 0, 0);
@@ -111,15 +113,18 @@ function plotHistogram() {
   const { width, height } = histogramPlot;
   const peak = Math.max(...counts);
   ctx.clearRect(0, 0, width, height);
+  const barWidth = width / counts.length;
   ctx.fillStyle = '#5b4a34';
-  ctx.fillRect(selected * 3, 0, 3, height);
+  ctx.fillRect(selected * barWidth, 0, barWidth, height);
   ctx.fillStyle = colors[channel];
   for (const [index, count] of counts.entries()) {
     const bar = count / peak * height;
-    ctx.fillRect(index * 3, height - bar, 3, bar);
+    ctx.fillRect(index * barWidth, height - bar, barWidth, bar);
   }
   const total = counts.reduce((sum, count) => sum + count, 0);
-  byId('histogram-value').value = `${channel} ${selected} · ${formatNumber.format(counts[selected])} pixels · ${formatNumber.format(counts[selected] * 100 / total)}%`;
+  const pixelCount = formatNumber.format(counts[selected]);
+  const share = formatNumber.format(counts[selected] * 100 / total);
+  byId('histogram-value').value = `${channel} ${selected} · ${pixelCount} pixels · ${share}%`;
 }
 
 function showJpegSettings() {
@@ -193,18 +198,7 @@ function studioPanel(key, result) {
   }
 }
 
-function renderWorkspace() {
-  const result = lastResult;
-  const studio = workspace.value === 'studio';
-  setStudioImage(result);
-  byId('studio-controls').hidden = !studio;
-  save.textContent = studio ? 'Save ELA PNG' : 'Save PNG';
-  gallery.classList.toggle('studio', studio);
-  viewport.classList.toggle('studio', studio);
-  gallery.classList.toggle('hide-duplicates', !studio && !duplicateToggle.checked);
-  gallery.dataset.layout = studio ? studioLayout.value : 'comparison';
-
-  const tool = studioTool.value;
+function renderStudioControls(tool, result, studio) {
   byId('tool-guide').textContent = studioTools.get(tool)[1];
   byId('level-settings').hidden = !studio || tool !== 'levels' || !result;
   byId('pca-settings').hidden = !studio || tool !== 'pca' || !studioData;
@@ -213,7 +207,7 @@ function renderWorkspace() {
   const magnifying = studio && tool === 'pixels' && Boolean(result);
   byId('pixel-panel').hidden = !magnifying;
   if (magnifying) {
-    writePixelInfo('Move over the input image to read a pixel.');
+    pixelReadout.textContent = 'Move over the input image to read a pixel.';
     pixelLoupe.getContext('2d').clearRect(0, 0, pixelLoupe.width, pixelLoupe.height);
   }
   byId('ela-legend').hidden = studio && !tool.startsWith('ela-');
@@ -223,41 +217,64 @@ function renderWorkspace() {
 
   const needsData = ['blocks', 'gradient', 'pca', 'histogram', 'jpeg'].includes(tool);
   if (studio && needsData) loadStudio();
-  studioStatus.textContent = needsData ? (studioError || (studioRequest ? 'Preparing Studio analysis…' : '')) : '';
+  const loadingMessage = studioRequest ? 'Preparing Studio analysis…' : '';
+  studioStatus.textContent = needsData ? studioError || loadingMessage : '';
   studioStatus.classList.toggle('error', Boolean(studioError));
   studioRetry.hidden = !studioError || !needsData;
-  if (!result) {
-    syncView();
-    return;
-  }
+}
 
-  gallery.style.setProperty('--image-ratio', result.width / result.height);
-  const source = panel('Input', result.preview);
-  if (studio) {
-    const extra = studioPanel(tool, result);
-    if (extra) extra.dataset.tool = tool;
-    const quad = ['ela-a', 'noise', 'features', 'ela-b']
-      .filter((key) => key !== tool).slice(0, extra ? 2 : 3);
-    const views = studioLayout.value === 'quad' ? quad.map((key) => studioPanel(key, result)) : [];
-    const figures = [source, extra, ...views].filter(Boolean);
-    gallery.replaceChildren(...figures);
-    gallery.classList.toggle('single-view', figures.length === 1);
-    if (tool === 'metadata' && evidence.hidden) {
-      renderFindings(result);
-      byId('metadata-panel').open = true;
+function renderStudioGallery(source, tool, result) {
+  const figures = [source];
+  const toolPanel = studioPanel(tool, result);
+  if (toolPanel) {
+    toolPanel.dataset.tool = tool;
+    figures.push(toolPanel);
+  }
+  if (studioLayout.value === 'quad') {
+    const companionTools = ['ela-a', 'noise', 'features', 'ela-b'];
+    for (const companion of companionTools) {
+      if (figures.length === 4) break;
+      if (companion !== tool) figures.push(studioPanel(companion, result));
     }
-    evidence.hidden = tool !== 'metadata';
-    makePreviewPixels(result);
-    refreshLevels();
-    if (tool === 'histogram') plotHistogram();
-    if (tool === 'jpeg') showJpegSettings();
-  } else {
-    gallery.classList.remove('single-view');
-    gallery.replaceChildren(
-      source,
-      ...result.results.map((item) => panel(`JPEG quality ${item.quality}`, result.preview, item)),
-    );
-    renderFindings(result, source.querySelector('.picture-content'));
+  }
+  gallery.replaceChildren(...figures);
+  gallery.classList.toggle('single-view', figures.length === 1);
+
+  if (tool === 'metadata' && evidence.hidden) {
+    renderFindings(result);
+    byId('metadata-panel').open = true;
+  }
+  evidence.hidden = tool !== 'metadata';
+  makePreviewPixels(result);
+  refreshLevels();
+  if (tool === 'histogram') plotHistogram();
+  if (tool === 'jpeg') showJpegSettings();
+}
+
+function renderWorkspace() {
+  const result = lastResult;
+  const studio = workspace.value === 'studio';
+  const tool = studioTool.value;
+  setStudioImage(result);
+  byId('studio-controls').hidden = !studio;
+  save.textContent = studio ? 'Save ELA PNG' : 'Save PNG';
+  gallery.classList.toggle('studio', studio);
+  viewport.classList.toggle('studio', studio);
+  gallery.classList.toggle('hide-duplicates', !studio && !duplicateToggle.checked);
+  gallery.dataset.layout = studio ? studioLayout.value : 'comparison';
+  renderStudioControls(tool, result, studio);
+
+  if (result) {
+    gallery.style.setProperty('--image-ratio', result.width / result.height);
+    const source = panel('Input', result.preview);
+    if (studio) {
+      renderStudioGallery(source, tool, result);
+    } else {
+      gallery.classList.remove('single-view');
+      const maps = result.results.map((item) => panel(`JPEG quality ${item.quality}`, result.preview, item));
+      gallery.replaceChildren(source, ...maps);
+      renderFindings(result, source.querySelector('.picture-content'));
+    }
   }
   syncView();
 }
@@ -266,6 +283,7 @@ gallery.addEventListener('pointermove', (event) => {
   if (workspace.value !== 'studio' || studioTool.value !== 'pixels' || !previewPixels) return;
   const picture = event.target.closest('.picture');
   if (!picture || picture.closest('figure') !== gallery.firstElementChild || drag) return;
+  // The content rectangle accounts for both zoom and pan.
   const box = picture.querySelector('.picture-content').getBoundingClientRect();
   const { width, height, data } = previewPixels;
   const x = Math.floor((event.clientX - box.left) * width / box.width);
@@ -273,12 +291,16 @@ gallery.addEventListener('pointermove', (event) => {
   if (x < 0 || x >= width || y < 0 || y >= height) return;
   const index = (y * width + x) * 4;
   const suffix = width === lastResult.width && height === lastResult.height ? 'input' : 'resized preview';
-  writePixelInfo(`x ${x}, y ${y} · RGB ${data[index]}, ${data[index + 1]}, ${data[index + 2]} · ${suffix}`);
+  const red = data[index];
+  const green = data[index + 1];
+  const blue = data[index + 2];
+  pixelReadout.textContent = `x ${x}, y ${y} · RGB ${red}, ${green}, ${blue} · ${suffix}`;
 
   const context = pixelLoupe.getContext('2d');
   const edge = 9;
-  const originX = Math.max(0, Math.min(x - 4, width - edge));
-  const originY = Math.max(0, Math.min(y - 4, height - edge));
+  const radius = Math.floor(edge / 2);
+  const originX = Math.max(0, Math.min(x - radius, width - edge));
+  const originY = Math.max(0, Math.min(y - radius, height - edge));
   const size = pixelLoupe.width / edge;
   context.imageSmoothingEnabled = false;
   context.clearRect(0, 0, pixelLoupe.width, pixelLoupe.height);

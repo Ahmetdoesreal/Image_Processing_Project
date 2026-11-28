@@ -11,9 +11,10 @@ async function decodePreview(src) {
 }
 
 async function comparisonPng(result, opacity) {
-  const [original, ...heatmaps] = await Promise.all(
-    [result.preview, ...result.results.map((entry) => entry.heatmap)].map(decodePreview),
-  );
+  const heatmapSources = result.results.map((entry) => entry.heatmap);
+  const sources = [result.preview, ...heatmapSources];
+  const images = await Promise.all(sources.map(decodePreview));
+  const original = images[0];
   const panelWidth = 460;
   const padding = 24;
   const gutter = 14;
@@ -35,7 +36,8 @@ async function comparisonPng(result, opacity) {
   const view = opacity < 1 ? ` · Overlay at ${Math.round(opacity * 100)}%` : '';
   context.fillText(`${result.format} · ${result.width} × ${result.height} pixels${view}`, padding, 66);
 
-  for (const [index, image] of [original, ...heatmaps].entries()) {
+  for (const [index, image] of images.entries()) {
+    // Panel zero is the input. Results start in the second panel.
     const resultEntry = result.results[index - 1];
     const left = padding + index * (panelWidth + gutter);
     const imageX = left + (panelWidth - width) / 2;

@@ -16,11 +16,14 @@ from .previews import png_data, preview
 
 def channel_histograms(image):
     """Count displayed 8-bit intensity levels across the full decoded image."""
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-    return {
-        name: np.bincount(channel.ravel(), minlength=256)
-        for name, channel in zip(("Red", "Green", "Blue", "Brightness"), (*cv2.split(image)[::-1], gray))
-    }
+    blue, green, red = cv2.split(image)
+    brightness = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    channels = {"Red": red, "Green": green, "Blue": blue, "Brightness": brightness}
+    histograms = {}
+    for name, channel in channels.items():
+        # Flatten the pixel grid so each value contributes to one of the 256 bins.
+        histograms[name] = np.bincount(channel.ravel(), minlength=256)
+    return histograms
 
 
 def luminance_gradient(image):
@@ -33,18 +36,22 @@ def luminance_gradient(image):
 
 def color_components(image):
     """Project colors onto axes of decreasing variation, scaled for display."""
+    # PCA works on one row of three color values per pixel.
     pixels = image.reshape(-1, 3).astype(np.float32)
     mean, vectors = cv2.PCACompute(pixels, mean=None)
     projected = cv2.PCAProject(pixels, mean, vectors)
     maps = []
     for values in projected.T:
+        # Stretch the middle 98% so a few extreme pixels do not darken the rest.
         low, high = np.percentile(values, [1, 99])
         if high - low < 0.001:
             maps.append(np.zeros(image.shape[:2], np.uint8))
             continue
         scaled = np.clip((values - low) * (255 / (high - low)), 0, 255)
         maps.append(np.rint(scaled).astype(np.uint8).reshape(image.shape[:2]))
-    maps.extend(np.zeros(image.shape[:2], np.uint8) for _ in range(3 - len(maps)))
+    # Tiny images may have fewer than three components.
+    while len(maps) < 3:
+        maps.append(np.zeros(image.shape[:2], np.uint8))
     return maps
 
 

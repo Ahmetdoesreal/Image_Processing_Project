@@ -7,6 +7,10 @@ MAX_EDGE = 1400
 MAX_FEATURES = 1800
 MIN_MATCHES = 7
 MAX_PAIRS = 4
+MIN_FEATURE_GAP = 28
+MATCH_RATIO = 0.8
+MAX_DESCRIPTOR_DISTANCE = 240
+MAX_REGION_OVERLAP = 0.2
 
 
 def _region(points, width, height):
@@ -16,11 +20,43 @@ def _region(points, width, height):
     return [left / width, top / height, (right - left) / width, (bottom - top) / height]
 
 
-def _separate(first, second):
-    x, y, w, h = first
-    a, b, c, d = second
-    overlap = max(0, min(x + w, a + c) - max(x, a)) * max(0, min(y + h, b + d) - max(y, b))
-    return overlap < 0.2 * min(w * h, c * d)
+def regions_are_separate(first, second):
+    """Allow a little overlap between two boxes in normalized image coordinates."""
+    x1, y1, width1, height1 = first
+    x2, y2, width2, height2 = second
+    overlap_width = max(0, min(x1 + width1, x2 + width2) - max(x1, x2))
+    overlap_height = max(0, min(y1 + height1, y2 + height2) - max(y1, y2))
+    smaller_area = min(width1 * height1, width2 * height2)
+    return overlap_width * overlap_height < MAX_REGION_OVERLAP * smaller_area
+
+
+def _match_features(points, descriptors):
+    # Build a mask of permitted matches so a keypoint cannot match itself or its neighbors.
+    squared_distances = ((points[:, None] - points[None, :]) ** 2).sum(axis=2)
+    mask = (squared_distances >= MIN_FEATURE_GAP ** 2).astype(np.uint8)
+    matcher = cv2.BFMatcher(cv2.NORM_L2)
+    nearest = matcher.knnMatch(descriptors, descriptors, k=2, mask=mask)
+
+    choices = {}
+    for candidates in nearest:
+        if len(candidates) != 2:
+            continue
+        best, runner_up = candidates
+        # Keep a match only if it is close and clearly better than the second choice.
+        if best.distance < MATCH_RATIO * runner_up.distance and best.distance < MAX_DESCRIPTOR_DISTANCE:
+            choices[best.queryIdx] = best.trainIdx
+
+    matches = []
+    for first, second in choices.items():
+        if first >= second or choices.get(second) != first:
+            continue
+        # Orient each pair consistently before fitting a geometric transform.
+        delta = points[second] - points[first]
+        main_axis = np.argmax(np.abs(delta))
+        if delta[main_axis] < 0:
+            first, second = second, first
+        matches.append((first, second))
+    return matches
 
 
 def detect_duplicates(image):
@@ -39,31 +75,14 @@ def detect_duplicates(image):
         return []
 
     points = np.array([point.pt for point in keypoints], dtype=np.float32)
-    # Suppress self-matches and descriptors found at the same position and scale.
-    squared_distances = ((points[:, None] - points[None, :]) ** 2).sum(axis=2)
-    mask = np.asarray(squared_distances >= 28 ** 2, dtype=np.uint8)
-    nearest = cv2.BFMatcher(cv2.NORM_L2).knnMatch(descriptors, descriptors, k=2, mask=mask)
-    choices = {
-        first.queryIdx: first.trainIdx
-        for first, second in (pair for pair in nearest if len(pair) == 2)
-        if first.distance < 0.8 * second.distance and first.distance < 240
-    }
-
-    matches = []
-    for first, second in choices.items():
-        if first >= second or choices.get(second) != first:
-            continue
-        delta = points[second] - points[first]
-        if delta[np.argmax(np.abs(delta))] < 0:
-            first, second = second, first
-        matches.append((first, second))
-
+    matches = _match_features(points, descriptors)
     if len(matches) < MIN_MATCHES:
         return []
 
     indices = np.array(matches)
     source, target = points[indices[:, 0]], points[indices[:, 1]]
     pairs = []
+    # Fit the strongest group of matches, remove it, and look for another copy.
     for _ in range(MAX_PAIRS * 2):
         if len(source) < MIN_MATCHES or len(pairs) == MAX_PAIRS:
             break
@@ -82,6 +101,6 @@ def detect_duplicates(image):
             continue
 
         region_a, region_b = _region(first, width, height), _region(second, width, height)
-        if _separate(region_a, region_b):
+        if regions_are_separate(region_a, region_b):
             pairs.append({"regions": [region_a, region_b], "matches": len(first)})
     return pairs

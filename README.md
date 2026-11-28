@@ -9,24 +9,15 @@ Image Spatter is a local image-inspection project. It compares JPEG recompressio
 
 ## Desktop application
 
-From the repository root, use Node.js 22.12 or later and Python 3.10 or later. With the course environment:
+On Linux or macOS, run this from the repository root:
 
 ```bash
-conda activate imagepr_env
-python -m pip install -r requirements.txt
-npm --prefix desktop ci
-npm --prefix desktop start
+./run.sh
 ```
 
-The setup downloads dependencies. Image analysis runs locally and works offline once installed. To select a different Python interpreter, set `IMAGE_SPATTER_PYTHON` to its executable path.
+The launcher reuses a working Python environment or sets up a local `.venv`. It installs the pinned Electron version on first use and uses Node.js 22 through npm if the system Node is too old. A fresh setup needs Python 3.10 or later with `venv`, Node.js with npm, and an internet connection to download missing packages. The app runs offline after setup. To use a specific Python environment, set `IMAGE_SPATTER_PYTHON` to the executable's absolute path.
 
-On the Ubuntu VM with system Node.js 16, run with Node.js 22 without replacing the system version:
-
-```bash
-npx --yes --package=node@22 -c 'npm --prefix desktop ci'
-IMAGE_SPATTER_PYTHON="$HOME/anaconda3/envs/imagepr_env/bin/python" \
-  npx --yes --package=node@22 -c 'npm --prefix desktop start'
-```
+On Windows, run `python -m pip install -r requirements.txt`, `npm --prefix desktop ci`, and `npm --prefix desktop start` from the repository root with Python 3.10 or later and Node.js 22.12 or later.
 
 ### Forensics Studio
 
@@ -56,12 +47,13 @@ Noise analysis subtracts a Gaussian-blurred grayscale image (σ = 1.2) and measu
 
 ## Notebook demo
 
-From the repository root:
+On Linux or macOS, run this from the repository root:
 
 ```bash
-python -m pip install -r requirements.txt
-python -m jupyterlab Image_Spatter_Demo.ipynb
+./run.sh --notebook
 ```
+
+On Windows, install `requirements.txt` in your Python environment and run `python -m jupyterlab Image_Spatter_Demo.ipynb`.
 
 Select **Run All**. The controlled experiment adds a known patch to the bundled astronaut image. Both control and edited examples receive the same final JPEG encoding. The notebook demonstrates JPEG recompression and channel differences by hand and compares its calculation with the shared [Python engine](image_spatter/ela.py).
 
@@ -72,6 +64,12 @@ The notebook’s **Compare İrem’s examples** section runs the six bundled JPE
 Sections 10 and 11 use the same copy-move, metadata, and noise routines as Electron. Section 10 marks potential copies on the bundled edited JPEG. Section 11 compares a synthetic noisy patch with its flat background using the same noise scale as the desktop app. Section 12 demonstrates the Studio engine, including histograms, brightness changes, color components, and the two copy-move methods.
 
 ELA visualizes mean absolute differences across three color channels after recompression. For non-JPEG inputs it displays differences introduced by conversion to JPEG. Ordinary texture and sharp edges can produce large values. The known mask in the controlled demo marks the patch placement from the experiment. [Forensically’s ELA explanation](https://29a.ch/photo-forensics/#error-level-analysis)
+
+## Reading the code for COM0418
+
+Start with the first six sections of the notebook. They show how to read an image, save a JPEG copy, compare pixels, and plot the result. The [ELA implementation](image_spatter/ela.py) uses the same steps. The academic report describes the controlled comparison used to check them. [Report](academic/REPORT.md)
+
+The optional Studio tools follow the same pattern. Read the [Python analysis tools](image_spatter/studio.py) for array operations and start with the [feature-based method](image_spatter/duplicates.py) or the [block-based method](image_spatter/block_clones.py) to see how matching details become paired boxes. Electron calls the Python commands and displays the returned measurements and preview images.
 
 ## Reports and teaching materials
 

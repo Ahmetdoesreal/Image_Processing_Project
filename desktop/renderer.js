@@ -30,6 +30,7 @@ function showStatus(message, isError = false) {
 
 function syncView() {
   const scale = zoomScale();
+  // Keep the pan within the extra image area created by zooming in.
   const limit = (scale - 1) / 2;
   panX = Math.max(-limit, Math.min(limit, panX));
   panY = Math.max(-limit, Math.min(limit, panY));
@@ -155,6 +156,7 @@ gallery.addEventListener('pointerdown', (event) => {
 
 gallery.addEventListener('pointermove', (event) => {
   if (drag?.id !== event.pointerId) return;
+  // Store movement as a fraction of panel size so differently sized panels stay aligned.
   panX += (event.clientX - drag.x) / drag.width;
   panY += (event.clientY - drag.y) / drag.height;
   drag.x = event.clientX;

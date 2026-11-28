@@ -19,9 +19,10 @@ let window;
 let selectedPath;
 
 function checkSender(event) {
-  if (event.sender !== window?.webContents
-      || event.senderFrame !== window.webContents.mainFrame
-      || event.senderFrame.url !== indexURL) {
+  // Accept requests only from the Electron page that owns the image picker.
+  const appFrame = window?.webContents.mainFrame;
+  if (!appFrame || event.senderFrame !== appFrame || appFrame.url !== indexURL
+      || event.sender !== window.webContents) {
     throw new Error('This request must come from the application window.');
   }
 }
@@ -57,7 +58,7 @@ async function analyzeImage(args) {
     return JSON.parse(stdout);
   } catch (error) {
     if (error.code === 'ENOENT' || /ModuleNotFoundError/.test(error.stderr || '')) {
-      throw new Error('Activate the imagepr_env Python environment or set IMAGE_SPATTER_PYTHON.');
+      throw new Error('Start with ./run.sh or set IMAGE_SPATTER_PYTHON to a configured environment.');
     }
     throw new Error(error.stderr?.trim().split('\n').at(-1) || 'Analysis did not complete.');
   }
@@ -102,6 +103,7 @@ ipcMain.handle('image:saveComparison', async (event, bytes) => {
     throw new Error('Choose a different filename to protect the input image.');
   }
 
+  // Write a complete PNG before moving it into the location the user chose.
   const staging = await mkdtemp(path.join(path.dirname(result.filePath), '.image-spatter-'));
   try {
     const temporaryPng = path.join(staging, 'comparison.png');

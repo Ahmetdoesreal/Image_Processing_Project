@@ -6,7 +6,7 @@ from PIL import ExifTags
 
 MAX_FIELDS = 256
 MAX_VALUE_LENGTH = 256
-LINKS = {int(tag) for tag in (ExifTags.IFD.Exif, ExifTags.IFD.GPSInfo, ExifTags.IFD.Interop)}
+EXIF_DIRECTORY_TAGS = {int(tag) for tag in (ExifTags.IFD.Exif, ExifTags.IFD.GPSInfo, ExifTags.IFD.Interop)}
 CAMERA_FIELDS = {
     "make", "model", "lensmake", "lensmodel", "bodyserialnumber", "lensserialnumber",
     "fnumber", "exposuretime", "isospeedratings", "photographicsensitivity", "focallength",
@@ -83,7 +83,7 @@ def read_metadata(image):
     try:
         exif = image.getexif()
         for tag, value in exif.items():
-            if tag not in LINKS:
+            if tag not in EXIF_DIRECTORY_TAGS:
                 add("EXIF", ExifTags.TAGS.get(tag, f"Tag 0x{tag:04X}"), value)
         for ifd, table, source in (
             (ExifTags.IFD.Exif, ExifTags.TAGS, "EXIF"),
@@ -104,6 +104,7 @@ def read_metadata(image):
         add("Image", "Comment", value)
 
     def xmp_rows(node, key="", depth=0, ancestry=()):
+        # XMP groups related fields in nested dictionaries and lists.
         if depth > 8 or len(rows) == MAX_FIELDS:
             return
         if isinstance(node, dict):
@@ -121,7 +122,12 @@ def read_metadata(image):
         warnings.append("Some XMP fields could not be read.")
 
     priority = {"Known editor": 0, "Edit history": 0, "Derived asset": 0, "Camera information": 1}
-    rows.sort(key=lambda row: (priority.get(row["flag"], 2 if row["flag"] else 3), row["source"], row["name"]))
+    def field_order(row):
+        flag = row["flag"]
+        flag_rank = priority.get(flag, 2 if flag else 3)
+        return flag_rank, row["source"], row["name"]
+
+    rows.sort(key=field_order)
     if len(rows) == MAX_FIELDS:
         warnings.append(f"Only the first {MAX_FIELDS} metadata fields are displayed.")
     return {"fields": rows, "warnings": warnings}

@@ -22,7 +22,8 @@ DISPLAY_MAX = 20
 def noise_preview(image):
     values = noise_map(image)
     median, p95 = np.percentile(values, (50, 95))
-    intensity = np.rint(np.minimum(preview(values), NOISE_DISPLAY_MAX) * (255 / NOISE_DISPLAY_MAX)).astype(np.uint8)
+    clipped = np.minimum(preview(values), NOISE_DISPLAY_MAX)
+    intensity = np.rint(clipped * (255 / NOISE_DISPLAY_MAX)).astype(np.uint8)
     heatmap = cv2.applyColorMap(intensity, cv2.COLORMAP_VIRIDIS)
     return {
         "median": float(median),
@@ -43,9 +44,12 @@ def analyze(path, qualities):
         start = perf_counter()
         difference = ela_channel_sum(image, quality)
         elapsed_ms = (perf_counter() - start) * 1000
+        # There are 766 possible sums from 0 through 765. Count the pixels
+        # at each sum to find P95 without sorting every pixel.
         histogram = np.bincount(difference.ravel(), minlength=766)
         rank = int(np.ceil(0.95 * difference.size))
-        p95 = np.searchsorted(np.cumsum(histogram), rank) / 3
+        cumulative_counts = np.cumsum(histogram)
+        p95 = np.searchsorted(cumulative_counts, rank) / 3
         scaled = np.minimum(preview(difference), 3 * DISPLAY_MAX)
         intensity = np.round(scaled * (255 / (3 * DISPLAY_MAX))).astype(np.uint8)
         heatmap = cv2.applyColorMap(intensity, cv2.COLORMAP_INFERNO)

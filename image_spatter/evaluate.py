@@ -29,7 +29,8 @@ def auc_inside_mask(scores, mask):
     inside = np.bincount(scores[mask], minlength=766)
     outside = np.bincount(scores[~mask], minlength=766)
     # Count lower-scoring outside pixels and award half credit for ties.
-    pairs = inside @ (np.cumsum(outside) - 0.5 * outside)
+    lower_or_half_tied = np.cumsum(outside) - 0.5 * outside
+    pairs = inside @ lower_or_half_tied
     return pairs / (inside.sum() * outside.sum())
 
 
@@ -39,10 +40,10 @@ def evaluate(source):
     patch = source[340:420, 130:210]
     for x, y in POSITIONS:
         edited = base.copy()
-        edited[y:y+80, x:x+80] = patch
+        edited[y:y + 80, x:x + 80] = patch
         edited = jpeg_roundtrip(edited, 95)
         mask = np.zeros(source.shape[:2], dtype=bool)
-        mask[y:y+80, x:x+80] = True
+        mask[y:y + 80, x:x + 80] = True
         for quality in QUALITIES:
             control_ela, control_ms = timed_ela(control, quality)
             edited_ela, edited_ms = timed_ela(edited, quality)
