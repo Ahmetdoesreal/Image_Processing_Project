@@ -1,0 +1,65 @@
+[
+  {
+    "id": "edited",
+    "label": "Astronaut badge",
+    "box": [0.755, 0.073, 0.926, 0.246],
+    "hint": "Look near the top-right corner, in front of the rocket.",
+    "answer": "The round badge from the astronaut’s suit was copied into the upper-right corner. The earlier picture shows the rocket clearly in that spot."
+  },
+  {
+    "id": "tennis",
+    "label": "Tennis return",
+    "box": [0.045, 0.08, 0.91, 0.82],
+    "hint": "Look at the crowd behind the player and the patches of flat color on her arm.",
+    "answer": "The crowd turned into a blur. The shadows on the player’s face and arms became flat patches of color with hard edges."
+  },
+  {
+    "id": "park-wall",
+    "label": "Park wall",
+    "box": [0.052, 0.482, 0.459, 0.693],
+    "hint": "Look at the bare rectangle on the wall to the left of the tree in the middle.",
+    "answer": "A pale rectangle covers the graffiti on the left wall. The bicycle on the other side of the photo was also removed. This close-up shows the wall."
+  },
+  {
+    "id": "overcast-street",
+    "label": "Overcast street",
+    "box": [0, 0, 1, 0.338],
+    "hint": "Look above the hills. Follow the line between the hills and the sky.",
+    "answer": "The bright sky was darkened across the top of the photo. Switch between the crops and watch the brightness above the ridge."
+  },
+  {
+    "id": "roofline",
+    "label": "Rooftop skyline",
+    "box": [0.697, 0.043, 0.943, 0.312],
+    "hint": "Look above the roof at the right edge of the photo.",
+    "answer": "A dark rectangular building was added behind the roof. The earlier picture shows sky in that space."
+  },
+  {
+    "id": "hilltop",
+    "label": "Hilltop church",
+    "box": [0.405, 0.159, 0.563, 0.384],
+    "hint": "Follow the church roof up against the sky.",
+    "answer": "The pointed church tower was removed. The building still looks plausible because the missing part was covered with sky."
+  },
+  {
+    "id": "park",
+    "label": "Park path",
+    "box": [0.802, 0.7, 0.976, 0.899],
+    "hint": "Look at the foot of the large tree near the right edge.",
+    "answer": "The bicycle leaning against the tree was removed. Compare the wheels and frame in Before with the grass and tree trunk in After."
+  },
+  {
+    "id": "mountain-town",
+    "label": "Mountain town",
+    "box": [0.578, 0.601, 0.638, 0.716],
+    "hint": "Look on the right half of the turquoise house, just below its roof.",
+    "answer": "A door from another image was added to the turquoise house. The other doors make the added one easy to overlook."
+  },
+  {
+    "id": "courtyard",
+    "label": "Church courtyard",
+    "box": [0.766, 0.879, 0.874, 1],
+    "hint": "Look at the bottom edge of the stone steps on the right.",
+    "answer": "Small cracks and marks on the lower-right steps were retouched. In Same spot view, watch just above the bottom edge as you switch to After."
+  }
+]

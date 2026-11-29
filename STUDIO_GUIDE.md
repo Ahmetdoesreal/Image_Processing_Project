@@ -4,10 +4,18 @@ Open an image or choose **Controlled edit** from **Sample**, then switch **Works
 
 ![The Studio marks a copied badge, compares it with an earlier file, and demonstrates keyboard controls and raw metadata.](docs/electron-demo/studio-tools.gif)
 
+## Start with practice
+
+Select **Start practice** in the app. The first exercise shows a badge pasted in front of a rocket. **Show hint** dims the rest of the photo and points to the affected area. **Reveal change** enlarges that area in both files and explains what to look for. Choose **Same spot** and use **Space** on the focused photo, or click **Show Before** or **Show After**. Each switch keeps the exact same crop in view.
+
+![Practice opens the astronaut example, outlines the changed region, and switches between matching close-ups of the rocket and the pasted badge.](docs/electron-demo/practice.gif)
+
+Use **Next** to progress from clearly visible changes to small edits such as the door in **Mountain town** and the blurred step edges in **Church courtyard**. **Back to analysis** returns to your open image.
+
 ## Inspect a possible edit
 
 1. Look at **Edit clues**. Start with the marked pair, if present. When both copy-move tests agree, the view gives that pair the labels **1A** and **1B**. Look at both boxes. Two identical windows or logos can turn up in these tests.
-2. If you have a trusted earlier file, choose **Compare with earlier copy**, then **Choose earlier image**. The images need the same size and framing. Black in the map means the colors match. Yellow marks the largest changes. A JPEG save can make tiny changes across the image. The readout also counts pixels that changed by at least 16 color levels on a scale of 0–255. This is a way to separate larger differences from small ones. For **Controlled edit** or a published sample, select **Use sample original**.
+2. If you have a trusted earlier file, choose **Compare with earlier copy**, then **Choose earlier image**. The images need the same size and framing. Black in the map means the colors match. Yellow marks the largest changes. A JPEG save can make tiny changes across the image. The readout also counts pixels that changed by at least 16 color levels on a scale of 0–255. This is a way to separate larger differences from small ones. For **Controlled edit** or a published sample, select **Use sample original**. Choose **Same spot** to switch versions while keeping your zoom and position.
 3. Use **Read file notes** to check whether the file names an editor or records a processing step. **Show raw metadata** switches to the file’s stored fields and values, including tag IDs and available XMP text. Large values and binary fields show a preview. The file can contain private details such as location, so check the raw view before sharing a screenshot. [Pillow image format metadata](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html)
 
 ## Try a published edit
@@ -23,6 +31,7 @@ Use **Tab** to move forward through controls and **Shift + Tab** to move back. P
 | **Histogram** | Tab to the level slider. **←/→** change the level by one and **Shift + ←/→** change it by ten. **Home/End** jump to 0 or 255. You can also type a level or click a bar. The percentage is the share of pixels at the selected level. |
 | **Zoom (%)** and **Fit** | Type any full percent from 100 to 300. At 175, the image is 1.75 times its fitted size. **Fit** returns to 100. Focus the image area and use the arrows to move all zoomed views together. |
 | **Show overlay** and **Opacity (%)** | Check **Show overlay**, then type a value or use the slider. At 0% you see the photo by itself. At 100% you see the full analysis layer. The control also fades copy-move boxes. |
+| **Contrast magnifier** | Shows the selected area normally and with nearby light and dark differences amplified. | Point at a seam or focus the input and use the arrows. Compare the same edge in both crops. Grain and regular edges can also stand out. [OpenCV local contrast](https://docs.opencv.org/4.10.0/d5/daf/tutorial_py_histogram_equalization.html) |
 | **Magnifier and pixel inspector** | Focus the image area and move one pixel with the arrows. Hold **Shift** to move ten. You can also point at the picture. |
 | **Level sweep** | Type the black and white points or use their sliders. The white point stays above the black point. |
 | **Split view** and **Quad view** | Use Split for the main image and a result. Use Quad to check the same area across four views. |

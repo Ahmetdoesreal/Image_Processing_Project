@@ -75,6 +75,11 @@ const studioTools = new Map([
     'Count pixels at each brightness or color level. Low values go on the left. High values go on the right.',
     'Choose Brightness and try level 128. If the readout says 2% of image, 2 out of every 100 pixels have that exact brightness.',
   ]],
+  ['contrast', [
+    'Contrast magnifier',
+    'Look at the same small area twice. The second view makes nearby light and dark details easier to tell apart.',
+    'Point at the edge of an object or focus the picture and move with the arrow keys. Look for a thin line or sudden change in texture.',
+  ]],
   ['pixels', [
     'Magnifier and pixel inspector',
     'Look at one tiny square in the image and the squares around it. RGB gives its red, green, and blue levels from 0 to 255.',
@@ -98,6 +103,10 @@ let pixelPosition;
 let referenceResult;
 let referenceRequest;
 let referenceError;
+let showingEarlier = false;
+let contrastImage;
+let contrastRequest;
+let contrastError;
 const previewCanvas = document.createElement('canvas');
 const displayCanvas = document.createElement('canvas');
 
@@ -112,6 +121,10 @@ function setStudioImage(result) {
   referenceResult = undefined;
   referenceRequest = undefined;
   referenceError = undefined;
+  showingEarlier = false;
+  contrastImage = undefined;
+  contrastRequest = undefined;
+  contrastError = undefined;
 }
 
 async function loadStudio() {
@@ -132,6 +145,47 @@ async function loadStudio() {
   }
 }
 
+async function loadContrast() {
+  if (contrastImage || contrastRequest || contrastError) return;
+  const request = window.imageSpatter.contrast().then(decodePreview);
+  contrastRequest = request;
+  try {
+    const image = await request;
+    if (contrastRequest === request) contrastImage = image;
+  } catch (error) {
+    if (contrastRequest === request) contrastError = errorText(error);
+  } finally {
+    if (contrastRequest === request) {
+      contrastRequest = undefined;
+      if (workspace.value === 'studio' && studioTool.value === 'contrast') renderWorkspace();
+    }
+  }
+}
+
+function drawContrastCloseups(x, y) {
+  if (!contrastImage) return;
+  const { width, height } = previewPixels;
+  const side = Math.min(width, height, clamp(Math.round(Math.min(width, height) * 0.2), 80, 180));
+  const left = clamp(x - Math.floor(side / 2), 0, width - side);
+  const top = clamp(y - Math.floor(side / 2), 0, height - side);
+  const views = [['contrast-normal', previewCanvas], ['contrast-enhanced', contrastImage]];
+  for (const [id, image] of views) {
+    const canvas = byId(id);
+    canvas.getContext('2d').drawImage(image, left, top, side, side, 0, 0, canvas.width, canvas.height);
+  }
+}
+
+function referenceSwapActive() {
+  return workspace.value === 'studio' && studioTool.value === 'reference'
+    && Boolean(referenceResult) && byId('reference-view').value === 'swap';
+}
+
+function flipReference() {
+  if (!referenceSwapActive()) return;
+  showingEarlier = !showingEarlier;
+  renderWorkspace();
+}
+
 async function chooseReference(useSampleOriginal) {
   if (!lastResult || referenceRequest) return;
   const request = { promise: window.imageSpatter.reference(useSampleOriginal), useSampleOriginal };
@@ -140,7 +194,10 @@ async function chooseReference(useSampleOriginal) {
   renderReferenceControls();
   try {
     const result = await request.promise;
-    if (referenceRequest === request && result) referenceResult = result;
+    if (referenceRequest === request && result) {
+      referenceResult = result;
+      showingEarlier = false;
+    }
   } catch (error) {
     if (referenceRequest === request) {
       referenceResult = undefined;
@@ -157,6 +214,11 @@ async function chooseReference(useSampleOriginal) {
 function renderReferenceControls() {
   const message = byId('reference-status');
   byId('reference-sample').hidden = !hasSampleOriginal;
+  const sameSpot = referenceSwapActive();
+  byId('reference-view-label').hidden = !referenceResult;
+  byId('reference-flip').hidden = !sameSpot;
+  byId('reference-swap-hint').hidden = !sameSpot;
+  byId('reference-flip').textContent = showingEarlier ? 'Show edited copy' : 'Show earlier copy';
   for (const id of ['reference-open', 'reference-sample']) {
     byId(id).setAttribute('aria-disabled', String(Boolean(referenceRequest)));
   }
@@ -180,7 +242,7 @@ function renderReferenceControls() {
 }
 
 function makePreviewPixels(result) {
-  if (previewPixels || !['levels', 'pixels'].includes(studioTool.value)) return;
+  if (previewPixels || !['levels', 'pixels', 'contrast'].includes(studioTool.value)) return;
   const image = gallery.querySelector('.source');
   const read = () => {
     if (lastResult !== result || previewPixels) return;
@@ -329,11 +391,25 @@ function renderStudioControls(tool, result, studio) {
   byId('pca-settings').hidden = !studio || tool !== 'pca' || !studioData;
   byId('histogram-panel').hidden = !studio || tool !== 'histogram' || !studioData;
   byId('jpeg-panel').hidden = !studio || tool !== 'jpeg' || !studioData;
-  const magnifying = studio && tool === 'pixels' && Boolean(result);
-  byId('pixel-panel').hidden = !magnifying;
+  const contrastView = studio && tool === 'contrast' && Boolean(result);
+  const pixelView = studio && tool === 'pixels' && Boolean(result);
+  const magnifying = pixelView || contrastView;
+  byId('pixel-panel').hidden = !pixelView;
+  byId('contrast-panel').hidden = !contrastView;
+  if (contrastView) {
+    loadContrast();
+    byId('contrast-pair').hidden = !contrastImage;
+    byId('contrast-retry').hidden = !contrastError;
+    byId('contrast-status').textContent = contrastError
+      || (contrastRequest ? 'Preparing the contrast preview…' : '');
+  }
   viewport.toggleAttribute('data-inspect-pixels', magnifying);
-  viewport.setAttribute('aria-label', magnifying ? 'Input image pixel inspector' : 'Image comparison');
-  if (magnifying && !previewPixels) {
+  let galleryLabel = 'Image comparison';
+  if (contrastView) galleryLabel = 'Input image for the contrast magnifier';
+  if (pixelView) galleryLabel = 'Input image pixel inspector';
+  if (referenceSwapActive()) galleryLabel = showingEarlier ? 'Earlier copy' : 'Edited copy';
+  viewport.setAttribute('aria-label', galleryLabel);
+  if (pixelView && !previewPixels) {
     pixelReadout.textContent = 'Preparing the pixel preview…';
     pixelLoupe.getContext('2d').clearRect(0, 0, pixelLoupe.width, pixelLoupe.height);
   }
@@ -353,7 +429,7 @@ function renderStudioControls(tool, result, studio) {
 function renderStudioGallery(source, tool, result) {
   const figures = [source];
   if (tool === 'clues') showEditClues(source, result, studioData?.blockClones);
-  if (tool === 'pixels') {
+  if (tool === 'pixels' || tool === 'contrast') {
     const marker = document.createElement('span');
     marker.className = 'pixel-marker';
     marker.setAttribute('aria-hidden', 'true');
@@ -387,12 +463,16 @@ function renderStudioGallery(source, tool, result) {
   evidence.hidden = tool !== 'metadata';
   makePreviewPixels(result);
   refreshLevels();
-  if (tool === 'pixels') refreshPixelInspector();
+  if (tool === 'pixels' || tool === 'contrast') refreshPixelInspector();
   if (tool === 'histogram') plotHistogram();
   if (tool === 'jpeg') showJpegSettings();
 }
 
 function renderWorkspace() {
+  if (isPracticeActive()) {
+    evidence.hidden = true;
+    return;
+  }
   const result = lastResult;
   const studio = workspace.value === 'studio';
   const tool = studioTool.value;
@@ -408,7 +488,14 @@ function renderWorkspace() {
   if (result) {
     gallery.style.setProperty('--image-ratio', result.width / result.height);
     const source = panel('Input', result.preview);
-    if (studio) {
+    if (referenceSwapActive()) {
+      const version = showingEarlier
+        ? panel('Earlier copy', referenceResult.preview)
+        : panel('Edited copy', result.preview);
+      gallery.replaceChildren(version);
+      gallery.classList.add('single-view');
+      evidence.hidden = true;
+    } else if (studio) {
       renderStudioGallery(source, tool, result);
     } else {
       gallery.classList.remove('single-view');
@@ -430,6 +517,10 @@ function refreshPixelInspector() {
   marker.style.left = `${(x + 0.5) / width * 100}%`;
   marker.style.top = `${(y + 0.5) / height * 100}%`;
   marker.hidden = false;
+  if (studioTool.value === 'contrast') {
+    drawContrastCloseups(x, y);
+    return;
+  }
 
   const index = (y * width + x) * 4;
   const suffix = width === lastResult.width && height === lastResult.height ? 'input' : 'resized preview';
@@ -470,6 +561,11 @@ gallery.addEventListener('pointermove', (event) => {
 });
 
 viewport.addEventListener('keydown', (event) => {
+  if (event.key === ' ' && !event.repeat && referenceSwapActive()) {
+    event.preventDefault();
+    flipReference();
+    return;
+  }
   const direction = arrowDirections.get(event.key);
   if (!viewport.hasAttribute('data-inspect-pixels') || !pixelPosition || !direction) return;
   if (event.altKey || event.ctrlKey || event.metaKey) return;
@@ -517,6 +613,12 @@ for (const button of document.querySelectorAll('[data-inspect-tool]')) {
     renderWorkspace();
   });
 }
+byId('reference-view').addEventListener('change', renderWorkspace);
+byId('reference-flip').addEventListener('click', flipReference);
+byId('contrast-retry').addEventListener('click', () => {
+  contrastError = undefined;
+  renderWorkspace();
+});
 byId('reference-open').addEventListener('click', () => chooseReference(false));
 byId('reference-sample').addEventListener('click', () => chooseReference(true));
 studioRetry.addEventListener('click', () => {

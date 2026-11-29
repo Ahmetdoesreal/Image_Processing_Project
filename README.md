@@ -19,6 +19,10 @@ The launcher reuses a working Python environment or sets up a local `.venv`. It 
 
 On Windows, run `python -m pip install -r requirements.txt`, `npm --prefix desktop ci`, and `npm --prefix desktop start` from the repository root with Python 3.10 or later and Node.js 22.12 or later.
 
+### Learn what to look for
+
+Select **Start practice** and begin with the astronaut badge. **Show hint** points to a specific part of the photo. **Reveal change** displays the earlier and edited crops and tells you what changed. Use **Same spot** and press **Space** while the crop is focused to switch versions. [Practice walkthrough](STUDIO_GUIDE.md#start-with-practice)
+
 ### Forensics Studio
 
 Choose **Forensics Studio** in the **Workspace** menu and open **Edit clues** to see where to inspect. Compare with an earlier copy if you have one. Each tool includes a plain-English example. Use Tab and the arrow keys to inspect images and histograms, and type exact values for zoom, opacity, and levels. The Studio guide explains the controls. The **Sample** menu includes eight published edits grouped by how easily they can be spotted, with a matching earlier file for each. [Studio guide](STUDIO_GUIDE.md) · [Published samples and test results](data/forensic-samples/README.md)

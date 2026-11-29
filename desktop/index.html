@@ -10,6 +10,7 @@
   <script defer src="forensics.js"></script>
   <script defer src="renderer.js"></script>
   <script defer src="edit-clues.js"></script>
+  <script defer src="practice.js"></script>
   <script defer src="studio.js"></script>
 </head>
 <body>
@@ -18,10 +19,13 @@
       <h1>Image Spatter</h1>
       <p>Explore clues in digital images</p>
     </div>
-    <button id="open" class="primary" type="button">Open image</button>
+    <div class="header-actions">
+      <button id="open" type="button">Open image</button>
+      <button id="practice-toggle" class="primary" type="button" aria-controls="practice" aria-expanded="false">Start practice</button>
+    </div>
   </header>
   <main>
-    <section class="toolbar" aria-label="Analysis settings">
+    <section id="analysis-toolbar" class="toolbar" aria-label="Analysis settings">
       <label>Sample
         <select id="sample">
           <option value="">Choose a sample</option>
@@ -39,7 +43,49 @@
       </label>
       <button id="save" type="button" disabled>Save PNG</button>
     </section>
-    <section class="inspection" aria-label="Image and ELA results">
+    <section id="practice" aria-labelledby="practice-title" hidden>
+      <div class="practice-top">
+        <h2 id="practice-title">Spot the change</h2>
+        <div class="practice-actions">
+          <label>Practice photo <select id="practice-sample"></select></label>
+          <button id="practice-previous" type="button">Previous</button>
+          <button id="practice-next" type="button">Next</button>
+        </div>
+      </div>
+      <p id="practice-status" role="status"></p>
+      <button id="practice-retry" type="button" hidden>Try again</button>
+      <div id="practice-content" hidden>
+        <div class="practice-actions practice-step">
+          <button id="practice-hint" type="button">Show hint</button>
+          <button id="practice-reveal" class="primary" type="button">Reveal change</button>
+          <label id="practice-view-label" hidden>Compare
+            <select id="practice-view"><option value="pair">Side by side</option><option value="swap">Same spot</option></select>
+          </label>
+          <button id="practice-flip" type="button" hidden>Show Before</button>
+        </div>
+        <p id="practice-message" aria-live="polite"></p>
+        <figure id="practice-look">
+          <figcaption>Edited photo</figcaption>
+          <div id="practice-overview-frame" class="practice-image">
+            <img id="practice-overview" alt="Edited practice photo">
+            <span id="practice-mark" aria-hidden="true" hidden></span>
+          </div>
+        </figure>
+        <div id="practice-pair" class="practice-pair" hidden>
+          <figure><figcaption>Before</figcaption><div class="practice-image"><img id="practice-before" alt="Earlier version of the marked area"></div></figure>
+          <figure><figcaption>After</figcaption><div class="practice-image"><img id="practice-after" alt="Edited version of the marked area"></div></figure>
+        </div>
+        <figure id="practice-same" class="practice-same" tabindex="0" aria-labelledby="practice-version" aria-describedby="practice-swap-help" hidden>
+          <figcaption id="practice-version" aria-live="polite">After</figcaption>
+          <div class="practice-image">
+            <img id="practice-same-before" alt="Earlier version" hidden>
+            <img id="practice-same-after" alt="Edited version">
+          </div>
+          <p id="practice-swap-help">Focus this photo and press Space to switch versions.</p>
+        </figure>
+      </div>
+    </section>
+    <section id="analysis-inspection" class="inspection" aria-label="Image and ELA results">
       <div class="inspection-top">
         <div>
           <h2 id="filename">Choose an image</h2>
@@ -94,6 +140,11 @@
           <button id="reference-sample" type="button" hidden>Use sample original</button>
           <button id="reference-open" type="button" aria-describedby="reference-hint">Choose earlier image</button>
           <p id="reference-hint">Use a copy with the same size and framing.</p>
+          <label id="reference-view-label" hidden>View
+            <select id="reference-view"><option value="map">Difference map</option><option value="swap">Same spot</option></select>
+          </label>
+          <button id="reference-flip" type="button" hidden>Show earlier copy</button>
+          <p id="reference-swap-hint" hidden>Focus the image and press Space to switch versions.</p>
           <p id="reference-status" role="status"></p>
         </div>
       </section>
@@ -132,6 +183,15 @@
             <output id="histogram-value" for="histogram-bin histogram-number histogram-channel"></output>
           </section>
           <section id="jpeg-panel" class="finding studio-detail" aria-label="JPEG settings" hidden></section>
+          <section id="contrast-panel" class="finding studio-detail" aria-label="Contrast magnifier" hidden>
+            <p id="contrast-status" role="status"></p>
+            <button id="contrast-retry" type="button" hidden>Retry contrast preview</button>
+            <div id="contrast-pair" class="practice-pair" hidden>
+              <figure><figcaption>Normal</figcaption><canvas id="contrast-normal" width="200" height="200" aria-label="Normal close-up"></canvas></figure>
+              <figure><figcaption>Stronger contrast</figcaption><canvas id="contrast-enhanced" width="200" height="200" aria-label="Close-up with stronger light and dark differences"></canvas></figure>
+            </div>
+            <p>Grain and regular edges can stand out too. Compare both views at the same spot.</p>
+          </section>
           <section id="pixel-panel" class="studio-detail" aria-label="Pixel inspector" hidden>
             <canvas id="pixel-loupe" width="90" height="90" aria-label="Enlarged pixel neighborhood"></canvas>
             <output id="pixel-readout"></output>

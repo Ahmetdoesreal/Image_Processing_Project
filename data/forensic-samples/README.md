@@ -1,6 +1,6 @@
 # Published image-editing examples
 
-The desktop app’s **Sample** menu groups eight edited images by how easily the change can be seen. Inspect the image first, then open **Forensics Studio → Compare with earlier copy → Use sample original**. In **Quad view**, the earlier version appears beside the difference map. Dark areas stayed similar. The brightest spots changed the most.
+Select **Start practice** for hints and matching close-ups, beginning with the astronaut badge. The desktop app’s **Sample** menu groups eight published edited images by how easily the change can be seen. Inspect the image first, then open **Forensics Studio → Compare with earlier copy → Use sample original**. In **Quad view**, the earlier version appears beside the difference map. Dark areas stayed similar. The brightest spots changed the most.
 
 The categories are a visual judgment made after viewing each edited image and checking it against the earlier version. They describe the visibility of the edit, and a subtle edit can still leave a software tag in the file.
 
@@ -13,7 +13,7 @@ The categories are a visual judgment made after viewing each edited image and ch
 | Hard to spot | Mountain town | A door was pasted into a building near the center. The surrounding buildings disguise the change at first glance. | [Im_12.jpg](cg1050/Im_12.jpg) | [Im12_cmfr1.jpg](cg1050/Im12_cmfr1.jpg) |
 | Noticeable | Hilltop church | The church tower was removed. The roof still looks plausible on its own, and the missing landmark stands out beside the earlier picture. | [Im_10.jpg](cg1050/Im_10.jpg) | [Im10_cm1.jpg](cg1050/Im10_cm1.jpg) |
 | Noticeable | Rooftop skyline | A dark building was pasted onto the upper-right skyline. Check where it meets the original roof. | [Im_22.jpg](cg1050/Im_22.jpg) | [Im22_cmfr1.jpg](cg1050/Im22_cmfr1.jpg) |
-| Obvious | Park wall | A large rectangular patch covers the graffiti on the left wall. This uses the same earlier photo as Park path. | [Im_2.jpg](cg1050/Im_2.jpg) | [Im2_cm2.jpg](cg1050/Im2_cm2.jpg) |
+| Obvious | Park wall | A large rectangular patch covers the graffiti on the left wall. The bicycle at lower right was also removed. This uses the same earlier photo as Park path. | [Im_2.jpg](cg1050/Im_2.jpg) | [Im2_cm2.jpg](cg1050/Im2_cm2.jpg) |
 | Obvious | Overcast street | The sky was darkened sharply along the ridge and roofline. The changed area spans the top of the image. | [Im_13.jpg](cg1050/Im_13.jpg) | [Im13_col1.jpg](cg1050/Im13_col1.jpg) |
 | Obvious | Tennis return | The background was strongly blurred and the player has a poster-like look. Look at the racket edge and the flat patches of color on the player. | [Wimbledon photo](commons/wimbledon.jpg) | [Photoshop extraction example](commons/wimbledon-extracted.png) |
 

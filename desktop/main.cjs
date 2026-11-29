@@ -5,6 +5,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { promisify } = require('node:util');
 const researchSamples = require('../data/forensic-samples/samples.json');
+const practiceLessons = require('../data/forensic-samples/practice.json');
 
 const runFile = promisify(execFile);
 const projectDir = path.join(__dirname, '..');
@@ -81,6 +82,28 @@ async function analyzeImage(args) {
     throw new Error(error.stderr?.trim().split('\n').at(-1) || 'Analysis did not complete.');
   }
 }
+
+ipcMain.handle('practice:list', (event) => {
+  checkSender(event);
+  return practiceLessons.map(({ id, label }) => ({ id, label }));
+});
+
+ipcMain.handle('practice:sample', async (event, id) => {
+  checkSender(event);
+  const lesson = practiceLessons.find((item) => item.id === id);
+  if (!lesson) throw new Error('Practice sample not found.');
+  const { imagePath, referencePath } = samples[lesson.id];
+  const images = await analyzeImage([
+    '-m', 'image_spatter.inspection', 'practice', imagePath, referencePath, ...lesson.box.map(String),
+  ]);
+  return { ...lesson, ...images };
+});
+
+ipcMain.handle('image:contrast', (event) => {
+  checkSender(event);
+  if (!selectedImage) throw new Error('Open an image first.');
+  return analyzeImage(['-m', 'image_spatter.inspection', 'contrast', selectedImage.imagePath]);
+});
 
 ipcMain.handle('image:analyze', async (event, qualities) => {
   checkSender(event);
