@@ -1,19 +1,29 @@
 # Image Spatter Forensics Studio
 
-Open an image or choose **Controlled edit** from the **Sample** menu. Switch **Workspace** to **Forensics Studio**, then pick a tool. The sample has a badge copied from the astronaut's suit into the top-right corner. Use it to see what each tool makes easier to spot.
+Open an image or choose **Controlled edit** from **Sample**, then switch **Workspace** to **Forensics Studio**. The studio starts at **Edit clues**. The sample has a badge copied from the astronaut’s suit to the top-right corner.
 
-![The Studio switches from the ELA comparison to four linked views, then tries the level sweep, histogram, JPEG settings, and pixel magnifier.](docs/electron-demo/studio-tools.gif)
+![The Studio marks a copied badge, compares it with an earlier file, and demonstrates keyboard controls and raw metadata.](docs/electron-demo/studio-tools.gif)
 
-## Control the views
+## Inspect a possible edit
 
-| Control | What it does and when to use it |
+1. Look at **Edit clues**. Start with the marked pair, if present. When both copy-move tests agree, the view gives that pair the labels **1A** and **1B**. Look at both boxes. Two identical windows or logos can turn up in these tests.
+2. If you have a trusted earlier file, choose **Compare with earlier copy**, then **Choose earlier image**. The images need the same size and framing. Black in the map means the colors match. Yellow marks the largest changes. A JPEG save can make tiny changes across the image. The readout also counts pixels that changed by at least 16 color levels on a scale of 0–255. This is a way to separate larger differences from small ones. Try selecting `outputs/control.jpg` as the earlier copy for **Controlled edit**.
+3. Use **Read file notes** to check whether the file names an editor or records a processing step. **Show raw metadata** switches to the file’s stored fields and values, including tag IDs and available XMP text. Large values and binary fields show a preview. The file can contain private details such as location, so check the raw view before sharing a screenshot. [Pillow image format metadata](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html)
+
+## Use the keyboard and enter exact values
+
+Use **Tab** to move forward through controls and **Shift + Tab** to move back. Press **Space** on buttons and checkboxes. Use the arrow keys in menus and press **Enter** to confirm a choice.
+
+| Control | How to use it |
 |---|---|
-| **Split view** | Puts the input next to the selected image map. Charts, JPEG settings, and the pixel magnifier appear beside the input. File tags appear below it. |
-| **Quad view** | Adds companion analysis views so you can check the same area in several ways. For example, check whether a bright spot in ELA follows an edge in the noise map or sits in a pair of copy-move boxes. |
-| **Zoom** and **Reset zoom** | Zoom in on a small area, then drag any view or use the arrow keys with the gallery focused. All views move together. Reset returns to the whole image. |
-| **Show overlay** and **Opacity** | Blend a map with the photo to see exactly what it lines up with. The slider also fades copy-move boxes. |
-| **JPEG A**, **JPEG B**, and **Compare** | Choose two test save qualities and refresh the ELA maps. Try 80 and 95 to start. Both settings use the same input file. |
-| **Save ELA PNG** | Saves the input and both ELA maps, along with their settings and readings. The PNG contains only the ELA comparison. |
+| **Histogram** | Tab to the level slider. **←/→** change the level by one and **Shift + ←/→** change it by ten. **Home/End** jump to 0 or 255. You can also type a level or click a bar. The percentage is the share of pixels at the selected level. |
+| **Zoom (%)** and **Fit** | Type any full percent from 100 to 300. At 175, the image is 1.75 times its fitted size. **Fit** returns to 100. Focus the image area and use the arrows to move all zoomed views together. |
+| **Show overlay** and **Opacity (%)** | Check **Show overlay**, then type a value or use the slider. At 0% you see the photo by itself. At 100% you see the full analysis layer. The control also fades copy-move boxes. |
+| **Magnifier and pixel inspector** | Focus the image area and move one pixel with the arrows. Hold **Shift** to move ten. You can also point at the picture. |
+| **Level sweep** | Type the black and white points or use their sliders. The white point stays above the black point. |
+| **Split view** and **Quad view** | Use Split for the main image and a result. Use Quad to check the same area across four views. |
+| **JPEG A**, **JPEG B**, and **Compare** | Enter two test save qualities and refresh the ELA maps. Try 80 and 95. |
+| **Save ELA PNG** | Save the input and both JPEG test maps, along with their settings and measurements. |
 
 ## Pick a tool
 
@@ -26,9 +36,9 @@ Open an image or choose **Controlled edit** from the **Sample** menu. Switch **W
 | **Level sweep** | Stretches the brightness range between your black and white points so small differences become easier to see. | Move the points closer together around shadows or highlights and look for faint detail. Moving them too close flattens areas outside the chosen range to black or white. The saved file stays the same. |
 | **Luminance gradient** | Highlights places where brightness changes quickly from one pixel to the next. | Look for contours, seams, and sudden changes in lighting. Normal object edges and shadows will also show up. |
 | **Color components (PCA)** | Builds three grayscale views from different mixtures of the image's red, green, and blue values. The first shows the strongest variation. | Switch through components 1–3 to look for subtle color changes. Dark and light mean opposite ends of each color mixture. An almost uniform component can mean there's little variation left to show. |
-| **Metadata** | Reads notes embedded in the file, such as camera details, the program that saved it, and location data. | Choose **Highlighted fields only** to focus on camera and editing clues. Camera tags can survive edits. Editor tags can indicate an ordinary export. Sharing platforms may remove the notes entirely. |
-| **Histogram** | Counts how many pixels have each brightness or color level, from dark on the left to light on the right. | Select a channel and hover over the graph or move the intensity slider. A tall bar means many pixels have that value. The chart counts the whole image and gives no location for a peak. |
-| **Magnifier and pixel inspector** | Enlarges a small area around the pointer and shows the selected pixel's position and RGB values. | Hover over the input. Values range from 0 to 255. The top-left pixel is x 0, y 0. Coordinates and RGB values refer to the resized preview when the image is larger than 1,200 pixels along its longest side. |
+| **Metadata** | Reads notes embedded in the file, such as camera details, the program that saved it, and location data. | If Software says Photoshop, a regular save can explain that note. Use **Show raw metadata** to read the stored fields directly. |
+| **Histogram** | Counts how many pixels have each brightness or color level, from dark on the left to light on the right. | If brightness 128 shows 2% of image, 2 out of every 100 pixels have exactly that brightness. Use the chart to see how common a color or brightness is across the image. |
+| **Magnifier and pixel inspector** | Enlarges a few pixels and shows the position and color of the selected one. | RGB 255, 0, 0 is pure red. Move over a seam to see whether the colors change quickly. The top-left pixel is x 0, y 0. Large images use a preview up to 1,200 pixels on the longest side. |
 | **JPEG settings** | Shows how the source JPEG stores color detail and rounds off image detail. The rounding values are grouped into 8 × 8 tables. | Compare two versions of the same photo to see whether their encoding settings differ. The same settings can appear in unrelated files and can be produced by several applications. JPEG settings are available for JPEG files. |
 
 The ELA panel shows **Mean**, the average change across the image, and **P95**, the change at or below which 95% of pixels fall. The time in milliseconds shows how long recompression and comparison took. In JPEG settings, **4:4:4** keeps full color resolution, **4:2:2** keeps less color detail horizontally, and **4:2:0** keeps less in both directions. Larger rounding values generally keep less of the corresponding detail.

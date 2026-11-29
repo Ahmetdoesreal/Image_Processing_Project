@@ -12,6 +12,7 @@ const resetView = byId('reset-view');
 const panHint = byId('pan-hint');
 const overlay = byId('overlay');
 const opacity = byId('opacity');
+const opacityNumber = byId('opacity-number');
 const zoom = byId('zoom');
 const formatNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
@@ -20,8 +21,46 @@ let lastResult;
 let panX = 0;
 let panY = 0;
 let drag;
+let zoomPercent = 100;
 
-const zoomScale = () => Number(zoom.value) / 100;
+const zoomScale = () => zoomPercent / 100;
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function commitOnEnter(input, commit) {
+  input.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    commit();
+  });
+}
+
+// The range holds the applied value while the number field is being edited.
+function linkRangeAndNumber(range, number, update) {
+  function select(value) {
+    range.value = value;
+    number.value = range.value;
+    update();
+  }
+
+  function commit() {
+    const typed = number.valueAsNumber;
+    select(Number.isFinite(typed) ? Math.round(typed) : range.value);
+  }
+
+  range.addEventListener('input', () => select(range.value));
+  number.addEventListener('input', () => {
+    if (Number.isFinite(number.valueAsNumber) && number.validity.valid) {
+      range.value = number.value;
+      update();
+    }
+  });
+  number.addEventListener('blur', commit);
+  commitOnEnter(number, commit);
+  return select;
+}
 
 function showStatus(message, isError = false) {
   status.textContent = message;
@@ -32,16 +71,22 @@ function syncView() {
   const scale = zoomScale();
   // Keep the pan within the extra image area created by zooming in.
   const limit = (scale - 1) / 2;
-  panX = Math.max(-limit, Math.min(limit, panX));
-  panY = Math.max(-limit, Math.min(limit, panY));
+  panX = clamp(panX, -limit, limit);
+  panY = clamp(panY, -limit, limit);
   const zoomed = Boolean(lastResult) && scale > 1;
   gallery.toggleAttribute('data-zoomed', zoomed);
-  panHint.hidden = !zoomed;
+  const inspectingPixels = viewport.hasAttribute('data-inspect-pixels');
+  panHint.hidden = !zoomed && !inspectingPixels;
+  panHint.textContent = inspectingPixels
+    ? 'Focus the image and use arrow keys to move one pixel. Hold Shift to move ten.'
+    : 'Focus the image and use arrow keys to move all views together. You can also drag a view.';
+  viewport.tabIndex = lastResult ? 0 : -1;
   resetView.disabled = !zoomed;
   zoom.disabled = !lastResult;
   const hasLayer = Boolean(gallery.querySelector('.heatmap:not([hidden]), .studio-markers'));
   overlay.disabled = !hasLayer;
   opacity.disabled = !hasLayer || !overlay.checked;
+  opacityNumber.disabled = opacity.disabled;
   const layerOpacity = overlay.checked ? opacity.value / 100 : 1;
   gallery.style.setProperty('--opacity', layerOpacity);
   gallery.style.setProperty('--marker-opacity', overlay.checked ? layerOpacity : null);
@@ -50,7 +95,18 @@ function syncView() {
   gallery.style.setProperty('--pan-y', `${panY * 100}%`);
 }
 
+function keepPointVisible(x, y) {
+  const scale = zoomScale();
+  // Convert a point in the original image to its position inside the zoomed panel.
+  const panelX = 0.5 + (x - 0.5) * scale + panX;
+  const panelY = 0.5 + (y - 0.5) * scale + panY;
+  panX += clamp(panelX, 0.05, 0.95) - panelX;
+  panY += clamp(panelY, 0.05, 0.95) - panelY;
+  syncView();
+}
+
 function resetPosition() {
+  zoomPercent = 100;
   zoom.value = '100';
   panX = 0;
   panY = 0;
@@ -170,16 +226,16 @@ gallery.addEventListener('lostpointercapture', (event) => {
   gallery.removeAttribute('data-panning');
 });
 
-const arrowShifts = new Map([
-  ['ArrowLeft', [0.07, 0]], ['ArrowRight', [-0.07, 0]],
-  ['ArrowUp', [0, 0.07]], ['ArrowDown', [0, -0.07]],
+const arrowDirections = new Map([
+  ['ArrowLeft', [-1, 0]], ['ArrowRight', [1, 0]],
+  ['ArrowUp', [0, -1]], ['ArrowDown', [0, 1]],
 ]);
 viewport.addEventListener('keydown', (event) => {
-  const shift = arrowShifts.get(event.key);
-  if (!shift || !lastResult || zoomScale() <= 1) return;
+  const direction = arrowDirections.get(event.key);
+  if (!direction || !lastResult || zoomScale() <= 1 || viewport.hasAttribute('data-inspect-pixels')) return;
   event.preventDefault();
-  panX += shift[0];
-  panY += shift[1];
+  panX -= direction[0] * 0.07;
+  panY -= direction[1] * 0.07;
   syncView();
 });
 resetView.addEventListener('click', resetPosition);
@@ -196,5 +252,21 @@ byId('controls').addEventListener('submit', (event) => {
   event.preventDefault();
   run();
 });
-for (const control of [overlay, opacity, zoom]) control.addEventListener('input', syncView);
+function commitZoom() {
+  if (Number.isFinite(zoom.valueAsNumber)) {
+    zoomPercent = clamp(Math.round(zoom.valueAsNumber), Number(zoom.min), Number(zoom.max));
+  }
+  zoom.value = zoomPercent;
+  syncView();
+}
+
+overlay.addEventListener('input', syncView);
+linkRangeAndNumber(opacity, opacityNumber, syncView);
+zoom.addEventListener('input', () => {
+  if (!Number.isFinite(zoom.valueAsNumber) || !zoom.validity.valid) return;
+  zoomPercent = zoom.valueAsNumber;
+  syncView();
+});
+zoom.addEventListener('blur', commitZoom);
+commitOnEnter(zoom, commitZoom);
 syncView();

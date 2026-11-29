@@ -9,6 +9,7 @@ const runFile = promisify(execFile);
 const projectDir = path.join(__dirname, '..');
 const indexPath = path.join(__dirname, 'index.html');
 const indexURL = pathToFileURL(indexPath).href;
+const imageFilter = { name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'avif', 'bmp', 'tif', 'tiff'] };
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const samplePaths = {
   control: path.join(projectDir, 'outputs', 'control.jpg'),
@@ -31,7 +32,7 @@ ipcMain.handle('image:open', async (event) => {
   checkSender(event);
   const result = await dialog.showOpenDialog(window, {
     properties: ['openFile'],
-    filters: [{ name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'avif', 'bmp', 'tif', 'tiff'] }],
+    filters: [imageFilter],
   });
   if (result.canceled) return null;
   selectedPath = result.filePaths[0];
@@ -78,6 +79,25 @@ ipcMain.handle('image:studio', async (event) => {
   checkSender(event);
   if (!selectedPath) throw new Error('Open an image first.');
   return analyzeImage(['-m', 'image_spatter.studio', selectedPath]);
+});
+
+ipcMain.handle('image:reference', async (event) => {
+  checkSender(event);
+  const inputPath = selectedPath;
+  if (!inputPath) throw new Error('Open an image first.');
+  const result = await dialog.showOpenDialog(window, {
+    title: 'Choose an earlier copy for comparison',
+    properties: ['openFile'],
+    filters: [imageFilter],
+  });
+  if (result.canceled) return null;
+  return analyzeImage(['-m', 'image_spatter.reference', inputPath, result.filePaths[0]]);
+});
+
+ipcMain.handle('image:metadataRaw', async (event) => {
+  checkSender(event);
+  if (!selectedPath) throw new Error('Open an image first.');
+  return analyzeImage(['-m', 'image_spatter.raw_metadata', selectedPath]);
 });
 
 ipcMain.handle('image:saveComparison', async (event, bytes) => {

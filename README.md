@@ -21,7 +21,7 @@ On Windows, run `python -m pip install -r requirements.txt`, `npm --prefix deskt
 
 ### Forensics Studio
 
-Choose **Forensics Studio** in the **Workspace** menu. Each tool shows a short explanation and tips for reading the result. The [Studio guide](STUDIO_GUIDE.md) walks through every tool, explains the controls, and compares the two copy-move methods on eight controlled examples.
+Choose **Forensics Studio** in the **Workspace** menu and open **Edit clues** to see where to inspect. Compare with an earlier copy if you have one. Each tool includes a plain-English example. Use Tab and the arrow keys to inspect images and histograms, and type exact values for zoom, opacity, and levels. The [Studio guide](STUDIO_GUIDE.md) walks through every tool, explains the controls, and compares the two copy-move methods on eight controlled examples.
 
 ### ELA comparison
 

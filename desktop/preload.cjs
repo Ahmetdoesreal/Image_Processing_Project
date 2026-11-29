@@ -5,5 +5,7 @@ contextBridge.exposeInMainWorld('imageSpatter', {
   sample: (sample) => ipcRenderer.invoke('image:sample', sample),
   analyze: (qualities) => ipcRenderer.invoke('image:analyze', qualities),
   studio: () => ipcRenderer.invoke('image:studio'),
+  reference: () => ipcRenderer.invoke('image:reference'),
+  rawMetadata: () => ipcRenderer.invoke('image:metadataRaw'),
   saveComparison: (bytes) => ipcRenderer.invoke('image:saveComparison', bytes),
 });

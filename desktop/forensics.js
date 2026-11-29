@@ -11,9 +11,21 @@ const metadataFilter = document.getElementById('metadata-filter');
 const metadataTable = document.getElementById('metadata-table');
 const metadataRows = document.getElementById('metadata-rows');
 const metadataEmpty = document.getElementById('metadata-empty');
+const rawToggle = document.getElementById('metadata-raw-toggle');
+const rawPanel = document.getElementById('metadata-raw-panel');
+const rawText = document.getElementById('metadata-raw');
+const rawStatus = document.getElementById('metadata-raw-status');
+const readableMetadata = document.getElementById('metadata-readable');
 const metadataGuidance = metadataNote.textContent;
 const editFlags = new Set(['Known editor', 'Edit history', 'Derived asset']);
 let metadataFields = [];
+let rawRequest;
+
+function showMetadataMode() {
+  rawPanel.hidden = !rawToggle.checked;
+  metadataStatus.hidden = rawToggle.checked;
+  readableMetadata.hidden = rawToggle.checked;
+}
 
 function clearFindings() {
   evidence.hidden = true;
@@ -21,6 +33,12 @@ function clearFindings() {
   noiseHeatmap.removeAttribute('src');
   metadataFields = [];
   metadataRows.replaceChildren();
+  rawRequest = undefined;
+  rawToggle.checked = false;
+  rawText.hidden = true;
+  rawText.textContent = '';
+  rawStatus.textContent = '';
+  showMetadataMode();
 }
 
 function showMetadataFields() {
@@ -82,3 +100,23 @@ duplicateToggle.addEventListener('change', () => {
   document.getElementById('gallery').classList.toggle('hide-duplicates', !duplicateToggle.checked);
 });
 metadataFilter.addEventListener('change', showMetadataFields);
+
+rawToggle.addEventListener('change', async () => {
+  showMetadataMode();
+  if (!rawToggle.checked || rawRequest || !rawText.hidden) return;
+
+  const request = window.imageSpatter.rawMetadata();
+  rawRequest = request;
+  rawStatus.textContent = 'Reading the file…';
+  try {
+    const text = await request;
+    if (rawRequest !== request) return;
+    rawText.textContent = text;
+    rawText.hidden = false;
+    rawStatus.textContent = '';
+  } catch (error) {
+    if (rawRequest === request) rawStatus.textContent = errorText(error);
+  } finally {
+    if (rawRequest === request) rawRequest = undefined;
+  }
+});

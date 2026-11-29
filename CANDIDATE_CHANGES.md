@@ -13,6 +13,7 @@ This branch contains a [Jupyter demo](Image_Spatter_Demo.ipynb) and an [interact
 | Desktop 1.3 | Added a local noise-residual map and notebook experiment, clarified the Copy-move detection panel, and tested a rotated pasted patch. Refreshed the notebook outputs and recorded the full 1.3 walkthrough, including the noise panel. |
 | Desktop 2.0 | Added Forensics Studio with linked split and quad views, a second copy-move method and benchmark, level sweep, brightness gradients, color components, histogram, pixel inspection, and JPEG settings. Added plain-language guidance in the app, a [Studio guide and GIF](STUDIO_GUIDE.md), and a runnable Studio section in the main notebook. |
 | One-command launch and course review | Added `./run.sh` for the desktop and `./run.sh --notebook` for JupyterLab. Clarified the analysis and interface steps, and verified the academic measurements and Studio output against the previous version. |
+| Studio inspection controls | Added keyboard inspection, exact value entry, example-led tool explanations, Edit clues, direct comparison with an earlier image, and raw metadata. |
 
 ## Snapshot from the shared-engine milestone
 

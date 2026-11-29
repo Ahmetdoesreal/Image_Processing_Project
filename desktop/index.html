@@ -9,6 +9,7 @@
   <script defer src="comparison-export.js"></script>
   <script defer src="forensics.js"></script>
   <script defer src="renderer.js"></script>
+  <script defer src="edit-clues.js"></script>
   <script defer src="studio.js"></script>
 </head>
 <body>
@@ -45,29 +46,54 @@
           <p id="status" role="status">Open an image or choose a sample.</p>
         </div>
         <div class="view-controls">
-          <label>Zoom <select id="zoom" disabled><option value="100">Fit</option><option value="150">150%</option><option value="200">200%</option><option value="300">300%</option></select></label>
-          <button id="reset-view" type="button" disabled>Reset zoom</button>
+          <label>Zoom (%)
+            <input id="zoom" type="number" min="100" max="300" step="1" value="100" title="Enter 100–300. Use Fit to return to 100%." disabled>
+          </label>
+          <button id="reset-view" type="button" disabled>Fit</button>
           <label class="check"><input id="overlay" type="checkbox" disabled> Show overlay</label>
-          <label>Opacity <input id="opacity" aria-label="Overlay opacity" type="range" min="0" max="100" value="65" disabled></label>
+          <div class="number-slider">
+            <label for="opacity">Opacity (%)</label>
+            <div>
+              <input id="opacity" aria-label="Overlay opacity slider" type="range" min="0" max="100" value="65" disabled>
+              <input id="opacity-number" aria-label="Overlay opacity percent" type="number" min="0" max="100" step="1" value="65" title="0% shows the photo. 100% shows the full analysis layer." disabled>
+            </div>
+          </div>
         </div>
       </div>
       <section id="studio-controls" aria-label="Studio settings" hidden>
         <div class="studio-settings">
-          <label>Tool <select id="studio-tool" aria-describedby="tool-guide"></select></label>
+          <label>Tool <select id="studio-tool" aria-describedby="tool-guide tool-example"></select></label>
           <label>Layout
             <select id="studio-layout"><option value="split">Split view</option><option value="quad">Quad view</option></select>
           </label>
           <button id="studio-retry" type="button" hidden>Retry Studio analysis</button>
         </div>
         <p id="tool-guide"></p>
+        <p id="tool-example"></p>
         <p id="studio-status" role="status"></p>
         <div id="level-settings" class="studio-settings" hidden>
-          <label>Black point <input id="level-black" type="range" min="0" max="254" value="0"></label>
-          <label>White point <input id="level-white" type="range" min="1" max="255" value="255"></label>
-          <output id="level-values" for="level-black level-white"></output>
+          <div class="number-slider">
+            <label for="level-black">Black point</label>
+            <div>
+              <input id="level-black" type="range" min="0" max="254" value="0">
+              <input id="level-black-number" aria-label="Black point value" type="number" min="0" max="254" step="1" value="0">
+            </div>
+          </div>
+          <div class="number-slider">
+            <label for="level-white">White point</label>
+            <div>
+              <input id="level-white" type="range" min="1" max="255" value="255">
+              <input id="level-white-number" aria-label="White point value" type="number" min="1" max="255" step="1" value="255">
+            </div>
+          </div>
         </div>
         <div id="pca-settings" class="studio-settings" hidden>
           <label>Color component <select id="pca-axis"><option value="0">1 · Most variation</option><option value="1">2</option><option value="2">3 · Least variation</option></select></label>
+        </div>
+        <div id="reference-panel" class="studio-settings" aria-label="Earlier copy comparison" hidden>
+          <button id="reference-open" type="button" aria-describedby="reference-hint">Choose earlier image</button>
+          <p id="reference-hint">Use a copy with the same size and framing.</p>
+          <p id="reference-status" role="status"></p>
         </div>
       </section>
       <p id="pan-hint" hidden>Drag any panel or use the arrow keys to pan the images together.</p>
@@ -76,11 +102,33 @@
           <div id="gallery" class="gallery"></div>
         </div>
         <div class="studio-details">
+          <section id="edit-clues-panel" class="finding studio-detail" aria-labelledby="edit-clues-title" hidden>
+            <h2 id="edit-clues-title">Where to look</h2>
+            <p id="copy-clue"></p>
+            <p id="block-clue"></p>
+            <div class="clue-actions">
+              <button type="button" data-inspect-tool="features">Compare matching details</button>
+              <button type="button" data-inspect-tool="blocks">Compare matching squares</button>
+            </div>
+            <p id="file-clue"></p>
+            <button type="button" data-inspect-tool="metadata">Read file notes</button>
+            <p>On the JPEG test, look for a bright patch inside a flat surface. Compare it with a similar area before treating it as a clue.</p>
+            <button type="button" data-inspect-tool="ela-a">Check the JPEG test</button>
+            <p>Have an earlier copy? Compare the two files directly to see what changed.</p>
+            <button type="button" data-inspect-tool="reference">Compare with earlier copy</button>
+          </section>
           <section id="histogram-panel" class="finding studio-detail" aria-label="Histogram results" hidden>
             <label>Channel <select id="histogram-channel"><option>Brightness</option><option>Red</option><option>Green</option><option>Blue</option></select></label>
-            <canvas id="histogram-plot" width="768" height="160" aria-label="Pixel count by intensity from 0 to 255"></canvas>
-            <label>Intensity to inspect <input id="histogram-bin" type="range" min="0" max="255" value="128"></label>
-            <output id="histogram-value" for="histogram-bin"></output>
+            <canvas id="histogram-plot" width="768" height="160" role="img" aria-label="Pixel count by level from 0 to 255"></canvas>
+            <div class="number-slider">
+              <label for="histogram-bin">Level (0–255)</label>
+              <div>
+                <input id="histogram-bin" type="range" min="0" max="255" value="128" aria-describedby="histogram-keys">
+                <input id="histogram-number" aria-label="Exact histogram level" type="number" min="0" max="255" step="1" value="128">
+              </div>
+            </div>
+            <p id="histogram-keys">Focus the slider and use ←/→ for one level or Shift + ←/→ for ten. You can also click a bar or type a level.</p>
+            <output id="histogram-value" for="histogram-bin histogram-number histogram-channel"></output>
           </section>
           <section id="jpeg-panel" class="finding studio-detail" aria-label="JPEG settings" hidden></section>
           <section id="pixel-panel" class="studio-detail" aria-label="Pixel inspector" hidden>
@@ -108,13 +156,21 @@
       <details class="finding" id="metadata-panel">
         <summary>Metadata <span id="metadata-status"></span></summary>
         <p id="metadata-note">Camera tags can survive an edit. Editor tags can describe an export, and absent tags can be stripped.</p>
-        <label class="check"><input id="metadata-filter" type="checkbox"> Highlighted fields only</label>
-        <p id="metadata-empty" hidden></p>
-        <div class="metadata-table" id="metadata-table" tabindex="0" aria-label="Image metadata fields">
-          <table>
-            <thead><tr><th scope="col">Source</th><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Clue</th></tr></thead>
-            <tbody id="metadata-rows"></tbody>
-          </table>
+        <label class="check"><input id="metadata-raw-toggle" type="checkbox" aria-controls="metadata-raw-panel"> Show raw metadata</label>
+        <div id="metadata-readable">
+          <label class="check"><input id="metadata-filter" type="checkbox"> Highlighted fields only</label>
+          <p id="metadata-empty" hidden></p>
+          <div class="metadata-table" id="metadata-table" tabindex="0" aria-label="Image metadata fields">
+            <table>
+              <thead><tr><th scope="col">Source</th><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Clue</th></tr></thead>
+              <tbody id="metadata-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="metadata-raw-panel" hidden>
+          <p>These are the file's stored tags and values, including any private details saved with it. Large fields show a preview.</p>
+          <p id="metadata-raw-status" role="status"></p>
+          <pre id="metadata-raw" tabindex="0" aria-label="Raw metadata text" hidden></pre>
         </div>
       </details>
     </section>

@@ -5,6 +5,8 @@ const studioStatus = byId('studio-status');
 const studioRetry = byId('studio-retry');
 const blackPoint = byId('level-black');
 const whitePoint = byId('level-white');
+const blackPointNumber = byId('level-black-number');
+const whitePointNumber = byId('level-white-number');
 const pcaAxis = byId('pca-axis');
 const histogramChannel = byId('histogram-channel');
 const histogramBin = byId('histogram-bin');
@@ -13,18 +15,76 @@ const pixelReadout = byId('pixel-readout');
 const pixelLoupe = byId('pixel-loupe');
 
 const studioTools = new Map([
-  ['ela-a', ['ELA · JPEG A', 'See what changes when the image is saved at the first JPEG quality. Bright spots changed more. Compare them with similar areas in the input, since ordinary edges and textures can light up too.']],
-  ['ela-b', ['ELA · JPEG B', 'Try a second JPEG quality to see which bright areas persist as the save setting changes. Brightness shows how much a pixel changed during this test.']],
-  ['noise', ['Noise analysis', 'Compare the fine grain across areas that look similarly smooth in the input. A sudden change is worth a closer look. Hair, fabric, hard edges, and compression can brighten the map too.']],
-  ['features', ['Copy-move · Features', 'Look for the same distinctive details in two places. Matching A and B labels connect candidate areas. This method can sometimes find a patch that was resized or turned. Naturally repeated details can match too.']],
-  ['blocks', ['Copy-move · Blocks', 'Look for groups of small neighboring squares that appear again elsewhere. Try this for a patch copied straight across the image. A turn, resize, or shift between sampling positions can hide a copy.']],
-  ['levels', ['Level sweep', 'Move the black and white points closer together to make details in a selected brightness range easier to see. Start in a shadow or bright area that looks flat, then compare it with the input.']],
-  ['gradient', ['Luminance gradient', 'See where brightness changes sharply between neighboring pixels. Look for a boundary or lighting change around an object. Natural edges and shadows also stand out.']],
-  ['pca', ['Color components (PCA)', 'Look at three different ways to separate the colors in this photo. Component 1 shows the strongest variation. Try 2 and 3 to reveal subtler color changes that are easy to miss in the input.']],
-  ['metadata', ['Metadata', 'Check the notes stored inside the file, such as camera details or the software that saved it. These notes can be kept, changed, or removed when a file is edited or shared.']],
-  ['histogram', ['Histogram', 'Count how many pixels have each brightness or color level. Darker values are on the left and lighter ones are on the right. Tall peaks show common values. The chart describes the whole image.']],
-  ['pixels', ['Magnifier and pixel inspector', 'Hover over the input to magnify neighboring pixels and see the red, green, and blue values. Use Zoom and the arrow keys to move around the image. Large images use a smaller preview.']],
-  ['jpeg', ['JPEG settings', 'Read how the file stores color and how strongly it rounds off detail during compression. Compare the settings across versions of the same photo. Many apps use the same settings.']],
+  ['clues', [
+    'Edit clues',
+    'Start here if you suspect part of the picture was copied or changed. The notes below point to a place or a file entry you can check.',
+    'Try Controlled edit and compare the badge on the suit with the patch in the top-right corner. Each test can also highlight ordinary parts of a photo.',
+  ]],
+  ['reference', [
+    'Compare with earlier copy',
+    'Compare each pixel with a version you trust. Brighter spots in the map show bigger color changes between the two files.',
+    'Open Controlled edit, then pick outputs/control.jpg as the earlier image. A routine JPEG save can change small values all over the photo. Check large, localized changes first.',
+  ]],
+  ['ela-a', [
+    'ELA · JPEG A',
+    'Save a test copy as JPEG and compare it with the input. A brighter spot changed more during this save. Sharp edges often glow.',
+    'Compare the bright square near the top right of Controlled edit with the patch in the input. Mean is the average change. A P95 of 4 means 95% of pixels changed by 4 levels or less.',
+  ]],
+  ['ela-b', [
+    'ELA · JPEG B',
+    'Repeat the JPEG test with a second save setting. A bright patch that shows up in both tests gives you a place to look more closely.',
+    'Try 80 for JPEG A and 95 for JPEG B. If only an object’s outline lights up, that can be the effect of an ordinary sharp edge.',
+  ]],
+  ['noise', [
+    'Noise analysis',
+    'This map compares the picture with a smoothed copy to bring out tiny details. Smooth areas tend to look dark. Grain, fabric, and hard edges tend to look bright.',
+    'Compare two areas of plain wall or sky. If one small patch has more speckles than the surface around it, look at that patch in the input.',
+  ]],
+  ['features', [
+    'Copy-move · Features',
+    'Look for the same small details in two places, like matching corners or marks. Boxes with the same number show a possible pair.',
+    'Compare boxes 1A and 1B. The badge in Controlled edit has the same design in both places. Two identical windows can also match.',
+  ]],
+  ['blocks', [
+    'Copy-move · Blocks',
+    'Look for groups of small squares that appear again in another part of the picture. This works best on a patch moved straight across.',
+    'Compare both boxes. If this test misses a badge that was turned or resized, try Copy-move · Features.',
+  ]],
+  ['levels', [
+    'Level sweep',
+    'Stretch part of the color range so small differences are easier to see. Values at or below the black point go black. Values at or above the white point go white.',
+    'Type 40 for Black point and 140 for White point to bring out differences in darker areas. The picture file stays the same.',
+  ]],
+  ['gradient', [
+    'Luminance gradient',
+    'Find places where the picture changes quickly from dark to light. Hard edges appear bright. Smooth stretches appear dark.',
+    'Follow a bright line around an object. A line that stops or changes suddenly is worth comparing with the input. Shadows also make bright lines.',
+  ]],
+  ['pca', [
+    'Color components (PCA)',
+    'Make three black-and-white views by mixing red, green, and blue in different amounts. The first view shows the biggest differences.',
+    'Try views 2 and 3 if two areas look alike in the photo. A seam can appear if their colors were mixed differently.',
+  ]],
+  ['metadata', [
+    'Metadata',
+    'Read notes saved inside the file, such as the camera model or the program that wrote it.',
+    'If Software says Photoshop, that is the program named in the file. A regular export can leave that note. Use Show raw metadata for the stored tags and values.',
+  ]],
+  ['histogram', [
+    'Histogram',
+    'Count pixels at each brightness or color level. Low values go on the left. High values go on the right.',
+    'Choose Brightness and try level 128. If the readout says 2% of image, 2 out of every 100 pixels have that exact brightness.',
+  ]],
+  ['pixels', [
+    'Magnifier and pixel inspector',
+    'Look at one tiny square in the image and the squares around it. RGB gives its red, green, and blue levels from 0 to 255.',
+    'Move across a suspected seam to see how quickly the numbers change. For example, RGB 255, 0, 0 is pure red. Large images show values from a resized preview.',
+  ]],
+  ['jpeg', [
+    'JPEG settings',
+    'See how the file was packed to take up less space. JPEG can store less color detail and round off small changes in the picture.',
+    'A 4:2:0 setting means color detail was stored at lower resolution. Two versions of one photo can have different settings after a regular save.',
+  ]],
 ]);
 
 for (const [key, [title]] of studioTools) studioTool.add(new Option(title, key));
@@ -34,6 +94,10 @@ let studioData;
 let studioRequest;
 let studioError;
 let previewPixels;
+let pixelPosition;
+let referenceResult;
+let referenceRequest;
+let referenceError;
 const previewCanvas = document.createElement('canvas');
 const displayCanvas = document.createElement('canvas');
 
@@ -44,6 +108,10 @@ function setStudioImage(result) {
   studioRequest = undefined;
   studioError = undefined;
   previewPixels = undefined;
+  pixelPosition = undefined;
+  referenceResult = undefined;
+  referenceRequest = undefined;
+  referenceError = undefined;
 }
 
 async function loadStudio() {
@@ -64,6 +132,48 @@ async function loadStudio() {
   }
 }
 
+async function chooseReference() {
+  if (!lastResult || referenceRequest) return;
+  referenceRequest = window.imageSpatter.reference();
+  const request = referenceRequest;
+  referenceError = undefined;
+  renderReferenceControls();
+  try {
+    const result = await request;
+    if (referenceRequest === request && result) referenceResult = result;
+  } catch (error) {
+    if (referenceRequest === request) {
+      referenceResult = undefined;
+      referenceError = errorText(error);
+    }
+  } finally {
+    if (referenceRequest === request) {
+      referenceRequest = undefined;
+      renderWorkspace();
+    }
+  }
+}
+
+function renderReferenceControls() {
+  const message = byId('reference-status');
+  byId('reference-open').setAttribute('aria-disabled', String(Boolean(referenceRequest)));
+  if (referenceRequest) {
+    message.textContent = 'Choose a file in the picker. The comparison will start after it opens.';
+  } else if (referenceError) {
+    message.textContent = referenceError;
+  } else if (referenceResult) {
+    const { name, totalPixels, changedPixels, largerChangePixels, largerChangeLevel } = referenceResult;
+    function changeCount(count) {
+      const percent = 100 * count / totalPixels;
+      const share = percent > 0 && percent < 0.01 ? 'less than 0.01' : formatNumber.format(percent);
+      return `${formatNumber.format(count)} pixels (${share}%)`;
+    }
+    message.textContent = `${name} · ${changeCount(changedPixels)} changed. ${changeCount(largerChangePixels)} changed by at least ${largerChangeLevel} color levels.`;
+  } else {
+    message.textContent = '';
+  }
+}
+
 function makePreviewPixels(result) {
   if (previewPixels || !['levels', 'pixels'].includes(studioTool.value)) return;
   const image = gallery.querySelector('.source');
@@ -75,6 +185,7 @@ function makePreviewPixels(result) {
     context.drawImage(image, 0, 0);
     previewPixels = context.getImageData(0, 0, previewCanvas.width, previewCanvas.height);
     refreshLevels();
+    if (viewport.hasAttribute('data-inspect-pixels')) refreshPixelInspector();
   };
   if (image.complete && image.naturalWidth) read();
   else image.addEventListener('load', read, { once: true });
@@ -85,7 +196,6 @@ function refreshLevels() {
   if (!target || !previewPixels) return;
   const low = blackPoint.valueAsNumber;
   const high = whitePoint.valueAsNumber;
-  byId('level-values').value = `${low}–${high}`;
   displayCanvas.width = previewPixels.width;
   displayCanvas.height = previewPixels.height;
   const ctx = displayCanvas.getContext('2d');
@@ -124,7 +234,7 @@ function plotHistogram() {
   const total = counts.reduce((sum, count) => sum + count, 0);
   const pixelCount = formatNumber.format(counts[selected]);
   const share = formatNumber.format(counts[selected] * 100 / total);
-  byId('histogram-value').value = `${channel} ${selected} · ${pixelCount} pixels · ${share}%`;
+  byId('histogram-value').value = `${channel} ${selected} · ${pixelCount} pixels · ${share}% of image`;
 }
 
 function showJpegSettings() {
@@ -170,6 +280,11 @@ function clonePanel(title, result, pairs, unit) {
 function studioPanel(key, result) {
   const [title] = studioTools.get(key);
   switch (key) {
+    case 'reference':
+      return referenceResult && panel('Changes between the two files', result.preview, {
+        heatmap: referenceResult.heatmap,
+        caption: 'Black shows the same color. Yellow shows the biggest changes.',
+      });
     case 'ela-a':
     case 'ela-b': {
       const item = result.results[key === 'ela-a' ? 0 : 1];
@@ -199,15 +314,22 @@ function studioPanel(key, result) {
 }
 
 function renderStudioControls(tool, result, studio) {
-  byId('tool-guide').textContent = studioTools.get(tool)[1];
+  const [, description, example] = studioTools.get(tool);
+  byId('tool-guide').textContent = description;
+  byId('tool-example').textContent = example;
+  byId('edit-clues-panel').hidden = !studio || tool !== 'clues' || !result;
+  byId('reference-panel').hidden = !studio || tool !== 'reference' || !result;
+  if (studio && tool === 'reference') renderReferenceControls();
   byId('level-settings').hidden = !studio || tool !== 'levels' || !result;
   byId('pca-settings').hidden = !studio || tool !== 'pca' || !studioData;
   byId('histogram-panel').hidden = !studio || tool !== 'histogram' || !studioData;
   byId('jpeg-panel').hidden = !studio || tool !== 'jpeg' || !studioData;
   const magnifying = studio && tool === 'pixels' && Boolean(result);
   byId('pixel-panel').hidden = !magnifying;
-  if (magnifying) {
-    pixelReadout.textContent = 'Move over the input image to read a pixel.';
+  viewport.toggleAttribute('data-inspect-pixels', magnifying);
+  viewport.setAttribute('aria-label', magnifying ? 'Input image pixel inspector' : 'Image comparison');
+  if (magnifying && !previewPixels) {
+    pixelReadout.textContent = 'Preparing the pixel preview…';
     pixelLoupe.getContext('2d').clearRect(0, 0, pixelLoupe.width, pixelLoupe.height);
   }
   byId('ela-legend').hidden = studio && !tool.startsWith('ela-');
@@ -215,7 +337,7 @@ function renderStudioControls(tool, result, studio) {
   byId('noise-panel').hidden = studio;
   byId('metadata-panel').hidden = studio && tool !== 'metadata';
 
-  const needsData = ['blocks', 'gradient', 'pca', 'histogram', 'jpeg'].includes(tool);
+  const needsData = ['clues', 'blocks', 'gradient', 'pca', 'histogram', 'jpeg'].includes(tool);
   if (studio && needsData) loadStudio();
   const loadingMessage = studioRequest ? 'Preparing Studio analysis…' : '';
   studioStatus.textContent = needsData ? studioError || loadingMessage : '';
@@ -225,13 +347,26 @@ function renderStudioControls(tool, result, studio) {
 
 function renderStudioGallery(source, tool, result) {
   const figures = [source];
+  if (tool === 'clues') showEditClues(source, result, studioData?.blockClones);
+  if (tool === 'pixels') {
+    const marker = document.createElement('span');
+    marker.className = 'pixel-marker';
+    marker.setAttribute('aria-hidden', 'true');
+    marker.hidden = true;
+    source.querySelector('.picture-content').append(marker);
+  }
   const toolPanel = studioPanel(tool, result);
   if (toolPanel) {
     toolPanel.dataset.tool = tool;
     figures.push(toolPanel);
   }
   if (studioLayout.value === 'quad') {
-    const companionTools = ['ela-a', 'noise', 'features', 'ela-b'];
+    if (tool === 'reference' && referenceResult) {
+      figures.push(panel('Earlier copy', referenceResult.preview));
+    }
+    const companionTools = tool === 'blocks'
+      ? ['features', 'ela-a', 'noise']
+      : ['ela-a', 'noise', 'features', 'ela-b'];
     for (const companion of companionTools) {
       if (figures.length === 4) break;
       if (companion !== tool) figures.push(studioPanel(companion, result));
@@ -247,6 +382,7 @@ function renderStudioGallery(source, tool, result) {
   evidence.hidden = tool !== 'metadata';
   makePreviewPixels(result);
   refreshLevels();
+  if (tool === 'pixels') refreshPixelInspector();
   if (tool === 'histogram') plotHistogram();
   if (tool === 'jpeg') showJpegSettings();
 }
@@ -279,16 +415,17 @@ function renderWorkspace() {
   syncView();
 }
 
-gallery.addEventListener('pointermove', (event) => {
-  if (workspace.value !== 'studio' || studioTool.value !== 'pixels' || !previewPixels) return;
-  const picture = event.target.closest('.picture');
-  if (!picture || picture.closest('figure') !== gallery.firstElementChild || drag) return;
-  // The content rectangle accounts for both zoom and pan.
-  const box = picture.querySelector('.picture-content').getBoundingClientRect();
+function refreshPixelInspector() {
+  if (!previewPixels) return;
   const { width, height, data } = previewPixels;
-  const x = Math.floor((event.clientX - box.left) * width / box.width);
-  const y = Math.floor((event.clientY - box.top) * height / box.height);
-  if (x < 0 || x >= width || y < 0 || y >= height) return;
+  if (!pixelPosition) pixelPosition = { x: Math.floor(width / 2), y: Math.floor(height / 2) };
+  const { x, y } = pixelPosition;
+
+  const marker = gallery.querySelector('.pixel-marker');
+  marker.style.left = `${(x + 0.5) / width * 100}%`;
+  marker.style.top = `${(y + 0.5) / height * 100}%`;
+  marker.hidden = false;
+
   const index = (y * width + x) * 4;
   const suffix = width === lastResult.width && height === lastResult.height ? 'input' : 'resized preview';
   const red = data[index];
@@ -310,25 +447,72 @@ gallery.addEventListener('pointermove', (event) => {
   context.strokeStyle = '#fbd183';
   context.lineWidth = 2;
   context.strokeRect((x - originX) * size + 1, (y - originY) * size + 1, size - 2, size - 2);
+}
+
+gallery.addEventListener('pointermove', (event) => {
+  if (!viewport.hasAttribute('data-inspect-pixels') || !previewPixels || drag) return;
+  const picture = event.target.closest('.picture');
+  if (!picture || picture.closest('figure') !== gallery.firstElementChild) return;
+
+  // The content rectangle accounts for both zoom and pan.
+  const box = picture.querySelector('.picture-content').getBoundingClientRect();
+  const { width, height } = previewPixels;
+  const x = Math.floor((event.clientX - box.left) * width / box.width);
+  const y = Math.floor((event.clientY - box.top) * height / box.height);
+  if (x < 0 || x >= width || y < 0 || y >= height) return;
+  pixelPosition = { x, y };
+  refreshPixelInspector();
 });
 
-for (const control of [workspace, studioTool, studioLayout, pcaAxis]) control.addEventListener('change', renderWorkspace);
-for (const input of [blackPoint, whitePoint]) {
-  input.addEventListener('input', () => {
-    if (blackPoint.valueAsNumber >= whitePoint.valueAsNumber) {
-      if (input === blackPoint) blackPoint.value = whitePoint.valueAsNumber - 1;
-      else whitePoint.value = blackPoint.valueAsNumber + 1;
-    }
-    refreshLevels();
+viewport.addEventListener('keydown', (event) => {
+  const direction = arrowDirections.get(event.key);
+  if (!viewport.hasAttribute('data-inspect-pixels') || !pixelPosition || !direction) return;
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  const { width, height } = previewPixels;
+  const step = event.shiftKey ? 10 : 1;
+  const x = clamp(pixelPosition.x + direction[0] * step, 0, width - 1);
+  const y = clamp(pixelPosition.y + direction[1] * step, 0, height - 1);
+  pixelPosition = { x, y };
+  if (zoomScale() > 1) keepPointVisible((x + 0.5) / width, (y + 0.5) / height);
+  refreshPixelInspector();
+});
+
+function updateLevelLimits() {
+  blackPoint.max = whitePoint.valueAsNumber - 1;
+  blackPointNumber.max = blackPoint.max;
+  whitePoint.min = blackPoint.valueAsNumber + 1;
+  whitePointNumber.min = whitePoint.min;
+  refreshLevels();
+}
+
+for (const control of [workspace, studioTool, studioLayout, pcaAxis]) {
+  control.addEventListener('change', renderWorkspace);
+}
+linkRangeAndNumber(blackPoint, blackPointNumber, updateLevelLimits);
+linkRangeAndNumber(whitePoint, whitePointNumber, updateLevelLimits);
+histogramChannel.addEventListener('change', plotHistogram);
+const setHistogramLevel = linkRangeAndNumber(histogramBin, byId('histogram-number'), plotHistogram);
+histogramBin.addEventListener('keydown', (event) => {
+  const direction = arrowDirections.get(event.key);
+  if (!event.shiftKey || !direction?.[0] || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  setHistogramLevel(histogramBin.valueAsNumber + 10 * direction[0]);
+});
+histogramPlot.addEventListener('click', (event) => {
+  const { left, width } = histogramPlot.getBoundingClientRect();
+  setHistogramLevel(Math.floor((event.clientX - left) * 256 / width));
+  histogramBin.focus();
+});
+
+for (const button of document.querySelectorAll('[data-inspect-tool]')) {
+  button.addEventListener('click', () => {
+    studioTool.value = button.dataset.inspectTool;
+    studioTool.focus();
+    renderWorkspace();
   });
 }
-histogramChannel.addEventListener('change', plotHistogram);
-histogramBin.addEventListener('input', plotHistogram);
-histogramPlot.addEventListener('pointermove', (event) => {
-  const { left, width } = histogramPlot.getBoundingClientRect();
-  histogramBin.value = Math.floor((event.clientX - left) * 256 / width);
-  plotHistogram();
-});
+byId('reference-open').addEventListener('click', chooseReference);
 studioRetry.addEventListener('click', () => {
   studioError = undefined;
   renderWorkspace();
