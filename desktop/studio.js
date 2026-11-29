@@ -23,7 +23,7 @@ const studioTools = new Map([
   ['reference', [
     'Compare with earlier copy',
     'Compare each pixel with a version you trust. Brighter spots in the map show bigger color changes between the two files.',
-    'Open Controlled edit, then pick outputs/control.jpg as the earlier image. A routine JPEG save can change small values all over the photo. Check large, localized changes first.',
+    'For a bundled sample, select Use sample original. A routine JPEG save can change small values all over the photo. Check large, localized changes first.',
   ]],
   ['ela-a', [
     'ELA · JPEG A',
@@ -132,14 +132,14 @@ async function loadStudio() {
   }
 }
 
-async function chooseReference() {
+async function chooseReference(useSampleOriginal) {
   if (!lastResult || referenceRequest) return;
-  referenceRequest = window.imageSpatter.reference();
-  const request = referenceRequest;
+  const request = { promise: window.imageSpatter.reference(useSampleOriginal), useSampleOriginal };
+  referenceRequest = request;
   referenceError = undefined;
   renderReferenceControls();
   try {
-    const result = await request;
+    const result = await request.promise;
     if (referenceRequest === request && result) referenceResult = result;
   } catch (error) {
     if (referenceRequest === request) {
@@ -156,9 +156,14 @@ async function chooseReference() {
 
 function renderReferenceControls() {
   const message = byId('reference-status');
-  byId('reference-open').setAttribute('aria-disabled', String(Boolean(referenceRequest)));
+  byId('reference-sample').hidden = !hasSampleOriginal;
+  for (const id of ['reference-open', 'reference-sample']) {
+    byId(id).setAttribute('aria-disabled', String(Boolean(referenceRequest)));
+  }
   if (referenceRequest) {
-    message.textContent = 'Choose a file in the picker. The comparison will start after it opens.';
+    message.textContent = referenceRequest.useSampleOriginal
+      ? 'Comparing with the sample original…'
+      : 'Choose a file in the picker. The comparison will start after it opens.';
   } else if (referenceError) {
     message.textContent = referenceError;
   } else if (referenceResult) {
@@ -168,7 +173,7 @@ function renderReferenceControls() {
       const share = percent > 0 && percent < 0.01 ? 'less than 0.01' : formatNumber.format(percent);
       return `${formatNumber.format(count)} pixels (${share}%)`;
     }
-    message.textContent = `${name} · ${changeCount(changedPixels)} changed. ${changeCount(largerChangePixels)} changed by at least ${largerChangeLevel} color levels.`;
+    message.textContent = `${name} · ${changeCount(changedPixels)} changed at all, including small differences. ${changeCount(largerChangePixels)} changed by at least ${largerChangeLevel} color levels.`;
   } else {
     message.textContent = '';
   }
@@ -512,7 +517,8 @@ for (const button of document.querySelectorAll('[data-inspect-tool]')) {
     renderWorkspace();
   });
 }
-byId('reference-open').addEventListener('click', chooseReference);
+byId('reference-open').addEventListener('click', () => chooseReference(false));
+byId('reference-sample').addEventListener('click', () => chooseReference(true));
 studioRetry.addEventListener('click', () => {
   studioError = undefined;
   renderWorkspace();

@@ -21,7 +21,7 @@ On Windows, run `python -m pip install -r requirements.txt`, `npm --prefix deskt
 
 ### Forensics Studio
 
-Choose **Forensics Studio** in the **Workspace** menu and open **Edit clues** to see where to inspect. Compare with an earlier copy if you have one. Each tool includes a plain-English example. Use Tab and the arrow keys to inspect images and histograms, and type exact values for zoom, opacity, and levels. The [Studio guide](STUDIO_GUIDE.md) walks through every tool, explains the controls, and compares the two copy-move methods on eight controlled examples.
+Choose **Forensics Studio** in the **Workspace** menu and open **Edit clues** to see where to inspect. Compare with an earlier copy if you have one. Each tool includes a plain-English example. Use Tab and the arrow keys to inspect images and histograms, and type exact values for zoom, opacity, and levels. The Studio guide explains the controls. The **Sample** menu includes eight published edits grouped by how easily they can be spotted, with a matching earlier file for each. [Studio guide](STUDIO_GUIDE.md) · [Published samples and test results](data/forensic-samples/README.md)
 
 ### ELA comparison
 
@@ -61,7 +61,7 @@ The **Custom image** section runs independently. Set `custom_image_path` to a lo
 
 The notebook’s **Compare İrem’s examples** section runs the six bundled JPEG, WebP, and AVIF examples at quality 80 using a shared color scale. Adjust `example_filenames` to select a subset. It saves plots to `outputs/irem_examples/`. The [full report](data/iremimg/outputs/index.html) includes additional JPEG qualities and left/right views.
 
-Sections 10 and 11 use the same copy-move, metadata, and noise routines as Electron. Section 10 marks potential copies on the bundled edited JPEG. Section 11 compares a synthetic noisy patch with its flat background using the same noise scale as the desktop app. Section 12 demonstrates the Studio engine, including histograms, brightness changes, color components, and the two copy-move methods.
+Sections 10 and 11 use the same copy-move, metadata, and noise routines as Electron. Section 10 marks potential copies on the bundled edited JPEG. Section 11 compares a synthetic noisy patch with its flat background using the same noise scale as the desktop app. Section 12 demonstrates the Studio engine, including histograms, brightness changes, color components, and the two copy-move methods. Section 13 compares two of the published examples with their earlier files.
 
 ELA visualizes mean absolute differences across three color channels after recompression. For non-JPEG inputs it displays differences introduced by conversion to JPEG. Ordinary texture and sharp edges can produce large values. The known mask in the controlled demo marks the patch placement from the experiment. [Forensically’s ELA explanation](https://29a.ch/photo-forensics/#error-level-analysis)
 

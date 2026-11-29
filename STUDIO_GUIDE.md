@@ -7,8 +7,12 @@ Open an image or choose **Controlled edit** from **Sample**, then switch **Works
 ## Inspect a possible edit
 
 1. Look at **Edit clues**. Start with the marked pair, if present. When both copy-move tests agree, the view gives that pair the labels **1A** and **1B**. Look at both boxes. Two identical windows or logos can turn up in these tests.
-2. If you have a trusted earlier file, choose **Compare with earlier copy**, then **Choose earlier image**. The images need the same size and framing. Black in the map means the colors match. Yellow marks the largest changes. A JPEG save can make tiny changes across the image. The readout also counts pixels that changed by at least 16 color levels on a scale of 0–255. This is a way to separate larger differences from small ones. Try selecting `outputs/control.jpg` as the earlier copy for **Controlled edit**.
+2. If you have a trusted earlier file, choose **Compare with earlier copy**, then **Choose earlier image**. The images need the same size and framing. Black in the map means the colors match. Yellow marks the largest changes. A JPEG save can make tiny changes across the image. The readout also counts pixels that changed by at least 16 color levels on a scale of 0–255. This is a way to separate larger differences from small ones. For **Controlled edit** or a published sample, select **Use sample original**.
 3. Use **Read file notes** to check whether the file names an editor or records a processing step. **Show raw metadata** switches to the file’s stored fields and values, including tag IDs and available XMP text. Large values and binary fields show a preview. The file can contain private details such as location, so check the raw view before sharing a screenshot. [Pillow image format metadata](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html)
+
+## Try a published edit
+
+The **Sample** menu includes **Hard to spot**, **Noticeable**, and **Obvious** groups. Pick a scene and look at it before opening the answer. Select **Compare with earlier copy → Use sample original** to see the earlier file and the difference map. [Sample list, answers, and test results](data/forensic-samples/README.md)
 
 ## Use the keyboard and enter exact values
 

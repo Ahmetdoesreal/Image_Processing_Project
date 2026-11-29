@@ -4,6 +4,7 @@ const { mkdtemp, rename, rm, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { promisify } = require('node:util');
+const researchSamples = require('../data/forensic-samples/samples.json');
 
 const runFile = promisify(execFile);
 const projectDir = path.join(__dirname, '..');
@@ -11,13 +12,26 @@ const indexPath = path.join(__dirname, 'index.html');
 const indexURL = pathToFileURL(indexPath).href;
 const imageFilter = { name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'avif', 'bmp', 'tif', 'tiff'] };
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-const samplePaths = {
-  control: path.join(projectDir, 'outputs', 'control.jpg'),
-  edited: path.join(projectDir, 'outputs', 'edited.jpg'),
+const controlPath = path.join(projectDir, 'outputs', 'control.jpg');
+const sampleDirectory = path.join(projectDir, 'data', 'forensic-samples');
+const samples = {
+  control: { imagePath: controlPath },
+  edited: { imagePath: path.join(projectDir, 'outputs', 'edited.jpg'), referencePath: controlPath },
 };
+for (const item of researchSamples) {
+  samples[item.id] = {
+    imagePath: path.join(sampleDirectory, item.edited),
+    referencePath: path.join(sampleDirectory, item.original),
+  };
+}
 
 let window;
-let selectedPath;
+let selectedImage;
+
+function selectImage(image) {
+  selectedImage = image;
+  return { name: path.basename(image.imagePath), hasReference: Boolean(image.referencePath) };
+}
 
 function checkSender(event) {
   // Accept requests only from the Electron page that owns the image picker.
@@ -35,15 +49,18 @@ ipcMain.handle('image:open', async (event) => {
     filters: [imageFilter],
   });
   if (result.canceled) return null;
-  selectedPath = result.filePaths[0];
-  return path.basename(selectedPath);
+  return selectImage({ imagePath: result.filePaths[0] });
+});
+
+ipcMain.handle('image:samples', (event) => {
+  checkSender(event);
+  return researchSamples.map(({ id, group, label }) => ({ id, group, label }));
 });
 
 ipcMain.handle('image:sample', (event, sample) => {
   checkSender(event);
-  if (!Object.hasOwn(samplePaths, sample)) throw new Error('Sample not found.');
-  selectedPath = samplePaths[sample];
-  return path.basename(selectedPath);
+  if (!Object.hasOwn(samples, sample)) throw new Error('Sample not found.');
+  return selectImage(samples[sample]);
 });
 
 async function analyzeImage(args) {
@@ -67,37 +84,41 @@ async function analyzeImage(args) {
 
 ipcMain.handle('image:analyze', async (event, qualities) => {
   checkSender(event);
-  if (!selectedPath) throw new Error('Open an image first.');
+  if (!selectedImage) throw new Error('Open an image first.');
   if (!Array.isArray(qualities) || qualities.length !== 2
       || !qualities.every((quality) => Number.isInteger(quality) && quality >= 1 && quality <= 100)) {
     throw new Error('Both JPEG qualities must be integers between 1 and 100.');
   }
-  return analyzeImage(['-m', 'image_spatter', selectedPath, ...qualities.map(String)]);
+  return analyzeImage(['-m', 'image_spatter', selectedImage.imagePath, ...qualities.map(String)]);
 });
 
 ipcMain.handle('image:studio', async (event) => {
   checkSender(event);
-  if (!selectedPath) throw new Error('Open an image first.');
-  return analyzeImage(['-m', 'image_spatter.studio', selectedPath]);
+  if (!selectedImage) throw new Error('Open an image first.');
+  return analyzeImage(['-m', 'image_spatter.studio', selectedImage.imagePath]);
 });
 
-ipcMain.handle('image:reference', async (event) => {
+ipcMain.handle('image:reference', async (event, useSampleOriginal) => {
   checkSender(event);
-  const inputPath = selectedPath;
-  if (!inputPath) throw new Error('Open an image first.');
+  if (!selectedImage) throw new Error('Open an image first.');
+  const { imagePath, referencePath } = selectedImage;
+  if (useSampleOriginal === true) {
+    if (!referencePath) throw new Error('This image has no bundled original.');
+    return analyzeImage(['-m', 'image_spatter.reference', imagePath, referencePath]);
+  }
   const result = await dialog.showOpenDialog(window, {
     title: 'Choose an earlier copy for comparison',
     properties: ['openFile'],
     filters: [imageFilter],
   });
   if (result.canceled) return null;
-  return analyzeImage(['-m', 'image_spatter.reference', inputPath, result.filePaths[0]]);
+  return analyzeImage(['-m', 'image_spatter.reference', imagePath, result.filePaths[0]]);
 });
 
 ipcMain.handle('image:metadataRaw', async (event) => {
   checkSender(event);
-  if (!selectedPath) throw new Error('Open an image first.');
-  return analyzeImage(['-m', 'image_spatter.raw_metadata', selectedPath]);
+  if (!selectedImage) throw new Error('Open an image first.');
+  return analyzeImage(['-m', 'image_spatter.raw_metadata', selectedImage.imagePath]);
 });
 
 ipcMain.handle('image:saveComparison', async (event, bytes) => {
@@ -110,7 +131,7 @@ ipcMain.handle('image:saveComparison', async (event, bytes) => {
     throw new Error('Could not create a valid PNG.');
   }
 
-  const inputPath = selectedPath;
+  const inputPath = selectedImage?.imagePath;
   const result = await dialog.showSaveDialog(window, {
     defaultPath: 'image-spatter-comparison.png',
     filters: [{ name: 'PNG image', extensions: ['png'] }],
@@ -136,7 +157,7 @@ ipcMain.handle('image:saveComparison', async (event, bytes) => {
 });
 
 function createWindow() {
-  selectedPath = undefined;
+  selectedImage = undefined;
   window = new BrowserWindow({
     width: 1320,
     height: 880,

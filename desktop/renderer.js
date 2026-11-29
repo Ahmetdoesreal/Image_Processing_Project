@@ -17,6 +17,7 @@ const zoom = byId('zoom');
 const formatNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
 let selectedName;
+let hasSampleOriginal = false;
 let lastResult;
 let panX = 0;
 let panY = 0;
@@ -149,10 +150,11 @@ async function run(selectImage) {
   setBusy(true);
   try {
     if (selectImage) {
-      const name = await selectImage();
-      if (!name) return;
-      selectedName = name;
-      filename.textContent = name;
+      const selection = await selectImage();
+      if (!selection) return;
+      selectedName = selection.name;
+      hasSampleOriginal = selection.hasReference;
+      filename.textContent = selectedName;
       resetPosition();
     }
     if (!selectedName) {
@@ -241,13 +243,30 @@ viewport.addEventListener('keydown', (event) => {
 resetView.addEventListener('click', resetPosition);
 
 open.addEventListener('click', () => run(async () => {
-  const name = await window.imageSpatter.open();
-  if (name) sample.value = '';
-  return name;
+  const selection = await window.imageSpatter.open();
+  if (selection) sample.value = '';
+  return selection;
 }));
 sample.addEventListener('change', () => {
   if (sample.value) run(() => window.imageSpatter.sample(sample.value));
 });
+async function addResearchSamples() {
+  try {
+    const groups = new Map();
+    for (const { id, group, label } of await window.imageSpatter.samples()) {
+      if (!groups.has(group)) {
+        const options = document.createElement('optgroup');
+        options.label = group;
+        groups.set(group, options);
+        sample.append(options);
+      }
+      groups.get(group).append(new Option(label, id));
+    }
+  } catch (error) {
+    showStatus(errorText(error), true);
+  }
+}
+addResearchSamples();
 byId('controls').addEventListener('submit', (event) => {
   event.preventDefault();
   run();
