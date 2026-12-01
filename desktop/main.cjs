@@ -1,10 +1,12 @@
 const { app, BrowserWindow, dialog, ipcMain } = require('electron');
 const { execFile } = require('node:child_process');
+const { existsSync } = require('node:fs');
 const { mkdtemp, rename, rm, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { promisify } = require('node:util');
 const researchSamples = require('../data/forensic-samples/samples.json');
+const library = require('../data/forensic-samples/library.json');
 const practiceLessons = require('../data/forensic-samples/practice.json');
 
 const runFile = promisify(execFile);
@@ -25,6 +27,19 @@ for (const item of researchSamples) {
     referencePath: path.join(sampleDirectory, item.original),
   };
 }
+
+const installedSamples = [];
+for (const item of library) {
+  const imagePath = path.join(sampleDirectory, 'library', 'edited', path.basename(item.edited));
+  const referencePath = path.join(sampleDirectory, 'library', 'original', item.original);
+  if (!existsSync(imagePath) || !existsSync(referencePath)) continue;
+  samples[item.id] = { imagePath, referencePath };
+  installedSamples.push({
+    id: item.id, group: item.standout ? 'Large changes · CG-1050' : `${item.method} · CG-1050`, label: item.label,
+  });
+}
+installedSamples.sort((first, second) =>
+  Number(second.group.startsWith('Large changes')) - Number(first.group.startsWith('Large changes')));
 
 let window;
 let selectedImage;
@@ -55,7 +70,7 @@ ipcMain.handle('image:open', async (event) => {
 
 ipcMain.handle('image:samples', (event) => {
   checkSender(event);
-  return researchSamples.map(({ id, group, label }) => ({ id, group, label }));
+  return [...researchSamples.map(({ id, group, label }) => ({ id, group, label })), ...installedSamples];
 });
 
 ipcMain.handle('image:sample', (event, sample) => {

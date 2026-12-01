@@ -6,8 +6,9 @@ cd "$(dirname "$0")"
 mode=desktop
 case "${1:-}" in
   --notebook) mode=notebook; shift ;;
+  --install-samples) exec python3 -m image_spatter.sample_library ;;
   -h|--help)
-    echo 'Run ./run.sh to open Electron or ./run.sh --notebook to open JupyterLab.'
+    echo 'Run ./run.sh to open Electron or ./run.sh --notebook to open JupyterLab. Use ./run.sh --install-samples for the 100 sample pairs.'
     exit 0
     ;;
 esac

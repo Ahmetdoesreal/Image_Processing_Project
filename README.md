@@ -27,6 +27,8 @@ Select **Start practice** and begin with the astronaut badge. **Show hint** poin
 
 Choose **Forensics Studio** in the **Workspace** menu and open **Edit clues** to see where to inspect. Compare with an earlier copy if you have one. Each tool includes a plain-English example. Use Tab and the arrow keys to inspect images and histograms, and type exact values for zoom, opacity, and levels. The Studio guide explains the controls. The **Sample** menu includes eight published edits grouped by how easily they can be spotted, with a matching earlier file for each. [Studio guide](STUDIO_GUIDE.md) · [Published samples and test results](data/forensic-samples/README.md)
 
+For a larger test library, run `./run.sh --install-samples` to get 100 published edits with their paired originals. [Sample library](data/forensic-samples/README.md#download-the-100-pair-library)
+
 ### ELA comparison
 
 1. Choose **Open image** or use the bundled **Control** and **Controlled edit** samples.

@@ -1,0 +1,709 @@
+[
+  {
+    "id": "cg-001",
+    "label": "CG-001 · Classroom",
+    "method": "Cut-paste",
+    "original": "Im_1.jpg",
+    "edited": "T_1/Im1_cmfr1.jpg"
+  },
+  {
+    "id": "cg-002",
+    "label": "CG-002 · Park",
+    "method": "Cut-paste",
+    "original": "Im_2.jpg",
+    "edited": "T_2/Im2_cmfr1.jpg"
+  },
+  {
+    "id": "cg-003",
+    "label": "CG-003 · Shop",
+    "method": "Colorizing",
+    "original": "Im_3.jpg",
+    "edited": "T_3/Im3_col3.jpg",
+    "standout": true
+  },
+  {
+    "id": "cg-004",
+    "label": "CG-004 · Touristic Place",
+    "method": "Copy-move",
+    "original": "Im_4.jpg",
+    "edited": "T_4/Im4_cm4.jpg"
+  },
+  {
+    "id": "cg-005",
+    "label": "CG-005 · Mall",
+    "method": "Cut-paste",
+    "original": "Im_5.jpg",
+    "edited": "T_5/Im5_cmfr1.jpg"
+  },
+  {
+    "id": "cg-006",
+    "label": "CG-006 · Touristic Place",
+    "method": "Copy-move",
+    "original": "im_6.jpg",
+    "edited": "T_6/Im6_cm3.jpg"
+  },
+  {
+    "id": "cg-007",
+    "label": "CG-007 · Touristic Place",
+    "method": "Retouching",
+    "original": "Im_7.jpg",
+    "edited": "T_7/Im7_r2.jpg"
+  },
+  {
+    "id": "cg-008",
+    "label": "CG-008 · Touristic Place",
+    "method": "Cut-paste",
+    "original": "Im_8.jpg",
+    "edited": "T_8/Im8_cmfr1.jpg"
+  },
+  {
+    "id": "cg-009",
+    "label": "CG-009 · Touristic Place",
+    "method": "Cut-paste",
+    "original": "Im_9.jpg",
+    "edited": "T_9/Im9_cmfr1.jpg"
+  },
+  {
+    "id": "cg-010",
+    "label": "CG-010 · Touristic Place",
+    "method": "Cut-paste",
+    "original": "Im_10.jpg",
+    "edited": "T_10/Im10_cmfr1.jpg"
+  },
+  {
+    "id": "cg-011",
+    "label": "CG-011 · Touristic Place",
+    "method": "Retouching",
+    "original": "Im_11.jpg",
+    "edited": "T_11/Im11_r1.jpg"
+  },
+  {
+    "id": "cg-012",
+    "label": "CG-012 · Street",
+    "method": "Retouching",
+    "original": "Im_12.jpg",
+    "edited": "T_12/Im12_r1.jpg"
+  },
+  {
+    "id": "cg-013",
+    "label": "CG-013 · Street",
+    "method": "Cut-paste",
+    "original": "Im_13.jpg",
+    "edited": "T_13/Im13_cmfr1.jpg"
+  },
+  {
+    "id": "cg-014",
+    "label": "CG-014 · Room",
+    "method": "Cut-paste",
+    "original": "Im_14.jpg",
+    "edited": "T_14/Im14_cmfr1.jpg"
+  },
+  {
+    "id": "cg-015",
+    "label": "CG-015 · Street",
+    "method": "Copy-move",
+    "original": "Im_15.jpg",
+    "edited": "T_15/Im15_cm2.jpg"
+  },
+  {
+    "id": "cg-016",
+    "label": "CG-016 · Parking Lot",
+    "method": "Retouching",
+    "original": "Im_16.jpg",
+    "edited": "T_16/Im16_r3.jpg"
+  },
+  {
+    "id": "cg-017",
+    "label": "CG-017 · Kitchen",
+    "method": "Colorizing",
+    "original": "Im_17.jpg",
+    "edited": "T_17/Im17_col3.jpg"
+  },
+  {
+    "id": "cg-018",
+    "label": "CG-018 · Street",
+    "method": "Cut-paste",
+    "original": "Im_18.jpg",
+    "edited": "T_18/Im18_cmfr1.jpg"
+  },
+  {
+    "id": "cg-019",
+    "label": "CG-019 · Playroom",
+    "method": "Retouching",
+    "original": "Im_19.jpg",
+    "edited": "T_19/Im19_r1.jpg"
+  },
+  {
+    "id": "cg-020",
+    "label": "CG-020 · Outside A Mall",
+    "method": "Cut-paste",
+    "original": "Im_20.jpg",
+    "edited": "T_20/Im20_cmfr1.jpg"
+  },
+  {
+    "id": "cg-021",
+    "label": "CG-021 · Outside A Mall",
+    "method": "Cut-paste",
+    "original": "Im_21.jpg",
+    "edited": "T_21/Im21_cmfr1.jpg"
+  },
+  {
+    "id": "cg-022",
+    "label": "CG-022 · Outside A Mall",
+    "method": "Colorizing",
+    "original": "Im_22.jpg",
+    "edited": "T_22/Im22_col2.jpg",
+    "standout": true
+  },
+  {
+    "id": "cg-023",
+    "label": "CG-023 · Park",
+    "method": "Colorizing",
+    "original": "Im_23.jpg",
+    "edited": "T_23/Im23_col1.jpg"
+  },
+  {
+    "id": "cg-024",
+    "label": "CG-024 · Park",
+    "method": "Cut-paste",
+    "original": "Im_24.jpg",
+    "edited": "T_24/Im24_cmfr1.jpg"
+  },
+  {
+    "id": "cg-025",
+    "label": "CG-025 · Park",
+    "method": "Copy-move",
+    "original": "Im_25.jpg",
+    "edited": "T_25/Im25_cm3.jpg"
+  },
+  {
+    "id": "cg-026",
+    "label": "CG-026 · Park",
+    "method": "Retouching",
+    "original": "Im_26.jpg",
+    "edited": "T_26/Im26_r3.jpg"
+  },
+  {
+    "id": "cg-027",
+    "label": "CG-027 · Park",
+    "method": "Copy-move",
+    "original": "Im_27.jpg",
+    "edited": "T_27/Im27_cm1.jpg"
+  },
+  {
+    "id": "cg-028",
+    "label": "CG-028 · Park",
+    "method": "Cut-paste",
+    "original": "Im_28.jpg",
+    "edited": "T_28/Im28_cmfr1.jpg"
+  },
+  {
+    "id": "cg-029",
+    "label": "CG-029 · Park",
+    "method": "Retouching",
+    "original": "Im_29.jpg",
+    "edited": "T_29/Im29_r3.jpg"
+  },
+  {
+    "id": "cg-030",
+    "label": "CG-030 · Park",
+    "method": "Retouching",
+    "original": "Im_30.jpg",
+    "edited": "T_30/Im30_r3.jpg"
+  },
+  {
+    "id": "cg-031",
+    "label": "CG-031 · Park",
+    "method": "Colorizing",
+    "original": "Im_31.jpg",
+    "edited": "T_31/Im31_col3.jpg"
+  },
+  {
+    "id": "cg-032",
+    "label": "CG-032 · Shop",
+    "method": "Cut-paste",
+    "original": "Im_32.jpg",
+    "edited": "T_32/Im32_cmfr1.jpg"
+  },
+  {
+    "id": "cg-033",
+    "label": "CG-033 · Park",
+    "method": "Cut-paste",
+    "original": "Im_33.jpg",
+    "edited": "T_33/Im33_cmfr1.jpg"
+  },
+  {
+    "id": "cg-034",
+    "label": "CG-034 · Park",
+    "method": "Cut-paste",
+    "original": "Im_34.jpg",
+    "edited": "T_34/Im34_cmfr1.jpg"
+  },
+  {
+    "id": "cg-035",
+    "label": "CG-035 · Park",
+    "method": "Cut-paste",
+    "original": "Im_35.jpg",
+    "edited": "T_35/Im35_cmfr1.jpg"
+  },
+  {
+    "id": "cg-036",
+    "label": "CG-036 · Park",
+    "method": "Cut-paste",
+    "original": "Im_36.jpg",
+    "edited": "T_36/Im36_cmfr1.jpg"
+  },
+  {
+    "id": "cg-037",
+    "label": "CG-037 · Park",
+    "method": "Cut-paste",
+    "original": "Im_37.jpg",
+    "edited": "T_37/Im37_cmfr1.jpg"
+  },
+  {
+    "id": "cg-038",
+    "label": "CG-038 · Park",
+    "method": "Colorizing",
+    "original": "Im_38.jpg",
+    "edited": "T_38/Im38_col3.jpg"
+  },
+  {
+    "id": "cg-039",
+    "label": "CG-039 · Park",
+    "method": "Retouching",
+    "original": "Im_39.jpg",
+    "edited": "T_39/Im39_r2.jpg"
+  },
+  {
+    "id": "cg-040",
+    "label": "CG-040 · Shop",
+    "method": "Retouching",
+    "original": "Im_40.jpg",
+    "edited": "T_40/Im40_r1.jpg"
+  },
+  {
+    "id": "cg-041",
+    "label": "CG-041 · Park",
+    "method": "Cut-paste",
+    "original": "Im_41.jpg",
+    "edited": "T_41/Im41_cmfr1.jpg"
+  },
+  {
+    "id": "cg-042",
+    "label": "CG-042 · Street",
+    "method": "Colorizing",
+    "original": "Im_42.jpg",
+    "edited": "T_42/Im42_col1.jpg"
+  },
+  {
+    "id": "cg-043",
+    "label": "CG-043 · Classroom",
+    "method": "Cut-paste",
+    "original": "Im_43.jpg",
+    "edited": "T_43/Im43_cmfr1.jpg"
+  },
+  {
+    "id": "cg-044",
+    "label": "CG-044 · Mall",
+    "method": "Cut-paste",
+    "original": "Im_44.jpg",
+    "edited": "T_44/Im44_cmfr1.jpg"
+  },
+  {
+    "id": "cg-045",
+    "label": "CG-045 · Street",
+    "method": "Colorizing",
+    "original": "Im_45.jpg",
+    "edited": "T_45/Im45_col1.jpg"
+  },
+  {
+    "id": "cg-046",
+    "label": "CG-046 · Street",
+    "method": "Cut-paste",
+    "original": "Im_46.jpg",
+    "edited": "T_46/Im46_cmfr1.jpg"
+  },
+  {
+    "id": "cg-047",
+    "label": "CG-047 · Street",
+    "method": "Cut-paste",
+    "original": "Im_47.jpg",
+    "edited": "T_47/Im47_cmfr1.jpg"
+  },
+  {
+    "id": "cg-048",
+    "label": "CG-048 · Street",
+    "method": "Copy-move",
+    "original": "Im_48.jpg",
+    "edited": "T_48/Im48_cm3.jpg"
+  },
+  {
+    "id": "cg-049",
+    "label": "CG-049 · Street",
+    "method": "Cut-paste",
+    "original": "Im_49.jpg",
+    "edited": "T_49/Im49_cmfr1.jpg"
+  },
+  {
+    "id": "cg-050",
+    "label": "CG-050 · Street",
+    "method": "Colorizing",
+    "original": "Im_50.jpg",
+    "edited": "T_50/Im50_col4.jpg"
+  },
+  {
+    "id": "cg-051",
+    "label": "CG-051 · Street",
+    "method": "Colorizing",
+    "original": "Im_51.jpg",
+    "edited": "T_51/Im51_col1.jpg"
+  },
+  {
+    "id": "cg-052",
+    "label": "CG-052 · Street",
+    "method": "Colorizing",
+    "original": "Im_52.jpg",
+    "edited": "T_52/Im52_col1.jpg"
+  },
+  {
+    "id": "cg-053",
+    "label": "CG-053 · Street",
+    "method": "Retouching",
+    "original": "Im_53.jpg",
+    "edited": "T_53/Im53_r3.jpg"
+  },
+  {
+    "id": "cg-054",
+    "label": "CG-054 · Street",
+    "method": "Copy-move",
+    "original": "Im_54.jpg",
+    "edited": "T_54/Im54_cm1.jpg"
+  },
+  {
+    "id": "cg-055",
+    "label": "CG-055 · Street",
+    "method": "Retouching",
+    "original": "Im_55.jpg",
+    "edited": "T_55/Im55_r2.jpg"
+  },
+  {
+    "id": "cg-056",
+    "label": "CG-056 · Street",
+    "method": "Retouching",
+    "original": "Im_56.jpg",
+    "edited": "T_56/Im56_r1.jpg"
+  },
+  {
+    "id": "cg-057",
+    "label": "CG-057 · Street",
+    "method": "Copy-move",
+    "original": "Im_57.jpg",
+    "edited": "T_57/Im57_cm3.jpg",
+    "standout": true
+  },
+  {
+    "id": "cg-058",
+    "label": "CG-058 · Street",
+    "method": "Colorizing",
+    "original": "Im_58.jpg",
+    "edited": "T_58/Im58_col3.jpg"
+  },
+  {
+    "id": "cg-059",
+    "label": "CG-059 · Shop",
+    "method": "Retouching",
+    "original": "Im_59.jpg",
+    "edited": "T_59/Im59_r2.jpg"
+  },
+  {
+    "id": "cg-060",
+    "label": "CG-060 · Street",
+    "method": "Colorizing",
+    "original": "Im_60.jpg",
+    "edited": "T_60/Im60_r1.jpg"
+  },
+  {
+    "id": "cg-061",
+    "label": "CG-061 · Street",
+    "method": "Copy-move",
+    "original": "Im_61.jpg",
+    "edited": "T_61/Im61_cm1.jpg"
+  },
+  {
+    "id": "cg-062",
+    "label": "CG-062 · Street",
+    "method": "Copy-move",
+    "original": "Im_62.jpg",
+    "edited": "T_62/Im62_cm2.jpg"
+  },
+  {
+    "id": "cg-063",
+    "label": "CG-063 · Street",
+    "method": "Retouching",
+    "original": "Im_63.jpg",
+    "edited": "T_63/Im63_r4.jpg"
+  },
+  {
+    "id": "cg-064",
+    "label": "CG-064 · Street",
+    "method": "Copy-move",
+    "original": "Im_64.jpg",
+    "edited": "T_64/Im64_cm4.jpg"
+  },
+  {
+    "id": "cg-065",
+    "label": "CG-065 · Street",
+    "method": "Copy-move",
+    "original": "Im_65.jpg",
+    "edited": "T_65/Im65_cm1.jpg"
+  },
+  {
+    "id": "cg-066",
+    "label": "CG-066 · Street",
+    "method": "Colorizing",
+    "original": "Im_66.jpg",
+    "edited": "T_66/Im66_col3.jpg"
+  },
+  {
+    "id": "cg-067",
+    "label": "CG-067 · Street",
+    "method": "Retouching",
+    "original": "Im_67.jpg",
+    "edited": "T_67/Im67_r2.jpg"
+  },
+  {
+    "id": "cg-068",
+    "label": "CG-068 · Street",
+    "method": "Copy-move",
+    "original": "Im_68.jpg",
+    "edited": "T_68/Im68_cm2.jpg"
+  },
+  {
+    "id": "cg-069",
+    "label": "CG-069 · Touristic Place",
+    "method": "Retouching",
+    "original": "Im_69.jpg",
+    "edited": "T_69/Im69_r3.jpg"
+  },
+  {
+    "id": "cg-070",
+    "label": "CG-070 · Touristic Place",
+    "method": "Retouching",
+    "original": "Im_70.jpg",
+    "edited": "T_70/Im70_r1.jpg"
+  },
+  {
+    "id": "cg-071",
+    "label": "CG-071 · Street",
+    "method": "Retouching",
+    "original": "Im_71.jpg",
+    "edited": "T_71/Im71_r1.jpg"
+  },
+  {
+    "id": "cg-072",
+    "label": "CG-072 · Street",
+    "method": "Copy-move",
+    "original": "Im_72.jpg",
+    "edited": "T_72/Im72_cm2.jpg"
+  },
+  {
+    "id": "cg-073",
+    "label": "CG-073 · Touristic Place",
+    "method": "Colorizing",
+    "original": "Im_73.jpg",
+    "edited": "T_73/Im73_col1.jpg"
+  },
+  {
+    "id": "cg-074",
+    "label": "CG-074 · Touristic Place",
+    "method": "Copy-move",
+    "original": "Im_74.jpg",
+    "edited": "T_74/Im74_cm1.jpg"
+  },
+  {
+    "id": "cg-075",
+    "label": "CG-075 · Street",
+    "method": "Copy-move",
+    "original": "Im_75.jpg",
+    "edited": "T_75/Im75_cm3.jpg"
+  },
+  {
+    "id": "cg-076",
+    "label": "CG-076 · Street",
+    "method": "Copy-move",
+    "original": "Im_76.jpg",
+    "edited": "T_76/Im76_cm1.jpg"
+  },
+  {
+    "id": "cg-077",
+    "label": "CG-077 · Street",
+    "method": "Retouching",
+    "original": "Im_77.jpg",
+    "edited": "T_77/Im77_r2.jpg"
+  },
+  {
+    "id": "cg-078",
+    "label": "CG-078 · Street",
+    "method": "Copy-move",
+    "original": "Im_78.jpg",
+    "edited": "T_78/Im78_cm4.jpg"
+  },
+  {
+    "id": "cg-079",
+    "label": "CG-079 · Street",
+    "method": "Colorizing",
+    "original": "Im_79.jpg",
+    "edited": "T_79/Im79_col1.jpg",
+    "standout": true
+  },
+  {
+    "id": "cg-080",
+    "label": "CG-080 · Street",
+    "method": "Colorizing",
+    "original": "Im_80.jpg",
+    "edited": "T_80/Im80_col1.jpg"
+  },
+  {
+    "id": "cg-081",
+    "label": "CG-081 · Street",
+    "method": "Colorizing",
+    "original": "Im_81.jpg",
+    "edited": "T_81/Im81_col1.jpg"
+  },
+  {
+    "id": "cg-082",
+    "label": "CG-082 · Street",
+    "method": "Colorizing",
+    "original": "Im_82.jpg",
+    "edited": "T_82/Im82_col1.jpg"
+  },
+  {
+    "id": "cg-083",
+    "label": "CG-083 · Street",
+    "method": "Copy-move",
+    "original": "Im_83.jpg",
+    "edited": "T_83/Im83_cm1.jpg"
+  },
+  {
+    "id": "cg-084",
+    "label": "CG-084 · Street",
+    "method": "Retouching",
+    "original": "Im_84.jpg",
+    "edited": "T_84/Im84_r2.jpg"
+  },
+  {
+    "id": "cg-085",
+    "label": "CG-085 · Street",
+    "method": "Colorizing",
+    "original": "Im_85.jpg",
+    "edited": "T_85/Im85_col1.jpg"
+  },
+  {
+    "id": "cg-086",
+    "label": "CG-086 · Street",
+    "method": "Retouching",
+    "original": "Im_86.jpg",
+    "edited": "T_86/Im86_r2.jpg"
+  },
+  {
+    "id": "cg-087",
+    "label": "CG-087 · Street",
+    "method": "Copy-move",
+    "original": "Im_87.jpg",
+    "edited": "T_87/Im87_cm4.jpg"
+  },
+  {
+    "id": "cg-088",
+    "label": "CG-088 · Street",
+    "method": "Copy-move",
+    "original": "Im_88.jpg",
+    "edited": "T_88/Im88_cm2.jpg"
+  },
+  {
+    "id": "cg-089",
+    "label": "CG-089 · Street",
+    "method": "Colorizing",
+    "original": "Im_89.jpg",
+    "edited": "T_89/Im89_col3.jpg"
+  },
+  {
+    "id": "cg-090",
+    "label": "CG-090 · Street",
+    "method": "Retouching",
+    "original": "Im_90.jpg",
+    "edited": "T_90/Im90_r4.jpg"
+  },
+  {
+    "id": "cg-091",
+    "label": "CG-091 · Street",
+    "method": "Retouching",
+    "original": "Im_91.jpg",
+    "edited": "T_91/Im91_r3.jpg"
+  },
+  {
+    "id": "cg-092",
+    "label": "CG-092 · Street",
+    "method": "Colorizing",
+    "original": "Im_92.jpg",
+    "edited": "T_92/Im92_col4.jpg"
+  },
+  {
+    "id": "cg-093",
+    "label": "CG-093 · Street",
+    "method": "Copy-move",
+    "original": "Im_93.jpg",
+    "edited": "T_93/Im93_cm2.jpg"
+  },
+  {
+    "id": "cg-094",
+    "label": "CG-094 · Mall",
+    "method": "Colorizing",
+    "original": "Im_94.jpg",
+    "edited": "T_94/Im94_col3.jpg"
+  },
+  {
+    "id": "cg-095",
+    "label": "CG-095 · Mall",
+    "method": "Colorizing",
+    "original": "Im_95.jpg",
+    "edited": "T_95/Im95_col3.jpg",
+    "standout": true
+  },
+  {
+    "id": "cg-096",
+    "label": "CG-096 · Park",
+    "method": "Copy-move",
+    "original": "Im_96.jpg",
+    "edited": "T_96/Im96_cm3.jpg"
+  },
+  {
+    "id": "cg-097",
+    "label": "CG-097 · Park",
+    "method": "Retouching",
+    "original": "Im_97.jpg",
+    "edited": "T_97/Im97_r1.jpg",
+    "standout": true
+  },
+  {
+    "id": "cg-098",
+    "label": "CG-098 · Street",
+    "method": "Copy-move",
+    "original": "Im_98.jpg",
+    "edited": "T_98/Im98_cm2.jpg"
+  },
+  {
+    "id": "cg-099",
+    "label": "CG-099 · Street",
+    "method": "Colorizing",
+    "original": "Im_99.jpg",
+    "edited": "T_99/Im99_col2.jpg",
+    "standout": true
+  },
+  {
+    "id": "cg-100",
+    "label": "CG-100 · Mall",
+    "method": "Copy-move",
+    "original": "Im_100.jpg",
+    "edited": "T_100/Im100_cm3.jpg"
+  }
+]
