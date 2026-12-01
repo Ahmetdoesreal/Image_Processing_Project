@@ -1,0 +1,81 @@
+const workspaceButtons = [...document.querySelectorAll('[data-workspace]')];
+const workspaceHeadings = {
+  review: ['Review', 'Find areas and file notes worth a closer look.'],
+  studio: ['Forensics Studio', 'Examine the same photo with individual inspection tools.'],
+  comparison: ['ELA comparison', 'See how two JPEG save settings change the same photo.'],
+  practice: ['Practice', 'Learn to spot changes in paired photos.'],
+};
+
+function showWorkspace(workspace, focus = false) {
+  activeWorkspace = workspace;
+  const [title, description] = workspaceHeadings[workspace];
+  byId('workspace-title').textContent = title;
+  byId('workspace-intro').textContent = description;
+  for (const button of workspaceButtons) {
+    if (button.dataset.workspace === workspace) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+  showPractice(workspace === 'practice');
+  renderWorkspace();
+  if (focus) byId('workspace-title').focus();
+}
+
+function inspectWithTool(tool) {
+  studioTool.value = tool;
+  showWorkspace('studio');
+  studioTool.focus();
+}
+
+for (const button of workspaceButtons) {
+  button.addEventListener('click', () => showWorkspace(button.dataset.workspace, true));
+}
+for (const button of document.querySelectorAll('[data-inspect-tool]')) {
+  button.addEventListener('click', () => {
+    inspectionFinding = undefined;
+    inspectWithTool(button.dataset.inspectTool);
+  });
+}
+
+const shortcutHelp = byId('shortcuts-open');
+const shortcutDialog = byId('shortcuts-dialog');
+const mac = /Mac/.test(navigator.platform);
+let shortcutReturnFocus;
+
+for (const label of document.querySelectorAll('kbd[data-key]')) {
+  const keys = label.dataset.key.toUpperCase().replace('SHIFT', 'Shift').split('+');
+  label.textContent = [mac ? '⌘' : 'Ctrl', ...keys].join(' + ');
+}
+const shortcuts = new Map([
+  ['KeyO', [open, 'O', () => open.click()]],
+  ...workspaceButtons.map((button, index) => [
+    `Digit${index + 1}`, [button, `Shift+${index + 1}`, () => showWorkspace(button.dataset.workspace, true)],
+  ]),
+  ['KeyI', [viewport, 'Shift+I', () => viewport.focus()]],
+  ['Digit0', [resetView, 'Shift+0', () => resetPosition()]],
+]);
+for (const [element, keys] of shortcuts.values()) {
+  element.setAttribute('aria-keyshortcuts', `${mac ? 'Meta' : 'Control'}+${keys}`);
+}
+shortcutHelp.setAttribute('aria-keyshortcuts', 'F1');
+function showShortcutGuide() {
+  if (shortcutDialog.open) return;
+  shortcutReturnFocus = document.activeElement;
+  shortcutDialog.showModal();
+}
+shortcutHelp.addEventListener('click', showShortcutGuide);
+shortcutDialog.addEventListener('close', () => shortcutReturnFocus?.focus());
+
+document.addEventListener('keydown', (event) => {
+  if (event.repeat || event.defaultPrevented) return;
+  if (event.key === 'F1' && !event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
+    event.preventDefault();
+    showShortcutGuide();
+    return;
+  }
+  if (shortcutDialog.open || event.altKey || !(mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey)) return;
+  const action = shortcuts.get(event.code);
+  if (!action || event.shiftKey !== action[1].startsWith('Shift+')) return;
+  if (action[0].disabled || action[0].closest('[hidden]')) return;
+  event.preventDefault();
+  action[2]();
+});

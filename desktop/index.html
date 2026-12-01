@@ -3,44 +3,53 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
   <title>Image Spatter</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="comparison-export.js"></script>
   <script defer src="forensics.js"></script>
   <script defer src="renderer.js"></script>
-  <script defer src="edit-clues.js"></script>
+  <script defer src="review.js"></script>
   <script defer src="practice.js"></script>
   <script defer src="studio.js"></script>
+  <script defer src="workspace.js"></script>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Image Spatter</h1>
-      <p>Explore clues in digital images</p>
+  <a href="#main" class="skip-link">Skip to workspace</a>
+  <aside class="sidebar" aria-label="Application controls">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div><strong>Image Spatter</strong><span>Image forensics</span></div>
     </div>
-    <div class="header-actions">
-      <button id="open" type="button">Open image</button>
-      <button id="practice-toggle" class="primary" type="button" aria-controls="practice" aria-expanded="false">Start practice</button>
+    <div class="source-actions">
+      <button id="open" class="primary" type="button"><span aria-hidden="true">＋</span> Open image <kbd data-key="o"></kbd></button>
+      <label for="sample">Sample library</label>
+      <select id="sample">
+        <option value="">Choose a sample</option>
+        <option value="control">Control</option>
+        <option value="edited">Controlled edit</option>
+      </select>
     </div>
-  </header>
-  <main>
-    <section id="analysis-toolbar" class="toolbar" aria-label="Analysis settings">
-      <label>Sample
-        <select id="sample">
-          <option value="">Choose a sample</option>
-          <option value="control">Control</option>
-          <option value="edited">Controlled edit</option>
-        </select>
-      </label>
+    <nav class="workspace-nav" aria-label="Workspaces">
+      <button type="button" data-workspace="review" aria-current="page"><span class="nav-icon review-icon" aria-hidden="true"></span> Review</button>
+      <button type="button" data-workspace="studio"><span class="nav-icon studio-icon" aria-hidden="true"></span> Forensics Studio</button>
+      <button type="button" data-workspace="comparison"><span class="nav-icon comparison-icon" aria-hidden="true"></span> ELA comparison</button>
+      <button id="practice-toggle" data-workspace="practice" type="button" aria-controls="practice"><span class="nav-icon practice-icon" aria-hidden="true"></span> Start practice</button>
+    </nav>
+    <button id="shortcuts-open" class="shortcuts-button" type="button"><span aria-hidden="true">⌨</span> Keyboard shortcuts <kbd>F1</kbd></button>
+    <p class="local-note">Images are analyzed on this device.</p>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header class="workspace-header">
+      <div><h1 id="workspace-title" tabindex="-1">Review</h1>
+      <p id="workspace-intro">Find areas and file notes worth a closer look.</p></div>
+    </header>
+    <section id="analysis-toolbar" class="toolbar" aria-label="Analysis settings" hidden>
       <form id="controls">
         <label>JPEG A <input id="quality-a" type="number" min="1" max="100" required value="80"></label>
         <label>JPEG B <input id="quality-b" type="number" min="1" max="100" required value="95"></label>
         <button id="analyze" type="submit">Compare</button>
       </form>
-      <label>Workspace
-        <select id="workspace"><option value="comparison">ELA comparison</option><option value="studio">Forensics Studio</option></select>
-      </label>
       <button id="save" type="button" disabled>Save PNG</button>
     </section>
     <section id="practice" aria-labelledby="practice-title" hidden>
@@ -85,19 +94,19 @@
         </figure>
       </div>
     </section>
-    <section id="analysis-inspection" class="inspection" aria-label="Image and ELA results">
+    <section id="analysis-inspection" class="inspection" aria-label="Image and analysis results">
       <div class="inspection-top">
         <div>
           <h2 id="filename">Choose an image</h2>
           <p id="status" role="status">Open an image or choose a sample.</p>
         </div>
-        <div class="view-controls">
+        <div class="view-controls" id="view-controls" hidden>
           <label>Zoom (%)
             <input id="zoom" type="number" min="100" max="300" step="1" value="100" title="Enter 100–300. Use Fit to return to 100%." disabled>
           </label>
           <button id="reset-view" type="button" disabled>Fit</button>
-          <label class="check"><input id="overlay" type="checkbox" disabled> Show overlay</label>
-          <div class="number-slider">
+          <label class="check" id="overlay-label"><input id="overlay" type="checkbox" disabled> Show overlay</label>
+          <div class="number-slider" id="opacity-controls">
             <label for="opacity">Opacity (%)</label>
             <div>
               <input id="opacity" aria-label="Overlay opacity slider" type="range" min="0" max="100" value="65" disabled>
@@ -106,6 +115,21 @@
           </div>
         </div>
       </div>
+      <section id="start-panel" class="start-panel" aria-labelledby="start-title">
+        <div class="start-copy">
+          <h2 id="start-title">Start with a photo</h2>
+          <p>Open your own image or try a sample with a known change. Review will show where to look first.</p>
+          <div class="clue-actions">
+            <button id="start-open" class="primary" type="button">Open image</button>
+            <button id="start-sample" type="button">Try controlled edit</button>
+          </div>
+          <p class="formats">JPEG, PNG, WebP, AVIF, BMP and TIFF</p>
+        </div>
+        <figure class="start-example">
+          <img src="../outputs/edited.jpg" alt="An astronaut in a white suit in the controlled edit sample">
+          <figcaption>Controlled edit sample</figcaption>
+        </figure>
+      </section>
       <section id="studio-controls" aria-label="Studio settings" hidden>
         <div class="studio-settings">
           <label>Tool <select id="studio-tool" aria-describedby="tool-guide tool-example"></select></label>
@@ -143,6 +167,7 @@
           <label id="reference-view-label" hidden>View
             <select id="reference-view"><option value="map">Difference map</option><option value="swap">Same spot</option></select>
           </label>
+          <label id="reference-marks-label" class="check" hidden><input id="reference-marks" type="checkbox" checked> Mark larger changes</label>
           <button id="reference-flip" type="button" hidden>Show earlier copy</button>
           <p id="reference-swap-hint" hidden>Focus the image and press Space to switch versions.</p>
           <p id="reference-status" role="status"></p>
@@ -154,21 +179,33 @@
           <div id="gallery" class="gallery"></div>
         </div>
         <div class="studio-details">
-          <section id="edit-clues-panel" class="finding studio-detail" aria-labelledby="edit-clues-title" hidden>
-            <h2 id="edit-clues-title">Where to look</h2>
-            <p id="copy-clue"></p>
-            <p id="block-clue"></p>
-            <div class="clue-actions">
-              <button type="button" data-inspect-tool="features">Compare matching details</button>
-              <button type="button" data-inspect-tool="blocks">Compare matching squares</button>
+          <aside id="review-panel" class="finding studio-detail" aria-labelledby="review-title" hidden>
+            <div class="review-heading"><h2 id="review-title">Automatic findings</h2><span id="review-count" role="status"></span></div>
+            <p>Use the marked areas as starting points. Repeated patterns, texture and camera processing can also leave these traces.</p>
+            <ul id="review-list" class="review-list"></ul>
+            <p id="review-empty" hidden></p>
+            <details id="review-weaker" hidden>
+              <summary id="review-weaker-summary"></summary>
+              <p>One test found these patterns. Compare the close-ups before using a match as a clue.</p>
+              <ul id="review-weaker-list" class="review-list"></ul>
+            </details>
+            <div id="review-detail" hidden>
+              <p id="review-explanation" aria-live="polite"></p>
+              <div id="review-crops" class="review-crops" hidden>
+                <figure><figcaption id="review-first-label"></figcaption><canvas id="review-first-crop" width="150" height="150" role="img" aria-labelledby="review-first-label"></canvas></figure>
+                <figure><figcaption id="review-second-label"></figcaption><canvas id="review-second-crop" width="150" height="150" role="img" aria-labelledby="review-second-label"></canvas></figure>
+              </div>
+              <button id="review-inspect" type="button"></button>
             </div>
-            <p id="file-clue"></p>
-            <button type="button" data-inspect-tool="metadata">Read file notes</button>
-            <p>On the JPEG test, look for a bright patch inside a flat surface. Compare it with a similar area before treating it as a clue.</p>
-            <button type="button" data-inspect-tool="ela-a">Check the JPEG test</button>
-            <p>Have an earlier copy? Compare the two files directly to see what changed.</p>
-            <button type="button" data-inspect-tool="reference">Compare with earlier copy</button>
-          </section>
+            <section id="review-notes" aria-labelledby="review-notes-title">
+              <h3 id="review-notes-title">File notes</h3>
+              <p id="review-note-text"></p>
+              <button type="button" data-inspect-tool="metadata">View metadata</button>
+            </section>
+            <div class="review-reference">
+              <button type="button" data-inspect-tool="reference">Compare with an earlier copy</button>
+            </div>
+          </aside>
           <section id="histogram-panel" class="finding studio-detail" aria-label="Histogram results" hidden>
             <label>Channel <select id="histogram-channel"><option>Brightness</option><option>Red</option><option>Green</option><option>Blue</option></select></label>
             <canvas id="histogram-plot" width="768" height="160" role="img" aria-label="Pixel count by level from 0 to 255"></canvas>
@@ -236,6 +273,24 @@
       </details>
     </section>
   </main>
+  <dialog id="shortcuts-dialog" aria-labelledby="shortcuts-title">
+    <form method="dialog">
+      <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+      <dl>
+        <dt>Open image</dt><dd><kbd data-key="o"></kbd></dd>
+        <dt>Review</dt><dd><kbd data-key="shift+1"></kbd></dd>
+        <dt>Forensics Studio</dt><dd><kbd data-key="shift+2"></kbd></dd>
+        <dt>ELA comparison</dt><dd><kbd data-key="shift+3"></kbd></dd>
+        <dt>Practice</dt><dd><kbd data-key="shift+4"></kbd></dd>
+        <dt>Focus input image</dt><dd><kbd data-key="shift+i"></kbd></dd>
+        <dt>Fit image</dt><dd><kbd data-key="shift+0"></kbd></dd>
+        <dt>Move on a zoomed image or a focused histogram</dt><dd><kbd>Arrow keys</kbd></dd>
+        <dt>Switch versions in a focused Same spot view</dt><dd><kbd>Space</kbd></dd>
+        <dt>Open this guide</dt><dd><kbd>F1</kbd></dd>
+      </dl>
+      <button class="primary" type="submit" autofocus>Close</button>
+    </form>
+  </dialog>
   <template id="panel">
     <figure>
       <figcaption></figcaption>

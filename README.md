@@ -2,10 +2,10 @@
 
 Image Spatter is a local image-inspection project. It compares JPEG recompression differences, highlights possible repeated regions, maps local noise variation, and shows metadata clues about capture and editing.
 
-- **Jupyter demo** · [Run the notebook](Image_Spatter_Demo.ipynb) to follow the ELA calculation and try the shared Python engine.
-- **Interactive desktop app** · Use the ELA comparison for a quick check or switch to Forensics Studio to try additional tools in linked split and quad views.
+- **Jupyter demo** · [Run the notebook](Image_Spatter_Demo.ipynb) to review your own photo or follow the ELA calculation. [Open in Google Colab](https://colab.research.google.com/github/Ahmetdoesreal/Image_Processing_Project/blob/main-candidate/Image_Spatter_Demo.ipynb)
+- **Interactive desktop app** · Open an image in **Review** for automatic findings. Open the matching inspection tool or compare with an earlier copy.
 
-**[Forensics Studio guide and GIF](STUDIO_GUIDE.md)** · [ELA comparison GIF walkthrough](ELECTRON_DEMO.md) · [Candidate changes](CANDIDATE_CHANGES.md)
+**[Desktop guide and GIFs](STUDIO_GUIDE.md)** · [Google Colab setup](COLAB.md) · [ELA comparison GIF walkthrough](ELECTRON_DEMO.md) · [Candidate changes](CANDIDATE_CHANGES.md)
 
 ## Desktop application
 
@@ -23,9 +23,11 @@ On Windows, run `python -m pip install -r requirements.txt`, `npm --prefix deskt
 
 Select **Start practice** and begin with the astronaut badge. **Show hint** points to a specific part of the photo. **Reveal change** displays the earlier and edited crops and tells you what changed. Use **Same spot** and press **Space** while the crop is focused to switch versions. [Practice walkthrough](STUDIO_GUIDE.md#start-with-practice)
 
-### Forensics Studio
+### Review and Forensics Studio
 
-Choose **Forensics Studio** in the **Workspace** menu and open **Edit clues** to see where to inspect. Compare with an earlier copy if you have one. Each tool includes a plain-English example. Use Tab and the arrow keys to inspect images and histograms, and type exact values for zoom, opacity, and levels. The Studio guide explains the controls. The **Sample** menu includes eight published edits grouped by how easily they can be spotted, with a matching earlier file for each. [Studio guide](STUDIO_GUIDE.md) · [Published samples and test results](data/forensic-samples/README.md)
+**Review** marks unusually grainy or smooth patches and repeated details as soon as a photo opens. Select a finding to see matching close-ups and open its tool in **Forensics Studio**. File metadata appears alongside the findings so you can check for editing or export notes. Use **Compare with an earlier copy** to see what changed between two aligned images.
+
+Each Studio tool has a plain-English example. Press **F1** to open the keyboard guide. Use Tab and the arrow keys to inspect images and histograms, and type exact values for zoom, opacity, and levels. The **Sample library** menu has eight published edits grouped by how easily they can be spotted, with an earlier file for each. [Studio guide](STUDIO_GUIDE.md) · [Published samples and test results](data/forensic-samples/README.md)
 
 For a larger test library, run `./run.sh --install-samples` to get 100 published edits with their paired originals. [Sample library](data/forensic-samples/README.md#download-the-100-pair-library)
 
@@ -61,7 +63,9 @@ On Linux or macOS, run this from the repository root:
 
 On Windows, install `requirements.txt` in your Python environment and run `python -m jupyterlab Image_Spatter_Demo.ipynb`.
 
-Select **Run All**. The controlled experiment adds a known patch to the bundled astronaut image. Both control and edited examples receive the same final JPEG encoding. The notebook demonstrates JPEG recompression and channel differences by hand and compares its calculation with the shared [Python engine](image_spatter/ela.py).
+Run **Set up the notebook**, enter the image path in **Review your own photo**, then run **Automatic findings**. Add the path to an earlier copy for a direct comparison. In Colab, you can choose a local file using the upload picker. [Colab setup and upload steps](COLAB.md)
+
+Select **Run All** for the controlled experiment. Both the control and pasted-badge examples receive the same final JPEG encoding. The notebook demonstrates JPEG recompression and channel differences by hand and compares its calculation with the shared [Python engine](image_spatter/ela.py).
 
 The **Custom image** section runs independently. Set `custom_image_path` to a local image or `None` to skip. Quality, display scale, opacity, and an optional `(x, y, width, height)` region can be adjusted. Custom exports in `outputs/custom/` contain the comparison, raw ELA array, quality metrics, and an optional region summary. Change `custom_save_outputs` to disable writes.
 

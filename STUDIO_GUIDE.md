@@ -1,8 +1,8 @@
 # Image Spatter Forensics Studio
 
-Open an image or choose **Controlled edit** from **Sample**, then switch **Workspace** to **Forensics Studio**. The studio starts at **Edit clues**. The sample has a badge copied from the astronaut’s suit to the top-right corner.
+Open an image or choose **Try controlled edit**. **Review** marks areas worth a closer look and shows close-ups you can compare. The sample has a badge copied from the astronaut’s suit to the top-right corner.
 
-![The Studio marks a copied badge, compares it with an earlier file, and demonstrates keyboard controls and raw metadata.](docs/electron-demo/studio-tools.gif)
+![Review shows copied areas and a grain change with close-ups. The demo also opens the difference map and keyboard guide.](docs/electron-demo/automatic-review.gif)
 
 ## Start with practice
 
@@ -12,28 +12,38 @@ Select **Start practice** in the app. The first exercise shows a badge pasted in
 
 With the 100-pair library installed, six more guided lessons appear automatically. Try **Park lights** for an added pole or **Playground fence** for a patch that hides part of the wire fence. **Tower by the road** and **Shop ceiling** show brightness or color edits while the objects stay in place. The **Show hint** outlines in these lessons were checked against both source photos.
 
-Use **Next** to progress from clearly visible changes to small edits such as the door in **Mountain town** and the blurred step edges in **Church courtyard**. **Back to analysis** returns to your open image.
+Use **Next** to progress from clearly visible changes to small edits such as the door in **Mountain town** and the blurred step edges in **Church courtyard**. Select **Review** to return to your open image.
 
 ## Inspect a possible edit
 
-1. Look at **Edit clues**. Start with the marked pair, if present. When both copy-move tests agree, the view gives that pair the labels **1A** and **1B**. Look at both boxes. Two identical windows or logos can turn up in these tests.
-2. If you have a trusted earlier file, choose **Compare with earlier copy**, then **Choose earlier image**. The images need the same size and framing. Black in the map means the colors match. Yellow marks the largest changes. A JPEG save can make tiny changes across the image. The readout also counts pixels that changed by at least 16 color levels on a scale of 0–255. This is a way to separate larger differences from small ones. For **Controlled edit** or a published sample, select **Use sample original**. Choose **Same spot** to switch versions while keeping your zoom and position.
-3. Use **Read file notes** to check whether the file names an editor or records a processing step. **Show raw metadata** switches to the file’s stored fields and values, including tag IDs and available XMP text. Large values and binary fields show a preview. The file can contain private details such as location, so check the raw view before sharing a screenshot. [Pillow image format metadata](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html)
+1. In **Review**, select a finding to see the marked area. **Repeated detail** offers two close-ups. Pairs found by both tests appear first. Matches supported by fewer features or by the block test alone are under **Weaker matches**. Natural repeats such as windows can match. **Grainier or smoother than nearby areas** compares the photo detail with the same crop of the noise map. Focus, busy surfaces, and camera processing can also affect the result.
+2. If you have a trusted earlier file, choose **Compare with an earlier copy**, then **Choose earlier image**. The images need the same size and framing. Black in the map means the colors match. Yellow marks the largest changes. **Mark larger changes** groups changes that are close together. For **Controlled edit** or a published sample, select **Use sample original**. Choose **Same spot** to switch versions while keeping your zoom and position.
+3. Check **File notes** for the name of an editor or a recorded processing step. A routine export can leave the same note. Select **View metadata** and enable **Show raw metadata** to see the stored fields, including tag IDs and available XMP text. Large values and binary fields show a preview. [Pillow image format metadata](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html)
 
 ## Try a published edit
 
-The **Sample** menu includes **Hard to spot**, **Noticeable**, and **Obvious** groups. Pick a scene and look at it before opening the answer. Select **Compare with earlier copy → Use sample original** to see the earlier file and the difference map. [Sample list, answers, and test results](data/forensic-samples/README.md)
+The **Sample library** menu includes **Hard to spot**, **Noticeable**, and **Obvious** groups. Pick a scene and look at it before opening the answer. Select **Compare with an earlier copy → Use sample original** to see the earlier file and the difference map. [Sample list, answers, and test results](data/forensic-samples/README.md)
 
 ## Use the keyboard and enter exact values
 
 Use **Tab** to move forward through controls and **Shift + Tab** to move back. Press **Space** on buttons and checkboxes. Use the arrow keys in menus and press **Enter** to confirm a choice.
+
+Press **F1** or select **Keyboard shortcuts** to see the keys in the app. Use **Ctrl** on Windows and Linux and **Command** on macOS.
+
+| Shortcut | Action |
+|---|---|
+| **Ctrl + O** | Open an image |
+| **Ctrl + Shift + 1**, **2**, **3**, **4** | Open Review, Studio, ELA comparison, or Practice, respectively |
+| **Ctrl + Shift + I** | Focus the image so you can pan or inspect it with the arrows |
+| **Ctrl + Shift + 0** | Fit the image |
+| **Space** | Switch versions while a **Same spot** view is focused |
 
 | Control | How to use it |
 |---|---|
 | **Histogram** | Tab to the level slider. **←/→** change the level by one and **Shift + ←/→** change it by ten. **Home/End** jump to 0 or 255. You can also type a level or click a bar. The percentage is the share of pixels at the selected level. |
 | **Zoom (%)** and **Fit** | Type any full percent from 100 to 300. At 175, the image is 1.75 times its fitted size. **Fit** returns to 100. Focus the image area and use the arrows to move all zoomed views together. |
 | **Show overlay** and **Opacity (%)** | Check **Show overlay**, then type a value or use the slider. At 0% you see the photo by itself. At 100% you see the full analysis layer. The control also fades copy-move boxes. |
-| **Contrast magnifier** | Shows the selected area normally and with nearby light and dark differences amplified. | Point at a seam or focus the input and use the arrows. Compare the same edge in both crops. Grain and regular edges can also stand out. [OpenCV local contrast](https://docs.opencv.org/4.10.0/d5/daf/tutorial_py_histogram_equalization.html) |
+| **Contrast magnifier** | Point at a seam or focus the input and use the arrows. Compare the same edge in the normal and high-contrast crops. Grain and regular edges can also stand out. [OpenCV local contrast](https://docs.opencv.org/4.10.0/d5/daf/tutorial_py_histogram_equalization.html) |
 | **Magnifier and pixel inspector** | Focus the image area and move one pixel with the arrows. Hold **Shift** to move ten. You can also point at the picture. |
 | **Level sweep** | Type the black and white points or use their sliders. The white point stays above the black point. |
 | **Split view** and **Quad view** | Use Split for the main image and a result. Use Quad to check the same area across four views. |
@@ -59,6 +69,14 @@ Use **Tab** to move forward through controls and **Shift + Tab** to move back. P
 The ELA panel shows **Mean**, the average change across the image, and **P95**, the change at or below which 95% of pixels fall. The time in milliseconds shows how long recompression and comparison took. In JPEG settings, **4:4:4** keeps full color resolution, **4:2:2** keeps less color detail horizontally, and **4:2:0** keeps less in both directions. Larger rounding values generally keep less of the corresponding detail.
 
 Use the results as clues and compare them with the original image and any known versions. Images and embedded metadata are analyzed locally. [Pillow JPEG settings](https://pillow.readthedocs.io/en/stable/reference/JpegPresets.html) · [OpenCV brightness derivatives](https://docs.opencv.org/4.13.0/d2/d2c/tutorial_sobel_derivatives.html)
+
+## Design and method references
+
+The side rail keeps file and workspace actions in the same place. Contextual controls stay next to the image or tool they affect. The shortcut dialog uses the standard Tab order and returns focus to the control you used before opening it. [Adobe Spectrum application frame](https://spectrum.adobe.com/page/application-frame/) · [W3C keyboard interface guidance](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)
+
+Review compares the two existing copy-move detectors and merges pairs where both A/B boxes overlap. Pairs with agreement or at least 12 matching features that fit one geometric move are highlighted. Its grain check compares low-edge tiles with nearby tiles of similar brightness and marks adjacent tiles with noticeably different residual strength. Small isolated changes and areas with no good comparison can pass without a finding. JPEG save differences remain available in ELA as a separate visual check. [Christlein et al., copy-move evaluation](https://arxiv.org/abs/1208.3665) · [Mahdian and Saic, noise inconsistencies](https://library.utia.cas.cz/separaty/2009/ZOI/saic-using%20noise%20inconsistencies%20for%20blind%20image%20forensics.pdf) · [Bammey et al., forensic tool evaluation](https://openaccess.thecvf.com/content/WACV2022/papers/Bammey_Non-Semantic_Evaluation_of_Image_Forensics_Tools_Methodology_and_Database_WACV_2022_paper.pdf)
+
+In a spot check of 20 published CG-1050 pairs, 15 originals and 15 edited images had weaker matches. None of those 40 files produced a priority finding on their own. Using the matched earlier files, the difference tool produced at least one change box for each pair. The bundled astronaut edit and the separate **City roofline** sample produced a priority match. These checks illustrate why access to an earlier copy matters, especially with subtle edits. [CG-1050 sample library](data/forensic-samples/README.md)
 
 ## Copy-move benchmark
 

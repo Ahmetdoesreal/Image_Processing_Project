@@ -1,6 +1,6 @@
 # Image Spatter Electron demo
 
-See the [Forensics Studio guide and GIF](STUDIO_GUIDE.md) for the V2 workspace and tools.
+See the [desktop guide and current GIF](STUDIO_GUIDE.md) for automatic Review, Forensics Studio, and keyboard shortcuts.
 
 Recorded in Desktop 1.3. The walkthrough uses the bundled control and edited images, plus synthetic noise and metadata fixtures.
 

@@ -17,6 +17,7 @@ This branch contains a [Jupyter demo](Image_Spatter_Demo.ipynb) and an [interact
 | Published examples | Added eight licensed before-and-after examples across three difficulty groups, one-click comparison with the matching earlier image, and notebook comparisons. [Sample sources and observations](data/forensic-samples/README.md) |
 | Guided practice | Added nine exercises with hints, matching close-ups, and answers. Added same-position switching for file comparisons and a contrast magnifier for single images. |
 | Large sample library and practice | Added an optional download of 100 published pairs, then selected six of those pairs for guided lessons with verified regions and matching close-ups. |
+| Automatic review and Colab | Added a dedicated Review workspace with marked regions, matching close-ups, file notes, direct access to individual tools, a persistent side rail, and a keyboard guide. The main notebook uses the same analysis with a manual image or Colab upload. [Desktop guide](STUDIO_GUIDE.md) · [Colab guide](COLAB.md) |
 
 ## Snapshot from the shared-engine milestone
 

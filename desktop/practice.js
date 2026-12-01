@@ -1,5 +1,4 @@
 const practice = byId('practice');
-const practiceToggle = byId('practice-toggle');
 const practiceSample = byId('practice-sample');
 const practiceStatus = byId('practice-status');
 const practiceContent = byId('practice-content');
@@ -117,20 +116,13 @@ async function loadPracticeList() {
   }
 }
 
-practiceToggle.addEventListener('click', () => {
-  const active = !isPracticeActive();
+function showPractice(active) {
+  if (active === isPracticeActive()) return;
   practice.hidden = !active;
-  open.hidden = active;
-  byId('analysis-toolbar').hidden = active;
-  byId('analysis-inspection').hidden = active;
-  practiceToggle.textContent = active ? 'Back to analysis' : 'Start practice';
-  practiceToggle.setAttribute('aria-expanded', String(active));
-  renderWorkspace();
   if (active) {
-    if (practiceLessons.length) practiceSample.focus();
-    else loadPracticeList();
+    if (!practiceLessons.length) loadPracticeList();
   }
-});
+}
 
 practiceSample.addEventListener('change', loadPracticeSample);
 for (const [id, step] of [['practice-previous', -1], ['practice-next', 1]]) {

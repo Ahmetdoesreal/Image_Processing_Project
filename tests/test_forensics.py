@@ -11,6 +11,7 @@ from image_spatter.duplicates import detect_duplicates
 from image_spatter.ela import read_image
 from image_spatter.metadata import read_metadata
 from image_spatter.noise import NOISE_DISPLAY_MAX, noise_map
+from image_spatter.review import review_signals
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -56,6 +57,51 @@ class NoiseTests(unittest.TestCase):
         self.assertGreater(np.median(values[60:130, 105:185]), 8)
         self.assertLess(np.median(values[60:130, 15:75]), 1e-4)
 
+    def test_review_localizes_higher_and_lower_grain_without_marking_uniform_grain(self):
+        rng = np.random.default_rng(863)
+        patch = np.s_[136:238, 204:306]
+        strong = rng.normal(0, 12, (480, 640))
+        weak = rng.normal(0, 2, (480, 640))
+
+        def findings(values):
+            gray = np.clip(np.rint(126 + values), 0, 255).astype(np.uint8)
+            image = cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+            return review_signals(image, [], [], {"fields": []}, noise_map(image))["findings"]
+
+        self.assertEqual(findings(strong), [])
+        shadow = weak.copy()
+        shadow[:, :320] -= 60
+        self.assertEqual(findings(shadow), [])
+        for background, changed, direction in ((weak, strong, "more"), (strong, weak, "less")):
+            with self.subTest(direction=direction):
+                values = background.copy()
+                values[patch] = changed[patch]
+                finding, = findings(values)
+                self.assertEqual(finding["direction"], direction)
+                (x, y, w, h), = finding["regions"]
+                self.assertAlmostEqual((x + w / 2) * 640, 255, delta=20)
+                self.assertAlmostEqual((y + h / 2) * 480, 187, delta=20)
+
+
+class ReviewTests(unittest.TestCase):
+    def test_unconfirmed_block_matches_do_not_become_priority_findings(self):
+        image = np.zeros((192, 288, 3), np.uint8)
+        pair = {"regions": [[0.2, 0.2, 0.2, 0.2], [0.6, 0.6, 0.2, 0.2]], "matches": 34}
+        review = review_signals(image, [], [pair], {"fields": []}, noise_map(image))
+        self.assertEqual(review["findings"], [])
+        self.assertEqual(review["weakerMatches"], [
+            {"kind": "repeat", "tool": "blocks", "regions": pair["regions"], "agreement": False},
+        ])
+
+    def test_controlled_edit_agreement_is_one_finding_and_control_is_empty(self):
+        control = analyze(ROOT / "outputs/control.jpg", (80, 95))
+        edited = analyze(ROOT / "outputs/edited.jpg", (80, 95))
+        self.assertEqual(control["review"]["findings"], [])
+        finding, = edited["review"]["findings"]
+        self.assertEqual(finding["kind"], "repeat")
+        self.assertTrue(finding["agreement"])
+        self.assertEqual(finding["regions"], edited["duplicates"][0]["regions"])
+
 
 class MetadataTests(unittest.TestCase):
     def test_camera_and_editor_clues_can_both_be_present(self):
@@ -75,6 +121,10 @@ class MetadataTests(unittest.TestCase):
             self.assertEqual(fields["DateTimeOriginal"]["flag"], "Capture / creation time")
             self.assertEqual(len(response["results"]), 2)
             self.assertEqual(response["duplicates"], [])
+            self.assertEqual(response["review"]["findings"], [])
+            self.assertEqual(response["review"]["notes"], [
+                {"kind": "editor", "tool": "metadata", "field": fields["Software"]},
+            ])
             self.assertEqual(response["noise"]["displayMax"], NOISE_DISPLAY_MAX)
             self.assertLess(response["noise"]["p95"], 1e-4)
             self.assertTrue(response["noise"]["heatmap"].startswith("data:image/png;base64,"))

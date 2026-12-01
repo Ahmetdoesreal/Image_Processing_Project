@@ -17,6 +17,8 @@ const zoom = byId('zoom');
 const formatNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
 let selectedName;
+let activeWorkspace = 'review';
+let analysisPending = false;
 let hasSampleOriginal = false;
 let lastResult;
 let panX = 0;
@@ -66,6 +68,7 @@ function linkRangeAndNumber(range, number, update) {
 function showStatus(message, isError = false) {
   status.textContent = message;
   status.classList.toggle('error', isError);
+  if (isError) status.closest('.inspection-top').hidden = false;
 }
 
 function syncView() {
@@ -115,7 +118,9 @@ function resetPosition() {
 }
 
 function setBusy(busy) {
-  for (const control of [open, sample, analyze, ...qualityInputs]) control.disabled = busy;
+  for (const control of [open, sample, analyze, byId('start-open'), byId('start-sample'), ...qualityInputs]) {
+    control.disabled = busy;
+  }
   save.disabled = busy || !lastResult;
 }
 
@@ -147,6 +152,11 @@ function panel(title, original, result) {
 
 async function run(selectImage) {
   if (analyze.disabled) return;
+  const invalidQualities = qualityInputs.filter((input) => !input.validity.valid);
+  if (!selectImage && invalidQualities.length) {
+    showStatus('Enter JPEG qualities between 1 and 100.', true);
+    return;
+  }
   setBusy(true);
   try {
     if (selectImage) {
@@ -155,6 +165,8 @@ async function run(selectImage) {
       selectedName = selection.name;
       hasSampleOriginal = selection.hasReference;
       filename.textContent = selectedName;
+      inspectionFinding = undefined;
+      for (const input of invalidQualities) input.value = input.defaultValue;
       resetPosition();
     }
     if (!selectedName) {
@@ -163,20 +175,19 @@ async function run(selectImage) {
     }
 
     const qualities = qualityInputs.map((input) => input.valueAsNumber);
+    analysisPending = true;
     lastResult = undefined;
     gallery.replaceChildren();
     clearFindings();
     renderWorkspace();
-    if (!qualities.every((quality) => Number.isInteger(quality) && quality >= 1 && quality <= 100)) {
-      showStatus('Enter JPEG qualities between 1 and 100.', true);
-      return;
-    }
-    showStatus('Analyzing…');
+    showStatus('Checking image details and file notes…');
     const result = await window.imageSpatter.analyze(qualities);
+    analysisPending = false;
     lastResult = result;
     renderWorkspace();
     showStatus(resultSummary(result));
   } catch (error) {
+    analysisPending = false;
     lastResult = undefined;
     gallery.replaceChildren();
     clearFindings();
@@ -234,6 +245,7 @@ const arrowDirections = new Map([
 ]);
 viewport.addEventListener('keydown', (event) => {
   const direction = arrowDirections.get(event.key);
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
   if (!direction || !lastResult || zoomScale() <= 1 || viewport.hasAttribute('data-inspect-pixels')) return;
   event.preventDefault();
   panX -= direction[0] * 0.07;
@@ -242,13 +254,35 @@ viewport.addEventListener('keydown', (event) => {
 });
 resetView.addEventListener('click', resetPosition);
 
-open.addEventListener('click', () => run(async () => {
-  const selection = await window.imageSpatter.open();
-  if (selection) sample.value = '';
-  return selection;
-}));
+open.addEventListener('click', () => openImage());
+
+function openImage() {
+  return run(async () => {
+    const selection = await window.imageSpatter.open();
+    if (selection) {
+      sample.value = '';
+      if (isPracticeActive()) showWorkspace('review');
+    }
+    return selection;
+  });
+}
+
+function chooseSample(id) {
+  return run(async () => {
+    const selection = await window.imageSpatter.sample(id);
+    sample.value = id;
+    if (isPracticeActive()) showWorkspace('review');
+    return selection;
+  });
+}
+
 sample.addEventListener('change', () => {
-  if (sample.value) run(() => window.imageSpatter.sample(sample.value));
+  if (sample.value) chooseSample(sample.value);
+});
+byId('start-open').addEventListener('click', openImage);
+byId('start-sample').addEventListener('click', () => {
+  showWorkspace('review', true);
+  chooseSample('edited');
 });
 async function addResearchSamples() {
   try {

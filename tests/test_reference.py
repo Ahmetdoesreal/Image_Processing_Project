@@ -34,3 +34,16 @@ class ReferenceTests(unittest.TestCase):
             self.assertEqual(compare_reference(first, first)["changedPixels"], 0)
             with self.assertRaisesRegex(ValueError, "same width and height"):
                 compare_reference(first, second)
+
+    def test_groups_visible_changes_and_skips_isolated_pixels(self):
+        with tempfile.TemporaryDirectory() as folder:
+            original = Path(folder) / "original.png"
+            edited = Path(folder) / "edited.png"
+            image = Image.new("RGB", (100, 100))
+            image.save(original)
+            image.paste((240, 40, 0), (25, 40, 45, 55))
+            image.putpixel((75, 75), (255, 255, 255))
+            image.save(edited)
+            result = compare_reference(edited, original)
+
+        self.assertEqual(result["regions"], [[0.25, 0.4, 0.2, 0.15]])

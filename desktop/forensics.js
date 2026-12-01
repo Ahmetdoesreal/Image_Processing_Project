@@ -59,18 +59,19 @@ function showMetadataFields() {
   metadataEmpty.textContent = metadataFields.length ? 'No highlighted fields.' : 'No readable embedded metadata found.';
 }
 
-function addRegionMarkers(image, pairs) {
+function addRegionMarkers(image, pairs, offset = 0) {
   for (const [index, pair] of pairs.entries()) {
     for (const [side, [x, y, width, height]] of pair.regions.entries()) {
       const box = document.createElement('span');
-      box.className = `region-mark pair-${index}`;
+      box.className = `region-mark pair-${(index + offset) % 4}`;
       box.setAttribute('aria-hidden', 'true');
       box.style.left = `${x * 100}%`;
       box.style.top = `${y * 100}%`;
       box.style.width = `${width * 100}%`;
       box.style.height = `${height * 100}%`;
       const label = document.createElement('span');
-      label.textContent = `${index + 1}${side === 0 ? 'A' : 'B'}`;
+      const letter = pair.regions.length === 1 ? '' : side === 0 ? 'A' : 'B';
+      label.textContent = `${index + offset + 1}${letter}`;
       box.append(label);
       image.append(box);
     }

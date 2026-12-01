@@ -1,4 +1,3 @@
-const workspace = byId('workspace');
 const studioTool = byId('studio-tool');
 const studioLayout = byId('studio-layout');
 const studioStatus = byId('studio-status');
@@ -15,16 +14,6 @@ const pixelReadout = byId('pixel-readout');
 const pixelLoupe = byId('pixel-loupe');
 
 const studioTools = new Map([
-  ['clues', [
-    'Edit clues',
-    'Start here if you suspect part of the picture was copied or changed. The notes below point to a place or a file entry you can check.',
-    'Try Controlled edit and compare the badge on the suit with the patch in the top-right corner. Each test can also highlight ordinary parts of a photo.',
-  ]],
-  ['reference', [
-    'Compare with earlier copy',
-    'Compare each pixel with a version you trust. Brighter spots in the map show bigger color changes between the two files.',
-    'For a bundled sample, select Use sample original. A routine JPEG save can change small values all over the photo. Check large, localized changes first.',
-  ]],
   ['ela-a', [
     'ELA · JPEG A',
     'Save a test copy as JPEG and compare it with the input. A brighter spot changed more during this save. Sharp edges often glow.',
@@ -49,6 +38,11 @@ const studioTools = new Map([
     'Copy-move · Blocks',
     'Look for groups of small squares that appear again in another part of the picture. This works best on a patch moved straight across.',
     'Compare both boxes. If this test misses a badge that was turned or resized, try Copy-move · Features.',
+  ]],
+  ['reference', [
+    'Compare with earlier copy',
+    'Compare each pixel with a version you trust. Brighter spots in the map show bigger color changes between the two files.',
+    'For a bundled sample, select Use sample original. A routine JPEG save can change small values all over the photo. Check large, localized changes first.',
   ]],
   ['levels', [
     'Level sweep',
@@ -140,7 +134,7 @@ async function loadStudio() {
   } finally {
     if (studioImage === image) {
       studioRequest = undefined;
-      if (workspace.value === 'studio') renderWorkspace();
+      if (activeWorkspace === 'studio') renderWorkspace();
     }
   }
 }
@@ -157,7 +151,7 @@ async function loadContrast() {
   } finally {
     if (contrastRequest === request) {
       contrastRequest = undefined;
-      if (workspace.value === 'studio' && studioTool.value === 'contrast') renderWorkspace();
+      if (activeWorkspace === 'studio' && studioTool.value === 'contrast') renderWorkspace();
     }
   }
 }
@@ -176,7 +170,7 @@ function drawContrastCloseups(x, y) {
 }
 
 function referenceSwapActive() {
-  return workspace.value === 'studio' && studioTool.value === 'reference'
+  return activeWorkspace === 'studio' && studioTool.value === 'reference'
     && Boolean(referenceResult) && byId('reference-view').value === 'swap';
 }
 
@@ -216,6 +210,7 @@ function renderReferenceControls() {
   byId('reference-sample').hidden = !hasSampleOriginal;
   const sameSpot = referenceSwapActive();
   byId('reference-view-label').hidden = !referenceResult;
+  byId('reference-marks-label').hidden = sameSpot || !referenceResult?.regions.length;
   byId('reference-flip').hidden = !sameSpot;
   byId('reference-swap-hint').hidden = !sameSpot;
   byId('reference-flip').textContent = showingEarlier ? 'Show edited copy' : 'Show earlier copy';
@@ -347,11 +342,21 @@ function clonePanel(title, result, pairs, unit) {
 function studioPanel(key, result) {
   const [title] = studioTools.get(key);
   switch (key) {
-    case 'reference':
-      return referenceResult && panel('Changes between the two files', result.preview, {
+    case 'reference': {
+      if (!referenceResult) return null;
+      const figure = panel('Changes between the two files', result.preview, {
         heatmap: referenceResult.heatmap,
         caption: 'Black shows the same color. Yellow shows the biggest changes.',
       });
+      if (byId('reference-marks').checked && referenceResult.regions.length) {
+        const marks = document.createElement('div');
+        marks.className = 'studio-markers';
+        addRegionMarkers(marks, referenceResult.regions.map((region) => ({ regions: [region] })));
+        figure.querySelector('.picture-content').append(marks);
+        figure.querySelector('.metrics').append(' Numbered boxes group nearby changes.');
+      }
+      return figure;
+    }
     case 'ela-a':
     case 'ela-b': {
       const item = result.results[key === 'ela-a' ? 0 : 1];
@@ -365,7 +370,7 @@ function studioPanel(key, result) {
     case 'features':
       return clonePanel(title, result, result.duplicates, 'features');
     case 'blocks':
-      return studioData && clonePanel(title, result, studioData.blockClones, 'blocks');
+      return clonePanel(title, result, result.blockClones, 'blocks');
     case 'levels':
       return panel(title, result.preview, { heatmap: result.preview, caption: 'Adjusted preview' });
     case 'gradient':
@@ -384,7 +389,6 @@ function renderStudioControls(tool, result, studio) {
   const [, description, example] = studioTools.get(tool);
   byId('tool-guide').textContent = description;
   byId('tool-example').textContent = example;
-  byId('edit-clues-panel').hidden = !studio || tool !== 'clues' || !result;
   byId('reference-panel').hidden = !studio || tool !== 'reference' || !result;
   if (studio && tool === 'reference') renderReferenceControls();
   byId('level-settings').hidden = !studio || tool !== 'levels' || !result;
@@ -413,12 +417,12 @@ function renderStudioControls(tool, result, studio) {
     pixelReadout.textContent = 'Preparing the pixel preview…';
     pixelLoupe.getContext('2d').clearRect(0, 0, pixelLoupe.width, pixelLoupe.height);
   }
-  byId('ela-legend').hidden = studio && !tool.startsWith('ela-');
+  byId('ela-legend').hidden = !result || activeWorkspace === 'review' || (studio && !tool.startsWith('ela-'));
   byId('duplicate-panel').hidden = studio;
   byId('noise-panel').hidden = studio;
   byId('metadata-panel').hidden = studio && tool !== 'metadata';
 
-  const needsData = ['clues', 'blocks', 'gradient', 'pca', 'histogram', 'jpeg'].includes(tool);
+  const needsData = ['gradient', 'pca', 'histogram', 'jpeg'].includes(tool);
   if (studio && needsData) loadStudio();
   const loadingMessage = studioRequest ? 'Preparing Studio analysis…' : '';
   studioStatus.textContent = needsData ? studioError || loadingMessage : '';
@@ -428,7 +432,6 @@ function renderStudioControls(tool, result, studio) {
 
 function renderStudioGallery(source, tool, result) {
   const figures = [source];
-  if (tool === 'clues') showEditClues(source, result, studioData?.blockClones);
   if (tool === 'pixels' || tool === 'contrast') {
     const marker = document.createElement('span');
     marker.className = 'pixel-marker';
@@ -437,6 +440,11 @@ function renderStudioGallery(source, tool, result) {
     source.querySelector('.picture-content').append(marker);
   }
   const toolPanel = studioPanel(tool, result);
+  if (tool === 'noise' && inspectionFinding?.finding.tool === 'noise') {
+    const { finding, index } = inspectionFinding;
+    showFindingMarkers(source, finding, index);
+    showFindingMarkers(toolPanel, finding, index);
+  }
   if (toolPanel) {
     toolPanel.dataset.tool = tool;
     figures.push(toolPanel);
@@ -469,26 +477,41 @@ function renderStudioGallery(source, tool, result) {
 }
 
 function renderWorkspace() {
+  const reviewing = activeWorkspace === 'review';
+  const studio = activeWorkspace === 'studio';
+  byId('analysis-toolbar').hidden = reviewing || isPracticeActive();
+  byId('analysis-inspection').hidden = isPracticeActive();
   if (isPracticeActive()) {
     evidence.hidden = true;
     return;
   }
   const result = lastResult;
-  const studio = workspace.value === 'studio';
   const tool = studioTool.value;
   setStudioImage(result);
-  byId('studio-controls').hidden = !studio;
+  byId('filename').closest('.inspection-top').hidden = !selectedName;
+  byId('start-panel').hidden = Boolean(result) || analysisPending;
+  byId('view-controls').hidden = !result;
+  byId('overlay-label').hidden = reviewing;
+  byId('opacity-controls').hidden = reviewing;
+  byId('review-panel').hidden = !reviewing || !result;
+  byId('studio-controls').closest('.inspection').classList.toggle('review-mode', reviewing);
+  viewport.closest('.studio-workarea').hidden = !result;
+  byId('studio-controls').hidden = !studio || !result;
   save.textContent = studio ? 'Save ELA PNG' : 'Save PNG';
   gallery.classList.toggle('studio', studio);
   viewport.classList.toggle('studio', studio);
   gallery.classList.toggle('hide-duplicates', !studio && !duplicateToggle.checked);
-  gallery.dataset.layout = studio ? studioLayout.value : 'comparison';
+  gallery.dataset.layout = studio ? studioLayout.value : activeWorkspace;
   renderStudioControls(tool, result, studio);
 
   if (result) {
     gallery.style.setProperty('--image-ratio', result.width / result.height);
     const source = panel('Input', result.preview);
-    if (referenceSwapActive()) {
+    if (reviewing) {
+      gallery.classList.add('single-view');
+      renderReview(result);
+      evidence.hidden = true;
+    } else if (referenceSwapActive()) {
       const version = showingEarlier
         ? panel('Earlier copy', referenceResult.preview)
         : panel('Edited copy', result.preview);
@@ -587,9 +610,13 @@ function updateLevelLimits() {
   refreshLevels();
 }
 
-for (const control of [workspace, studioTool, studioLayout, pcaAxis]) {
+for (const control of [studioLayout, pcaAxis]) {
   control.addEventListener('change', renderWorkspace);
 }
+studioTool.addEventListener('change', () => {
+  inspectionFinding = undefined;
+  renderWorkspace();
+});
 linkRangeAndNumber(blackPoint, blackPointNumber, updateLevelLimits);
 linkRangeAndNumber(whitePoint, whitePointNumber, updateLevelLimits);
 histogramChannel.addEventListener('change', plotHistogram);
@@ -606,14 +633,8 @@ histogramPlot.addEventListener('click', (event) => {
   histogramBin.focus();
 });
 
-for (const button of document.querySelectorAll('[data-inspect-tool]')) {
-  button.addEventListener('click', () => {
-    studioTool.value = button.dataset.inspectTool;
-    studioTool.focus();
-    renderWorkspace();
-  });
-}
 byId('reference-view').addEventListener('change', renderWorkspace);
+byId('reference-marks').addEventListener('change', renderWorkspace);
 byId('reference-flip').addEventListener('click', flipReference);
 byId('contrast-retry').addEventListener('click', () => {
   contrastError = undefined;

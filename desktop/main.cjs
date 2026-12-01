@@ -64,6 +64,7 @@ function checkSender(event) {
 ipcMain.handle('image:open', async (event) => {
   checkSender(event);
   const result = await dialog.showOpenDialog(window, {
+    title: 'Open image',
     properties: ['openFile'],
     filters: [imageFilter],
   });
@@ -136,7 +137,7 @@ ipcMain.handle('image:analyze', async (event, qualities) => {
 ipcMain.handle('image:studio', async (event) => {
   checkSender(event);
   if (!selectedImage) throw new Error('Open an image first.');
-  return analyzeImage(['-m', 'image_spatter.studio', selectedImage.imagePath]);
+  return analyzeImage(['-m', 'image_spatter.studio', selectedImage.imagePath, '--skip-block-clones']);
 });
 
 ipcMain.handle('image:reference', async (event, useSampleOriginal) => {
@@ -205,7 +206,7 @@ function createWindow() {
     minWidth: 720,
     minHeight: 570,
     autoHideMenuBar: true,
-    backgroundColor: '#131820',
+    backgroundColor: '#f0f3ed',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       sandbox: true,

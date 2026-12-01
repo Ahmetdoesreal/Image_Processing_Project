@@ -70,26 +70,29 @@ def jpeg_settings(source):
     }
 
 
-def analyze_workspace(path):
+def analyze_workspace(path, include_block_clones=True):
     with Image.open(path) as source:
         jpeg = jpeg_settings(source)
         image = decode_image(source)
     small = preview(image)
-    return {
-        "blockClones": detect_block_duplicates(image),
+    result = {
         "gradient": png_data(luminance_gradient(small)),
         "components": [png_data(component) for component in color_components(small)],
         "histograms": {name: counts.tolist() for name, counts in channel_histograms(image).items()},
         "jpeg": jpeg,
     }
+    if include_block_clones:
+        result["blockClones"] = detect_block_duplicates(image)
+    return result
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", type=Path)
+    parser.add_argument("--skip-block-clones", action="store_true")
     args = parser.parse_args()
     try:
-        print(json.dumps(analyze_workspace(args.image), allow_nan=False))
+        print(json.dumps(analyze_workspace(args.image, not args.skip_block_clones), allow_nan=False))
     except (OSError, ValueError, cv2.error, Image.DecompressionBombError) as error:
         print(str(error), file=sys.stderr)
         raise SystemExit(1) from error

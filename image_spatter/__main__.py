@@ -10,17 +10,18 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from .block_clones import detect_block_duplicates
 from .duplicates import detect_duplicates
 from .ela import decode_image, ela_channel_sum
 from .metadata import read_metadata
 from .noise import NOISE_DISPLAY_MAX, noise_map
 from .previews import png_data, preview
+from .review import review_signals
 
 DISPLAY_MAX = 20
 
 
-def noise_preview(image):
-    values = noise_map(image)
+def noise_preview(values):
     median, p95 = np.percentile(values, (50, 95))
     clipped = np.minimum(preview(values), NOISE_DISPLAY_MAX)
     intensity = np.rint(clipped * (255 / NOISE_DISPLAY_MAX)).astype(np.uint8)
@@ -61,6 +62,9 @@ def analyze(path, qualities):
             "heatmap": png_data(heatmap),
         })
 
+    features = detect_duplicates(image)
+    blocks = detect_block_duplicates(image)
+    residual = noise_map(image)
     return {
         "name": path.name,
         "format": source_format,
@@ -68,9 +72,11 @@ def analyze(path, qualities):
         "height": height,
         "preview": png_data(preview(image)),
         "results": results,
-        "duplicates": detect_duplicates(image),
-        "noise": noise_preview(image),
+        "duplicates": features,
+        "blockClones": blocks,
+        "noise": noise_preview(residual),
         "metadata": metadata,
+        "review": review_signals(image, features, blocks, metadata, residual),
     }
 
 
