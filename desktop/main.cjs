@@ -41,6 +41,9 @@ for (const item of library) {
 installedSamples.sort((first, second) =>
   Number(second.group.startsWith('Large changes')) - Number(first.group.startsWith('Large changes')));
 
+// Library lessons appear only when both files of the pair are installed.
+const availableLessons = practiceLessons.filter((lesson) => samples[lesson.id]?.referencePath);
+
 let window;
 let selectedImage;
 
@@ -100,12 +103,12 @@ async function analyzeImage(args) {
 
 ipcMain.handle('practice:list', (event) => {
   checkSender(event);
-  return practiceLessons.map(({ id, label }) => ({ id, label }));
+  return availableLessons.map(({ id, label }) => ({ id, label }));
 });
 
 ipcMain.handle('practice:sample', async (event, id) => {
   checkSender(event);
-  const lesson = practiceLessons.find((item) => item.id === id);
+  const lesson = availableLessons.find((item) => item.id === id);
   if (!lesson) throw new Error('Practice sample not found.');
   const { imagePath, referencePath } = samples[lesson.id];
   const images = await analyzeImage([

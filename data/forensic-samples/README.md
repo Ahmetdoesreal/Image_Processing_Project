@@ -10,6 +10,17 @@ Run `./run.sh --install-samples` from the repository root, then open the app wit
 
 Choose **Sample → Large changes · CG-1050** to start with seven cases chosen by checking the images side by side. The other library photos appear by editing method. In Forensics Studio, choose **Compare with earlier copy → Use sample original** for any pair. To learn the controls first, use **Start practice** with the guided astronaut example.
 
+**Start practice** also adds six lessons when their library pairs are installed. Each outlines one checked region and compares close-ups of that region from both files.
+
+| Practice photo | Library ID | What to watch for |
+|---|---|---|
+| Park lights | CG-028 | An extra pole in front of the trees |
+| Playground fence | CG-034 | A solid diagonal shape covering the wire fence |
+| City roofline | CG-100 | A taller wall on the rectangular building |
+| Street under a bridge | CG-057 | The bridge reaching farther down over the skyline |
+| Tower by the road | CG-079 | A darker building on the right |
+| Shop ceiling | CG-003 | A lighter ceiling with less brown color |
+
 ## Cases and answers
 
 | Difficulty | Sample | What changed | Earlier file | Edited file |

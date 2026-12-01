@@ -10,6 +10,8 @@ Select **Start practice** in the app. The first exercise shows a badge pasted in
 
 ![Practice opens the astronaut example, outlines the changed region, and switches between matching close-ups of the rocket and the pasted badge.](docs/electron-demo/practice.gif)
 
+With the 100-pair library installed, six more guided lessons appear automatically. Try **Park lights** for an added pole or **Playground fence** for a patch that hides part of the wire fence. **Tower by the road** and **Shop ceiling** show brightness or color edits while the objects stay in place. The **Show hint** outlines in these lessons were checked against both source photos.
+
 Use **Next** to progress from clearly visible changes to small edits such as the door in **Mountain town** and the blurred step edges in **Church courtyard**. **Back to analysis** returns to your open image.
 
 ## Inspect a possible edit

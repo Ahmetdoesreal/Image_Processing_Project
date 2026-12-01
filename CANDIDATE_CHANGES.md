@@ -16,6 +16,7 @@ This branch contains a [Jupyter demo](Image_Spatter_Demo.ipynb) and an [interact
 | Studio inspection controls | Added keyboard inspection, exact value entry, example-led tool explanations, Edit clues, direct comparison with an earlier image, and raw metadata. |
 | Published examples | Added eight licensed before-and-after examples across three difficulty groups, one-click comparison with the matching earlier image, and notebook comparisons. [Sample sources and observations](data/forensic-samples/README.md) |
 | Guided practice | Added nine exercises with hints, matching close-ups, and answers. Added same-position switching for file comparisons and a contrast magnifier for single images. |
+| Large sample library and practice | Added an optional download of 100 published pairs, then selected six of those pairs for guided lessons with verified regions and matching close-ups. |
 
 ## Snapshot from the shared-engine milestone
 
