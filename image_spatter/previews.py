@@ -3,6 +3,7 @@
 import base64
 
 import cv2
+import numpy as np
 
 PREVIEW_EDGE = 1200
 
@@ -21,3 +22,10 @@ def png_data(image):
     if not success:
         raise OSError("Could not create the preview.")
     return "data:image/png;base64," + base64.b64encode(encoded).decode("ascii")
+
+
+def color_heatmap(values, maximum, palette):
+    """Encode a heatmap using the same scale for every preview."""
+    clipped = np.minimum(values, maximum)
+    intensity = np.rint(clipped * (255 / maximum)).astype(np.uint8)
+    return png_data(cv2.applyColorMap(intensity, palette))

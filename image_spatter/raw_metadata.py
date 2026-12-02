@@ -7,10 +7,10 @@ from pathlib import Path
 
 from PIL import ExifTags, Image
 
-from .ela import MAX_PIXELS
+from .ela import check_image_size
+from .metadata import EXIF_ERRORS
 
 MAX_OUTPUT = 100_000
-EXIF_ERRORS = (OSError, ValueError, TypeError, SyntaxError, KeyError, OverflowError)
 
 
 def _value_text(value):
@@ -23,8 +23,7 @@ def _value_text(value):
 
 def read_raw_metadata(path):
     with Image.open(path) as source:
-        if source.width * source.height > MAX_PIXELS:
-            raise ValueError("Choose an image no larger than 24 megapixels.")
+        check_image_size(source)
         # PNG can place text and EXIF after its image data.
         if source.format == "PNG":
             source.load()

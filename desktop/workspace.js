@@ -6,6 +6,63 @@ const workspaceHeadings = {
   practice: ['Practice', 'Learn to spot changes in paired photos.'],
 };
 
+function renderWorkspace() {
+  const reviewing = activeWorkspace === 'review';
+  const studio = activeWorkspace === 'studio';
+  const tool = studioTool.value;
+  const course = studio && courseTools.has(tool);
+  const practice = isPracticeActive();
+  byId('analysis-toolbar').hidden = reviewing || practice || course;
+  byId('analysis-inspection').hidden = practice;
+  if (practice) {
+    evidence.hidden = true;
+    return;
+  }
+  const result = lastResult;
+  setStudioImage(result);
+  byId('filename').closest('.inspection-top').hidden = !selectedName;
+  byId('start-panel').hidden = Boolean(result) || analysisPending;
+  byId('view-controls').hidden = !result;
+  byId('overlay-label').hidden = reviewing || (studio && tool === 'spectrum');
+  byId('opacity-controls').hidden = byId('overlay-label').hidden;
+  byId('review-panel').hidden = !reviewing || !result;
+  byId('studio-controls').closest('.inspection').classList.toggle('review-mode', reviewing);
+  viewport.closest('.studio-workarea').hidden = !result;
+  byId('studio-controls').hidden = !studio || !result;
+  save.textContent = studio ? 'Save ELA PNG' : 'Save PNG';
+  gallery.classList.toggle('studio', studio);
+  gallery.toggleAttribute('data-course-tool', course);
+  viewport.classList.toggle('studio', studio);
+  gallery.classList.toggle('hide-duplicates', !studio && !duplicateToggle.checked);
+  gallery.dataset.layout = studio ? (tool === 'spectrum' ? 'split' : studioLayout.value) : activeWorkspace;
+  renderStudioControls(tool, result, studio);
+
+  if (result) {
+    gallery.style.setProperty('--image-ratio', result.width / result.height);
+    if (reviewing) {
+      gallery.classList.add('single-view');
+      renderReview(result);
+      evidence.hidden = true;
+    } else if (referenceSwapActive()) {
+      const version = showingEarlier
+        ? panel('Earlier copy', referenceResult.preview)
+        : panel('Edited copy', result.preview);
+      gallery.replaceChildren(version);
+      gallery.classList.add('single-view');
+      evidence.hidden = true;
+    } else if (studio) {
+      renderStudioGallery(panel('Input', result.preview), tool, result);
+    } else {
+      gallery.classList.remove('single-view');
+      const source = panel('Input', result.preview);
+      const maps = result.results.map((item) => panel(`JPEG quality ${item.quality}`, result.preview, item));
+      gallery.replaceChildren(source, ...maps);
+      renderFindings(result, source.querySelector('.picture-content'));
+    }
+  }
+  syncView();
+}
+
 function showWorkspace(workspace, focus = false) {
   activeWorkspace = workspace;
   const [title, description] = workspaceHeadings[workspace];

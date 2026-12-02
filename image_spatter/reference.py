@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image
 
 from .ela import read_image
-from .previews import png_data, preview
+from .previews import color_heatmap, png_data, preview
 
 VISIBLE_CHANGE = 16
 DISPLAY_MAX = 64
@@ -40,9 +40,6 @@ def compare_reference(input_path, reference_path):
     # For each pixel use the largest change among its three color values.
     differences = cv2.absdiff(image, reference).max(axis=2)
     small = preview(differences)
-    display = np.minimum(small, DISPLAY_MAX)
-    intensity = np.rint(display * (255 / DISPLAY_MAX)).astype(np.uint8)
-    heatmap = cv2.applyColorMap(intensity, cv2.COLORMAP_INFERNO)
     return {
         "name": reference_path.name,
         "totalPixels": int(differences.size),
@@ -51,7 +48,7 @@ def compare_reference(input_path, reference_path):
         "largerChangeLevel": VISIBLE_CHANGE,
         "regions": changed_regions(small),
         "preview": png_data(preview(reference)),
-        "heatmap": png_data(heatmap),
+        "heatmap": color_heatmap(small, DISPLAY_MAX, cv2.COLORMAP_INFERNO),
     }
 
 

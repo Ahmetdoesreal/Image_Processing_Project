@@ -15,7 +15,7 @@ from .duplicates import detect_duplicates
 from .ela import decode_image, ela_channel_sum
 from .metadata import read_metadata
 from .noise import NOISE_DISPLAY_MAX, noise_map
-from .previews import png_data, preview
+from .previews import color_heatmap, png_data, preview
 from .review import review_signals
 
 DISPLAY_MAX = 20
@@ -23,14 +23,11 @@ DISPLAY_MAX = 20
 
 def noise_preview(values):
     median, p95 = np.percentile(values, (50, 95))
-    clipped = np.minimum(preview(values), NOISE_DISPLAY_MAX)
-    intensity = np.rint(clipped * (255 / NOISE_DISPLAY_MAX)).astype(np.uint8)
-    heatmap = cv2.applyColorMap(intensity, cv2.COLORMAP_VIRIDIS)
     return {
         "median": float(median),
         "p95": float(p95),
         "displayMax": NOISE_DISPLAY_MAX,
-        "heatmap": png_data(heatmap),
+        "heatmap": color_heatmap(preview(values), NOISE_DISPLAY_MAX, cv2.COLORMAP_VIRIDIS),
     }
 
 
@@ -51,15 +48,12 @@ def analyze(path, qualities):
         rank = int(np.ceil(0.95 * difference.size))
         cumulative_counts = np.cumsum(histogram)
         p95 = np.searchsorted(cumulative_counts, rank) / 3
-        scaled = np.minimum(preview(difference), 3 * DISPLAY_MAX)
-        intensity = np.round(scaled * (255 / (3 * DISPLAY_MAX))).astype(np.uint8)
-        heatmap = cv2.applyColorMap(intensity, cv2.COLORMAP_INFERNO)
         results.append({
             "quality": quality,
             "mean": float(difference.mean() / 3),
             "p95": float(p95),
             "elapsedMs": elapsed_ms,
-            "heatmap": png_data(heatmap),
+            "heatmap": color_heatmap(preview(difference), 3 * DISPLAY_MAX, cv2.COLORMAP_INFERNO),
         })
 
     features = detect_duplicates(image)

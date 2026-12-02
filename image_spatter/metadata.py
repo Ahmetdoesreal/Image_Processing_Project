@@ -6,6 +6,7 @@ from PIL import ExifTags
 
 MAX_FIELDS = 256
 MAX_VALUE_LENGTH = 256
+EXIF_ERRORS = (OSError, ValueError, TypeError, SyntaxError, KeyError, OverflowError)
 EXIF_DIRECTORY_TAGS = {int(tag) for tag in (ExifTags.IFD.Exif, ExifTags.IFD.GPSInfo, ExifTags.IFD.Interop)}
 CAMERA_FIELDS = {
     "make", "model", "lensmake", "lensmodel", "bodyserialnumber", "lensserialnumber",
@@ -91,13 +92,14 @@ def read_metadata(image):
         ):
             for tag, value in exif.get_ifd(ifd).items():
                 add(source, table.get(tag, f"Tag 0x{tag:04X}"), value)
-    except (OSError, ValueError, TypeError, SyntaxError, KeyError, OverflowError):
+    except EXIF_ERRORS:
         warnings.append("Some EXIF fields could not be read.")
 
-    for key, value in getattr(image, "text", {}).items():
+    png_text = getattr(image, "text", {})
+    for key, value in png_text.items():
         if key.lower() not in {"xml:com.adobe.xmp", "raw profile type exif"}:
             add("PNG text", key, value)
-    if "comment" in image.info and "comment" not in getattr(image, "text", {}):
+    if "comment" in image.info and "comment" not in png_text:
         value = image.info["comment"]
         if isinstance(value, bytes):
             value = value[:MAX_VALUE_LENGTH].decode("utf-8", errors="replace")

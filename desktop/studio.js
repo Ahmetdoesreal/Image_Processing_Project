@@ -111,18 +111,14 @@ for (const [key, [title]] of studioTools) {
 }
 
 let studioImage;
-let studioData;
-let studioRequest;
-let studioError;
+let studioReport = {};
 let previewPixels;
 let pixelPosition;
 let referenceResult;
 let referenceRequest;
 let referenceError;
 let showingEarlier = false;
-let contrastImage;
-let contrastRequest;
-let contrastError;
+let contrastPreview = {};
 const previewCanvas = document.createElement('canvas');
 const displayCanvas = document.createElement('canvas');
 
@@ -130,56 +126,34 @@ function setStudioImage(result) {
   if (studioImage === result) return;
   studioImage = result;
   courseResults.clear();
-  studioData = undefined;
-  studioRequest = undefined;
-  studioError = undefined;
+  studioReport = {};
   previewPixels = undefined;
   pixelPosition = undefined;
   referenceResult = undefined;
   referenceRequest = undefined;
   referenceError = undefined;
   showingEarlier = false;
-  contrastImage = undefined;
-  contrastRequest = undefined;
-  contrastError = undefined;
+  contrastPreview = {};
 }
 
-async function loadStudio() {
-  if (!studioImage || studioData || studioRequest || studioError) return;
+async function loadStudioPreview(state, load, tool) {
+  if (!studioImage || state.result || state.loading || state.error) return;
   const image = studioImage;
-  studioRequest = window.imageSpatter.studio();
+  state.loading = true;
   try {
-    const data = await studioRequest;
-    // The user may have opened a new image while Python was working.
-    if (studioImage === image) studioData = data;
+    state.result = await load();
   } catch (error) {
-    if (studioImage === image) studioError = errorText(error);
+    state.error = errorText(error);
   } finally {
-    if (studioImage === image) {
-      studioRequest = undefined;
-      if (activeWorkspace === 'studio') renderWorkspace();
-    }
-  }
-}
-
-async function loadContrast() {
-  if (contrastImage || contrastRequest || contrastError) return;
-  const request = window.imageSpatter.contrast().then(decodePreview);
-  contrastRequest = request;
-  try {
-    const image = await request;
-    if (contrastRequest === request) contrastImage = image;
-  } catch (error) {
-    if (contrastRequest === request) contrastError = errorText(error);
-  } finally {
-    if (contrastRequest === request) {
-      contrastRequest = undefined;
-      if (activeWorkspace === 'studio' && studioTool.value === 'contrast') renderWorkspace();
+    state.loading = false;
+    if (studioImage === image && activeWorkspace === 'studio' && (!tool || studioTool.value === tool)) {
+      renderWorkspace();
     }
   }
 }
 
 function drawContrastCloseups(x, y) {
+  const contrastImage = contrastPreview.result;
   if (!contrastImage) return;
   const { width, height } = previewPixels;
   const side = Math.min(width, height, clamp(Math.round(Math.min(width, height) * 0.2), 80, 180));
@@ -299,6 +273,7 @@ function refreshLevels() {
 }
 
 function plotHistogram() {
+  const studioData = studioReport.result;
   if (!studioData) return;
   const channel = histogramChannel.value;
   const counts = studioData.histograms[channel];
@@ -323,6 +298,7 @@ function plotHistogram() {
 }
 
 function showJpegSettings() {
+  const studioData = studioReport.result;
   const panel = byId('jpeg-panel');
   panel.replaceChildren();
   if (!studioData) return;
@@ -363,6 +339,7 @@ function clonePanel(title, result, pairs, unit) {
 }
 
 function studioPanel(key, result) {
+  const studioData = studioReport.result;
   const [title] = studioTools.get(key);
   switch (key) {
     case 'reference': {
@@ -412,28 +389,30 @@ function studioPanel(key, result) {
 }
 
 function renderStudioControls(tool, result, studio) {
+  const studioData = studioReport.result;
   const [, description, example] = studioTools.get(tool);
   byId('tool-guide').textContent = description;
   byId('tool-example').textContent = example;
   byId('studio-layout-label').hidden = tool === 'spectrum';
   renderCourseControls(tool, studio && Boolean(result) && courseTools.has(tool));
-  byId('reference-panel').hidden = !studio || tool !== 'reference' || !result;
-  if (studio && tool === 'reference') renderReferenceControls();
-  byId('level-settings').hidden = !studio || tool !== 'levels' || !result;
-  byId('pca-settings').hidden = !studio || tool !== 'pca' || !studioData;
-  byId('histogram-panel').hidden = !studio || tool !== 'histogram' || !studioData;
-  byId('jpeg-panel').hidden = !studio || tool !== 'jpeg' || !studioData;
-  const contrastView = studio && tool === 'contrast' && Boolean(result);
-  const pixelView = studio && tool === 'pixels' && Boolean(result);
+  const openTool = studio && result ? tool : '';
+  byId('reference-panel').hidden = openTool !== 'reference';
+  if (openTool === 'reference') renderReferenceControls();
+  byId('level-settings').hidden = openTool !== 'levels';
+  byId('pca-settings').hidden = openTool !== 'pca' || !studioData;
+  byId('histogram-panel').hidden = openTool !== 'histogram' || !studioData;
+  byId('jpeg-panel').hidden = openTool !== 'jpeg' || !studioData;
+  const contrastView = openTool === 'contrast';
+  const pixelView = openTool === 'pixels';
   const magnifying = pixelView || contrastView;
   byId('pixel-panel').hidden = !pixelView;
   byId('contrast-panel').hidden = !contrastView;
   if (contrastView) {
-    loadContrast();
-    byId('contrast-pair').hidden = !contrastImage;
-    byId('contrast-retry').hidden = !contrastError;
-    byId('contrast-status').textContent = contrastError
-      || (contrastRequest ? 'Preparing the contrast preview…' : '');
+    loadStudioPreview(contrastPreview, () => window.imageSpatter.contrast().then(decodePreview), 'contrast');
+    byId('contrast-pair').hidden = !contrastPreview.result;
+    byId('contrast-retry').hidden = !contrastPreview.error;
+    byId('contrast-status').textContent = contrastPreview.error
+      || (contrastPreview.loading ? 'Preparing the contrast preview…' : '');
   }
   viewport.toggleAttribute('data-inspect-pixels', magnifying);
   let galleryLabel = 'Image comparison';
@@ -450,12 +429,12 @@ function renderStudioControls(tool, result, studio) {
   byId('noise-panel').hidden = studio;
   byId('metadata-panel').hidden = studio && tool !== 'metadata';
 
-  const needsData = ['gradient', 'pca', 'histogram', 'jpeg'].includes(tool);
-  if (studio && needsData) loadStudio();
-  const loadingMessage = studioRequest ? 'Preparing Studio analysis…' : '';
-  studioStatus.textContent = needsData ? studioError || loadingMessage : '';
-  studioStatus.classList.toggle('error', Boolean(studioError));
-  studioRetry.hidden = !studioError || !needsData;
+  const needsData = ['gradient', 'pca', 'histogram', 'jpeg'].includes(openTool);
+  if (needsData) loadStudioPreview(studioReport, () => window.imageSpatter.studio());
+  const loadingMessage = studioReport.loading ? 'Preparing Studio analysis…' : '';
+  studioStatus.textContent = needsData ? studioReport.error || loadingMessage : '';
+  studioStatus.classList.toggle('error', needsData && Boolean(studioReport.error));
+  studioRetry.hidden = !studioReport.error || !needsData;
 }
 
 function renderStudioGallery(source, tool, result) {
@@ -502,62 +481,6 @@ function renderStudioGallery(source, tool, result) {
   if (tool === 'pixels' || tool === 'contrast') refreshPixelInspector();
   if (tool === 'histogram') plotHistogram();
   if (tool === 'jpeg') showJpegSettings();
-}
-
-function renderWorkspace() {
-  const reviewing = activeWorkspace === 'review';
-  const studio = activeWorkspace === 'studio';
-  const tool = studioTool.value;
-  const course = studio && courseTools.has(tool);
-  byId('analysis-toolbar').hidden = reviewing || isPracticeActive() || course;
-  byId('analysis-inspection').hidden = isPracticeActive();
-  if (isPracticeActive()) {
-    evidence.hidden = true;
-    return;
-  }
-  const result = lastResult;
-  setStudioImage(result);
-  byId('filename').closest('.inspection-top').hidden = !selectedName;
-  byId('start-panel').hidden = Boolean(result) || analysisPending;
-  byId('view-controls').hidden = !result;
-  byId('overlay-label').hidden = reviewing || (studio && tool === 'spectrum');
-  byId('opacity-controls').hidden = byId('overlay-label').hidden;
-  byId('review-panel').hidden = !reviewing || !result;
-  byId('studio-controls').closest('.inspection').classList.toggle('review-mode', reviewing);
-  viewport.closest('.studio-workarea').hidden = !result;
-  byId('studio-controls').hidden = !studio || !result;
-  save.textContent = studio ? 'Save ELA PNG' : 'Save PNG';
-  gallery.classList.toggle('studio', studio);
-  gallery.toggleAttribute('data-course-tool', course);
-  viewport.classList.toggle('studio', studio);
-  gallery.classList.toggle('hide-duplicates', !studio && !duplicateToggle.checked);
-  gallery.dataset.layout = studio ? (tool === 'spectrum' ? 'split' : studioLayout.value) : activeWorkspace;
-  renderStudioControls(tool, result, studio);
-
-  if (result) {
-    gallery.style.setProperty('--image-ratio', result.width / result.height);
-    const source = panel('Input', result.preview);
-    if (reviewing) {
-      gallery.classList.add('single-view');
-      renderReview(result);
-      evidence.hidden = true;
-    } else if (referenceSwapActive()) {
-      const version = showingEarlier
-        ? panel('Earlier copy', referenceResult.preview)
-        : panel('Edited copy', result.preview);
-      gallery.replaceChildren(version);
-      gallery.classList.add('single-view');
-      evidence.hidden = true;
-    } else if (studio) {
-      renderStudioGallery(source, tool, result);
-    } else {
-      gallery.classList.remove('single-view');
-      const maps = result.results.map((item) => panel(`JPEG quality ${item.quality}`, result.preview, item));
-      gallery.replaceChildren(source, ...maps);
-      renderFindings(result, source.querySelector('.picture-content'));
-    }
-  }
-  syncView();
 }
 
 function refreshPixelInspector() {
@@ -667,13 +590,13 @@ byId('reference-view').addEventListener('change', renderWorkspace);
 byId('reference-marks').addEventListener('change', renderWorkspace);
 byId('reference-flip').addEventListener('click', flipReference);
 byId('contrast-retry').addEventListener('click', () => {
-  contrastError = undefined;
+  contrastPreview.error = undefined;
   renderWorkspace();
 });
 byId('reference-open').addEventListener('click', () => chooseReference(false));
 byId('reference-sample').addEventListener('click', () => chooseReference(true));
 studioRetry.addEventListener('click', () => {
-  studioError = undefined;
+  studioReport.error = undefined;
   renderWorkspace();
 });
 renderWorkspace();

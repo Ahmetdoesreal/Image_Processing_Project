@@ -11,6 +11,8 @@ import numpy as np
 from .block_clones import detect_block_duplicates
 from .duplicates import detect_duplicates
 from .ela import jpeg_roundtrip, read_image
+from .regions import intersection_over_union as iou
+from .regions import same_region_pair
 
 
 def examples(image):
@@ -46,29 +48,10 @@ def examples(image):
         yield name, edited, (original, copied)
 
 
-def iou(first, second):
-    """Return the shared area as a fraction of the total area covered by both boxes."""
-    x1, y1, width1, height1 = first
-    x2, y2, width2, height2 = second
-    overlap_width = max(0, min(x1 + width1, x2 + width2) - max(x1, x2))
-    overlap_height = max(0, min(y1 + height1, y2 + height2) - max(y1, y2))
-    shared_area = overlap_width * overlap_height
-    combined_area = width1 * height1 + width2 * height2 - shared_area
-    return shared_area / combined_area
-
-
 def score(pairs, known):
     if known is None:
         return None, len(pairs)
-    original, copied = known
-    found = 0
-    for pair in pairs:
-        first, second = pair["regions"]
-        # Each detector can label the original and the copy in either order.
-        direct = min(iou(first, original), iou(second, copied))
-        reversed_order = min(iou(second, original), iou(first, copied))
-        if max(direct, reversed_order) >= 0.2:
-            found += 1
+    found = sum(1 for pair in pairs if same_region_pair(pair["regions"], known))
     return bool(found), len(pairs) - found
 
 

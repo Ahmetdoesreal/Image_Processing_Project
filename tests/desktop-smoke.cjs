@@ -91,6 +91,10 @@ async function checkDesktop() {
   await evaluate('document.dispatchEvent(new KeyboardEvent("keydown", {code:"Digit3",ctrlKey:true,shiftKey:true}))');
   assert.equal(await evaluate('activeWorkspace'), 'comparison');
   assert.ok(await evaluate('comparisonPng(lastResult, 1).then(png => png.byteLength > 5000)'));
+  await evaluate('inspectWithTool("histogram")');
+  await wait(() => evaluate('!byId("histogram-panel").hidden'), 'histogram preview');
+  await evaluate('inspectWithTool("contrast")');
+  await wait(() => evaluate('!byId("contrast-pair").hidden'), 'contrast preview');
   for (const tool of ['tone', 'mask', 'spectrum']) {
     await evaluate(`inspectWithTool('${tool}')`);
     await wait(() => evaluate(`!!courseResults.get('${tool}')?.result`), tool + ' preview');

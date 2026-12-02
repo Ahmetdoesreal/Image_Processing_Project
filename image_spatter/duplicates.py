@@ -3,6 +3,8 @@
 import cv2
 import numpy as np
 
+from .regions import intersection_area
+
 MAX_EDGE = 1400
 MAX_FEATURES = 1800
 MIN_MATCHES = 7
@@ -22,12 +24,8 @@ def _region(points, width, height):
 
 def regions_are_separate(first, second):
     """Allow a little overlap between two boxes in normalized image coordinates."""
-    x1, y1, width1, height1 = first
-    x2, y2, width2, height2 = second
-    overlap_width = max(0, min(x1 + width1, x2 + width2) - max(x1, x2))
-    overlap_height = max(0, min(y1 + height1, y2 + height2) - max(y1, y2))
-    smaller_area = min(width1 * height1, width2 * height2)
-    return overlap_width * overlap_height < MAX_REGION_OVERLAP * smaller_area
+    smaller_area = min(first[2] * first[3], second[2] * second[3])
+    return intersection_area(first, second) < MAX_REGION_OVERLAP * smaller_area
 
 
 def _match_features(points, descriptors):

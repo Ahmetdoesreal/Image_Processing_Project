@@ -4,23 +4,9 @@ import cv2
 import numpy as np
 
 from .previews import preview
+from .regions import same_region_pair
 
 MIN_PRIORITY_FEATURES = 12
-
-
-def _overlaps(first, second):
-    x, y, w, h = first
-    a, b, u, v = second
-    width = max(0, min(x + w, a + u) - max(x, a))
-    height = max(0, min(y + h, b + v) - max(y, b))
-    shared = width * height
-    return shared / (w * h + u * v - shared) >= 0.2
-
-
-def _same_pair(first, second):
-    a, b = first
-    c, d = second
-    return (_overlaps(a, c) and _overlaps(b, d)) or (_overlaps(a, d) and _overlaps(b, c))
 
 
 def _repeat_findings(features, blocks):
@@ -29,7 +15,7 @@ def _repeat_findings(features, blocks):
     used_blocks = set()
     for pair in features:
         regions = pair['regions']
-        agreeing = [i for i, block in enumerate(blocks) if _same_pair(regions, block['regions'])]
+        agreeing = [i for i, block in enumerate(blocks) if same_region_pair(regions, block['regions'])]
         used_blocks.update(agreeing)
         finding = {'kind': 'repeat', 'tool': 'features', 'regions': regions,
                    'agreement': bool(agreeing)}

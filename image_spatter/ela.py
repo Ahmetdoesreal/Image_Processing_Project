@@ -5,17 +5,31 @@ import numpy as np
 from PIL import Image, ImageOps
 
 MAX_PIXELS = 24_000_000
+BYTE_MODES = {"1", "L", "LA", "P", "RGB", "RGBA", "CMYK", "YCbCr"}
+
+
+def check_image_size(source):
+    if source.width * source.height > MAX_PIXELS:
+        raise ValueError("Choose an image no larger than 24 megapixels.")
+
+
+def oriented_rgb(source, *, require_byte_mode=False):
+    """Return oriented RGB pixels and whether transparency was flattened."""
+    image = ImageOps.exif_transpose(source)
+    if require_byte_mode and image.mode not in BYTE_MODES:
+        raise ValueError("Use an 8-bit image.")
+    transparent = "A" in image.getbands() or "transparency" in image.info
+    if transparent:
+        rgba = image.convert("RGBA")
+        image = Image.alpha_composite(Image.new("RGBA", rgba.size, "white"), rgba)
+    return np.asarray(image.convert("RGB")), transparent
 
 
 def decode_image(source):
     """Decode an open Pillow image as oriented, 8-bit BGR."""
-    if source.width * source.height > MAX_PIXELS:
-        raise ValueError("Choose an image no larger than 24 megapixels.")
-    image = ImageOps.exif_transpose(source)
-    if "A" in image.getbands() or "transparency" in image.info:
-        rgba = image.convert("RGBA")
-        image = Image.alpha_composite(Image.new("RGBA", rgba.size, "white"), rgba)
-    return cv2.cvtColor(np.asarray(image.convert("RGB")), cv2.COLOR_RGB2BGR)
+    check_image_size(source)
+    pixels, _ = oriented_rgb(source)
+    return cv2.cvtColor(pixels, cv2.COLOR_RGB2BGR)
 
 
 def read_image(path):

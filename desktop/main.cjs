@@ -61,32 +61,47 @@ function checkSender(event) {
   }
 }
 
-ipcMain.handle('image:open', async (event) => {
-  checkSender(event);
+function handle(channel, callback) {
+  ipcMain.handle(channel, (event, ...args) => {
+    checkSender(event);
+    return callback(...args);
+  });
+}
+
+function handleImage(channel, callback) {
+  handle(channel, (...args) => {
+    if (!selectedImage) throw new Error('Open an image first.');
+    return callback(selectedImage, ...args);
+  });
+}
+
+async function chooseImageFile(title) {
   const result = await dialog.showOpenDialog(window, {
-    title: 'Open image',
+    title,
     properties: ['openFile'],
     filters: [imageFilter],
   });
-  if (result.canceled) return null;
-  return selectImage({ imagePath: result.filePaths[0] });
+  return result.canceled ? null : result.filePaths[0];
+}
+
+handle('image:open', async () => {
+  const imagePath = await chooseImageFile('Open image');
+  return imagePath ? selectImage({ imagePath }) : null;
 });
 
-ipcMain.handle('image:samples', (event) => {
-  checkSender(event);
+handle('image:samples', () => {
   return [...researchSamples.map(({ id, group, label }) => ({ id, group, label })), ...installedSamples];
 });
 
-ipcMain.handle('image:sample', (event, sample) => {
-  checkSender(event);
+handle('image:sample', (sample) => {
   if (!Object.hasOwn(samples, sample)) throw new Error('Sample not found.');
   return selectImage(samples[sample]);
 });
 
-async function analyzeImage(args) {
+async function runAnalysis(module, ...args) {
   const python = process.env.IMAGE_SPATTER_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
   try {
-    const { stdout } = await runFile(python, args, {
+    const { stdout } = await runFile(python, ['-m', module, ...args], {
       cwd: projectDir,
       timeout: 120_000,
       maxBuffer: 24 * 1024 * 1024,
@@ -103,75 +118,50 @@ async function analyzeImage(args) {
   }
 }
 
-ipcMain.handle('practice:list', (event) => {
-  checkSender(event);
+handle('practice:list', () => {
   return availableLessons.map(({ id, label }) => ({ id, label }));
 });
 
-ipcMain.handle('practice:sample', async (event, id) => {
-  checkSender(event);
+handle('practice:sample', async (id) => {
   const lesson = availableLessons.find((item) => item.id === id);
   if (!lesson) throw new Error('Practice sample not found.');
   const { imagePath, referencePath } = samples[lesson.id];
-  const images = await analyzeImage([
-    '-m', 'image_spatter.inspection', 'practice', imagePath, referencePath, ...lesson.box.map(String),
-  ]);
+  const images = await runAnalysis('image_spatter.inspection', 'practice', imagePath, referencePath,
+                                   ...lesson.box.map(String));
   return { ...lesson, ...images };
 });
 
-ipcMain.handle('image:contrast', (event) => {
-  checkSender(event);
-  if (!selectedImage) throw new Error('Open an image first.');
-  return analyzeImage(['-m', 'image_spatter.inspection', 'contrast', selectedImage.imagePath]);
-});
+handleImage('image:contrast', ({ imagePath }) =>
+  runAnalysis('image_spatter.inspection', 'contrast', imagePath));
 
-ipcMain.handle('image:analyze', async (event, qualities) => {
-  checkSender(event);
-  if (!selectedImage) throw new Error('Open an image first.');
+handleImage('image:analyze', ({ imagePath }, qualities) => {
   if (!Array.isArray(qualities) || qualities.length !== 2
       || !qualities.every((quality) => Number.isInteger(quality) && quality >= 1 && quality <= 100)) {
     throw new Error('Both JPEG qualities must be integers between 1 and 100.');
   }
-  return analyzeImage(['-m', 'image_spatter', selectedImage.imagePath, ...qualities.map(String)]);
+  return runAnalysis('image_spatter', imagePath, ...qualities.map(String));
 });
 
-ipcMain.handle('image:studio', async (event) => {
-  checkSender(event);
-  if (!selectedImage) throw new Error('Open an image first.');
-  return analyzeImage(['-m', 'image_spatter.studio', selectedImage.imagePath, '--skip-block-clones']);
-});
+handleImage('image:studio', ({ imagePath }) =>
+  runAnalysis('image_spatter.studio', imagePath, '--skip-block-clones'));
 
-ipcMain.handle('image:courseTool', (event, tool, settings) => {
-  checkSender(event);
-  if (!selectedImage) throw new Error('Open an image first.');
+handleImage('image:courseTool', ({ imagePath }, tool, settings) => {
   if (!['tone', 'mask', 'spectrum'].includes(tool) || typeof settings !== 'string' || settings.length > 200) {
     throw new Error('Invalid course tool settings.');
   }
-  return analyzeImage(['-m', 'image_spatter.course_tools', selectedImage.imagePath, tool, settings]);
+  return runAnalysis('image_spatter.course_tools', imagePath, tool, settings);
 });
 
-ipcMain.handle('image:reference', async (event, useSampleOriginal) => {
-  checkSender(event);
-  if (!selectedImage) throw new Error('Open an image first.');
-  const { imagePath, referencePath } = selectedImage;
+handleImage('image:reference', async ({ imagePath, referencePath }, useSampleOriginal) => {
   if (useSampleOriginal === true) {
     if (!referencePath) throw new Error('This image has no bundled original.');
-    return analyzeImage(['-m', 'image_spatter.reference', imagePath, referencePath]);
+    return runAnalysis('image_spatter.reference', imagePath, referencePath);
   }
-  const result = await dialog.showOpenDialog(window, {
-    title: 'Choose an earlier copy for comparison',
-    properties: ['openFile'],
-    filters: [imageFilter],
-  });
-  if (result.canceled) return null;
-  return analyzeImage(['-m', 'image_spatter.reference', imagePath, result.filePaths[0]]);
+  const reference = await chooseImageFile('Choose an earlier copy for comparison');
+  return reference ? runAnalysis('image_spatter.reference', imagePath, reference) : null;
 });
 
-ipcMain.handle('image:metadataRaw', async (event) => {
-  checkSender(event);
-  if (!selectedImage) throw new Error('Open an image first.');
-  return analyzeImage(['-m', 'image_spatter.raw_metadata', selectedImage.imagePath]);
-});
+handleImage('image:metadataRaw', ({ imagePath }) => runAnalysis('image_spatter.raw_metadata', imagePath));
 
 async function isInputFile(inputPath, outputPath) {
   if (!inputPath) return false;
@@ -187,8 +177,7 @@ async function isInputFile(inputPath, outputPath) {
   }
 }
 
-ipcMain.handle('image:saveComparison', async (event, bytes) => {
-  checkSender(event);
+handle('image:saveComparison', async (bytes) => {
   if (!(bytes instanceof ArrayBuffer) || bytes.byteLength > 8 * 1024 * 1024) {
     throw new Error('The PNG is invalid or too large.');
   }
