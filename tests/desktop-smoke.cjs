@@ -12,6 +12,8 @@ const mac = process.platform === 'darwin';
 const profile = mkdtempSync(path.join(os.tmpdir(), 'image-spatter-test-'));
 const flags = ['--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
   '--disable-gpu', '--user-data-dir=' + profile];
+// Hosted Ubuntu restricts the Chromium namespace sandbox in test jobs.
+if (process.platform === 'linux' && process.env.GITHUB_ACTIONS === 'true') flags.push('--no-sandbox');
 const child = windows
   ? spawn('cmd.exe', ['/d', '/c', 'run.cmd', ...flags], { cwd: root })
   : spawn(path.join(root, 'run.sh'), flags, { cwd: root, detached: true });
