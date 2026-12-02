@@ -1,0 +1,108 @@
+const assert = require('node:assert/strict');
+const { spawn, spawnSync } = require('node:child_process');
+const { mkdtempSync } = require('node:fs');
+const { rm } = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
+const { setTimeout: delay } = require('node:timers/promises');
+
+const root = path.join(__dirname, '..');
+const windows = process.platform === 'win32';
+const mac = process.platform === 'darwin';
+const profile = mkdtempSync(path.join(os.tmpdir(), 'image-spatter-test-'));
+const flags = ['--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1',
+  '--disable-gpu', '--user-data-dir=' + profile];
+const child = windows
+  ? spawn('cmd.exe', ['/d', '/c', 'run.cmd', ...flags], { cwd: root })
+  : spawn(path.join(root, 'run.sh'), flags, { cwd: root, detached: true });
+
+let log = '';
+let socket;
+let launchError;
+child.once('error', (error) => { launchError = error; });
+for (const stream of [child.stdout, child.stderr]) {
+  stream.on('data', (chunk) => { log = (log + chunk).slice(-20000); });
+}
+
+async function wait(check, description, timeout = 20000) {
+  const deadline = Date.now() + timeout;
+  do {
+    const result = await check();
+    if (result) return result;
+    if (launchError) throw launchError;
+    if (child.exitCode !== null) throw new Error('Launcher exited with code ' + child.exitCode);
+    await delay(100);
+  } while (Date.now() < deadline);
+  throw new Error('Timed out waiting for ' + description);
+}
+
+async function checkDesktop() {
+  const port = await wait(() => log.match(/DevTools listening on ws:\/\/127\.0\.0\.1:(\d+)/)?.[1],
+                          'Electron startup', 240000);
+  const page = await wait(async () => {
+    const response = await fetch('http://127.0.0.1:' + port + '/json/list').catch(() => null);
+    if (!response?.ok) return;
+    const pages = await response.json();
+    return pages.find((target) => target.url.endsWith('/desktop/index.html'));
+  }, 'the app page');
+  socket = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    socket.addEventListener('open', resolve, { once: true });
+    socket.addEventListener('error', reject, { once: true });
+  });
+
+  let sequence = 0;
+  const pending = new Map();
+  socket.addEventListener('message', ({ data }) => {
+    const reply = JSON.parse(data);
+    pending.get(reply.id)?.(reply);
+  });
+
+  async function evaluate(expression) {
+    const id = ++sequence;
+    const reply = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error('Electron did not answer the test command.'));
+      }, 20000);
+      pending.set(id, (result) => {
+        clearTimeout(timer);
+        pending.delete(id);
+        resolve(result);
+      });
+      socket.send(JSON.stringify({ id, method: 'Runtime.evaluate',
+        params: { expression, returnByValue: true, awaitPromise: true } }));
+    });
+    assert.ok(!reply.error && !reply.result.exceptionDetails, JSON.stringify(reply));
+    return reply.result.result.value;
+  }
+
+  await wait(() => evaluate('typeof showWorkspace === "function"'), 'renderer scripts');
+  assert.equal(await evaluate('byId("open").getAttribute("aria-keyshortcuts")'), mac ? 'Meta+O' : 'Control+O');
+  assert.equal(await evaluate('document.querySelector("[data-workspace=comparison]").getAttribute("aria-keyshortcuts")'),
+               'Control+Shift+3');
+  await evaluate('byId("start-sample").click()');
+  await wait(() => evaluate('lastResult?.review.findings.some(finding => finding.agreement)'), 'copy-move review');
+  await wait(() => evaluate('!byId("review-crops").hidden'), 'marked close-ups');
+  await evaluate('document.querySelector("[data-inspect-tool=reference]").click(); byId("reference-sample").click()');
+  await wait(() => evaluate('referenceResult?.regions.length > 0'), 'reference analysis');
+  await evaluate('document.dispatchEvent(new KeyboardEvent("keydown", {code:"Digit3",ctrlKey:true,shiftKey:true}))');
+  assert.equal(await evaluate('activeWorkspace'), 'comparison');
+  assert.ok(await evaluate('comparisonPng(lastResult, 1).then(png => png.byteLength > 5000)'));
+  await evaluate('document.querySelector("[data-workspace=practice]").click()');
+  await wait(() => evaluate('practiceLesson?.id === "edited" && !practiceContent.hidden'), 'practice images');
+  console.log('Desktop smoke passed on ' + process.platform + '/' + process.arch);
+}
+
+checkDesktop().catch((error) => {
+  console.error(log, error);
+  process.exitCode = 1;
+}).finally(async () => {
+  socket?.close();
+  if (windows && child.pid && child.exitCode === null) {
+    spawnSync('taskkill.exe', ['/T', '/F', '/PID', String(child.pid)], { stdio: 'ignore' });
+  } else if (child.pid && child.exitCode === null) {
+    try { process.kill(-child.pid, 'SIGTERM'); } catch (error) { if (error.code !== 'ESRCH') throw error; }
+  }
+  await rm(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+});

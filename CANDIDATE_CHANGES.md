@@ -18,6 +18,7 @@ This branch contains a [Jupyter demo](Image_Spatter_Demo.ipynb) and an [interact
 | Guided practice | Added nine exercises with hints, matching close-ups, and answers. Added same-position switching for file comparisons and a contrast magnifier for single images. |
 | Large sample library and practice | Added an optional download of 100 published pairs, then selected six of those pairs for guided lessons with verified regions and matching close-ups. |
 | Automatic review and Colab | Added a dedicated Review workspace with marked regions, matching close-ups, file notes, direct access to individual tools, a persistent side rail, and a keyboard guide. The main notebook uses the same analysis with a manual image or Colab upload. [Desktop guide](STUDIO_GUIDE.md) · [Colab guide](COLAB.md) |
+| Windows and macOS launchers | Added one-command startup for Windows, a Finder launcher for macOS, and shared setup for Electron and Jupyter. Updated macOS shortcuts to avoid the system screenshot keys. [Launch commands](README.md#desktop-application) |
 
 ## Snapshot from the shared-engine milestone
 

@@ -1,7 +1,7 @@
 const { app, BrowserWindow, dialog, ipcMain } = require('electron');
 const { execFile } = require('node:child_process');
 const { existsSync } = require('node:fs');
-const { mkdtemp, rename, rm, writeFile } = require('node:fs/promises');
+const { mkdtemp, rename, rm, stat, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { promisify } = require('node:util');
@@ -96,7 +96,8 @@ async function analyzeImage(args) {
     return JSON.parse(stdout);
   } catch (error) {
     if (error.code === 'ENOENT' || /ModuleNotFoundError/.test(error.stderr || '')) {
-      throw new Error('Start with ./run.sh or set IMAGE_SPATTER_PYTHON to a configured environment.');
+      const launcher = process.platform === 'win32' ? 'run.cmd' : './run.sh';
+      throw new Error(`Start with ${launcher} or set IMAGE_SPATTER_PYTHON to a configured environment.`);
     }
     throw new Error(error.stderr?.trim().split('\n').at(-1) || 'Analysis did not complete.');
   }
@@ -163,6 +164,20 @@ ipcMain.handle('image:metadataRaw', async (event) => {
   return analyzeImage(['-m', 'image_spatter.raw_metadata', selectedImage.imagePath]);
 });
 
+async function isInputFile(inputPath, outputPath) {
+  if (!inputPath) return false;
+  if (path.resolve(inputPath) === path.resolve(outputPath)) return true;
+  try {
+    // Two spellings can identify one file on a case-insensitive filesystem.
+    const input = await stat(inputPath, { bigint: true });
+    const output = await stat(outputPath, { bigint: true });
+    return input.ino !== 0n && input.ino === output.ino && input.dev === output.dev;
+  } catch (error) {
+    if (error.code === 'ENOENT') return false;
+    throw error;
+  }
+}
+
 ipcMain.handle('image:saveComparison', async (event, bytes) => {
   checkSender(event);
   if (!(bytes instanceof ArrayBuffer) || bytes.byteLength > 8 * 1024 * 1024) {
@@ -182,7 +197,7 @@ ipcMain.handle('image:saveComparison', async (event, bytes) => {
   if (path.extname(result.filePath).toLowerCase() !== '.png') {
     throw new Error('The filename must end in .png.');
   }
-  if (inputPath && path.resolve(result.filePath) === path.resolve(inputPath)) {
+  if (await isInputFile(inputPath, result.filePath)) {
     throw new Error('Choose a different filename to protect the input image.');
   }
 

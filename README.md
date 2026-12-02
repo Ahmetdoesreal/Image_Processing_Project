@@ -9,15 +9,15 @@ Image Spatter is a local image-inspection project. It compares JPEG recompressio
 
 ## Desktop application
 
-On Linux or macOS, run this from the repository root:
+Install Python 3.10 or newer with `venv` and Node.js 22.12 or newer with npm. Python 3.13 and Node.js 22 are used for the platform checks. Open a terminal in the project folder and run the command for your system. [Python downloads](https://www.python.org/downloads/) · [Node.js downloads](https://nodejs.org/en/download)
 
-```bash
-./run.sh
-```
+| System | Desktop command |
+|---|---|
+| Windows (PowerShell or Command Prompt) | `.\run.cmd` |
+| macOS (Apple silicon or Intel) | `./run.sh` from Terminal, or open `run.command` from Finder |
+| Linux | `./run.sh` |
 
-The launcher reuses a working Python environment or sets up a local `.venv`. It installs the pinned Electron version on first use and uses Node.js 22 through npm if the system Node is too old. A fresh setup needs Python 3.10 or later with `venv`, Node.js with npm, and an internet connection to download missing packages. The app runs offline after setup. To use a specific Python environment, set `IMAGE_SPATTER_PYTHON` to the executable's absolute path.
-
-On Windows, run `python -m pip install -r requirements.txt`, `npm --prefix desktop ci`, and `npm --prefix desktop start` from the repository root with Python 3.10 or later and Node.js 22.12 or later.
+The first launch needs internet access. The launcher uses a configured environment or installs Python packages into a local `.venv`, installs the pinned Electron build for the current platform, and opens the app. Later launches use the installed packages. Set `IMAGE_SPATTER_PYTHON` to the absolute path of a prepared interpreter to choose an environment. When moving the project between computers, copy the source files and let the launcher recreate `.venv` and `desktop/node_modules` on the destination.
 
 ### Learn what to look for
 
@@ -29,7 +29,7 @@ Select **Start practice** and begin with the astronaut badge. **Show hint** poin
 
 Each Studio tool has a plain-English example. Press **F1** to open the keyboard guide. Use Tab and the arrow keys to inspect images and histograms, and type exact values for zoom, opacity, and levels. The **Sample library** menu has eight published edits grouped by how easily they can be spotted, with an earlier file for each. [Studio guide](STUDIO_GUIDE.md) · [Published samples and test results](data/forensic-samples/README.md)
 
-For a larger test library, run `./run.sh --install-samples` to get 100 published edits with their paired originals. [Sample library](data/forensic-samples/README.md#download-the-100-pair-library)
+For a larger test library, run `./run.sh --install-samples` on macOS or Linux, or `.\run.cmd --install-samples` on Windows. It uses curl to fetch 100 published edits with their paired originals. [Sample library](data/forensic-samples/README.md#download-the-100-pair-library)
 
 ### ELA comparison
 
@@ -61,7 +61,7 @@ On Linux or macOS, run this from the repository root:
 ./run.sh --notebook
 ```
 
-On Windows, install `requirements.txt` in your Python environment and run `python -m jupyterlab Image_Spatter_Demo.ipynb`.
+On Windows, run `.\run.cmd --notebook` from the project folder. These commands open JupyterLab and use the same environment setup as the desktop launcher. The notebook mode requires Python.
 
 Run **Set up the notebook**, enter the image path in **Review your own photo**, then run **Automatic findings**. Add the path to an earlier copy for a direct comparison. In Colab, you can choose a local file using the upload picker. [Colab setup and upload steps](COLAB.md)
 

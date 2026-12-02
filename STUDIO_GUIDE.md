@@ -28,11 +28,11 @@ The **Sample library** menu includes **Hard to spot**, **Noticeable**, and **Obv
 
 Use **Tab** to move forward through controls and **Shift + Tab** to move back. Press **Space** on buttons and checkboxes. Use the arrow keys in menus and press **Enter** to confirm a choice.
 
-Press **F1** or select **Keyboard shortcuts** to see the keys in the app. Use **Ctrl** on Windows and Linux and **Command** on macOS.
+Press **F1** or select **Keyboard shortcuts** to see the keys in the app. On macOS, open a file with **Command + O** and use **Control + Shift** for workspace and image navigation.
 
 | Shortcut | Action |
 |---|---|
-| **Ctrl + O** | Open an image |
+| **Ctrl + O** or **Command + O** on macOS | Open an image |
 | **Ctrl + Shift + 1**, **2**, **3**, **4** | Open Review, Studio, ELA comparison, or Practice, respectively |
 | **Ctrl + Shift + I** | Focus the image so you can pan or inspect it with the arrows |
 | **Ctrl + Shift + 0** | Fit the image |

@@ -41,10 +41,6 @@ const shortcutDialog = byId('shortcuts-dialog');
 const mac = /Mac/.test(navigator.platform);
 let shortcutReturnFocus;
 
-for (const label of document.querySelectorAll('kbd[data-key]')) {
-  const keys = label.dataset.key.toUpperCase().replace('SHIFT', 'Shift').split('+');
-  label.textContent = [mac ? '⌘' : 'Ctrl', ...keys].join(' + ');
-}
 const shortcuts = new Map([
   ['KeyO', [open, 'O', () => open.click()]],
   ...workspaceButtons.map((button, index) => [
@@ -53,8 +49,17 @@ const shortcuts = new Map([
   ['KeyI', [viewport, 'Shift+I', () => viewport.focus()]],
   ['Digit0', [resetView, 'Shift+0', () => resetPosition()]],
 ]);
+function usesCommand(keys) {
+  // macOS reserves Command + Shift + 3 and 4 for screenshots.
+  return mac && keys === 'O';
+}
+
+for (const label of document.querySelectorAll('kbd[data-key]')) {
+  const keys = label.dataset.key.toUpperCase().replace('SHIFT', 'Shift');
+  label.textContent = [usesCommand(keys) ? '⌘' : 'Ctrl', ...keys.split('+')].join(' + ');
+}
 for (const [element, keys] of shortcuts.values()) {
-  element.setAttribute('aria-keyshortcuts', `${mac ? 'Meta' : 'Control'}+${keys}`);
+  element.setAttribute('aria-keyshortcuts', `${usesCommand(keys) ? 'Meta' : 'Control'}+${keys}`);
 }
 shortcutHelp.setAttribute('aria-keyshortcuts', 'F1');
 function showShortcutGuide() {
@@ -72,9 +77,11 @@ document.addEventListener('keydown', (event) => {
     showShortcutGuide();
     return;
   }
-  if (shortcutDialog.open || event.altKey || !(mac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey)) return;
+  if (shortcutDialog.open || event.altKey) return;
   const action = shortcuts.get(event.code);
   if (!action || event.shiftKey !== action[1].startsWith('Shift+')) return;
+  const command = usesCommand(action[1]);
+  if (event.metaKey !== command || event.ctrlKey === command) return;
   if (action[0].disabled || action[0].closest('[hidden]')) return;
   event.preventDefault();
   action[2]();

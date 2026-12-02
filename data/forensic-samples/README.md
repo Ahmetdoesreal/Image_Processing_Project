@@ -6,7 +6,7 @@ The categories are a visual judgment made after viewing each edited image and ch
 
 ## Download the 100-pair library
 
-Run `./run.sh --install-samples` from the repository root, then open the app with `./run.sh`. The installer needs Python and curl. It downloads about 330 MB into `data/forensic-samples/library/` and keeps finished files when you run it again. Each edited JPEG is paired with an earlier file of the same dimensions. The selection contains 25 examples per operation, using the four categories in the CG-1050 paper. [CG-1050 dataset and license](https://data.mendeley.com/datasets/dk84bmnyw9/2)
+Run `./run.sh --install-samples` on macOS or Linux, or `.\run.cmd --install-samples` on Windows. Then start the app with `./run.sh` or `.\run.cmd`. The installer needs Python and curl. It downloads about 330 MB into `data/forensic-samples/library/` and keeps finished files when you run it again. Each edited JPEG is paired with an earlier file of the same dimensions. The selection contains 25 examples per operation, using the four categories in the CG-1050 paper. [CG-1050 dataset and license](https://data.mendeley.com/datasets/dk84bmnyw9/2)
 
 Choose **Sample → Large changes · CG-1050** to start with seven cases chosen by checking the images side by side. The other library photos appear by editing method. In Forensics Studio, choose **Compare with earlier copy → Use sample original** for any pair. To learn the controls first, use **Start practice** with the guided astronaut example.
 
