@@ -7,6 +7,9 @@ const path = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
 
 const root = path.join(__dirname, '..');
+const library = require('../data/forensic-samples/library.json');
+const sceneNames = library.map(({ label }) => label.replace(/^CG-\d+ · /i, '').toLowerCase());
+assert.equal(new Set(sceneNames).size, library.length, 'Library scene names must be distinct');
 const windows = process.platform === 'win32';
 const mac = process.platform === 'darwin';
 const profile = mkdtempSync(path.join(os.tmpdir(), 'image-spatter-test-'));
@@ -85,6 +88,11 @@ async function checkDesktop() {
                'Control+Shift+3');
   await wait(() => evaluate('sampleCatalog.length >= 14'), 'sample library');
   assert.equal(await evaluate('sample.querySelector("optgroup").label'), 'Single-image demos');
+  if (await evaluate('sampleCatalog.some(entry => entry.id === "cg-014")')) {
+    await evaluate('sampleSearch.value = "typewriter"; sampleSearch.dispatchEvent(new Event("input"))');
+    assert.equal(await evaluate('sample.options.length'), 2);
+    assert.equal(await evaluate('sample.options[1].textContent'), 'Typewriter on a desk');
+  }
   await evaluate('sampleSearch.focus(); sampleSearch.value = "CG-072"; sampleSearch.dispatchEvent(new Event("input"))');
   assert.equal(await evaluate('sample.options.length'), 2);
   assert.equal(await evaluate('sample.options[1].textContent'), 'Street traffic · CG-072');

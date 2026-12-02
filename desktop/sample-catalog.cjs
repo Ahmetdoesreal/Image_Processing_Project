@@ -40,7 +40,6 @@ function createSampleCatalog(projectDir) {
         path.join(directory, item.edited), path.join(directory, item.original));
   }
 
-  const practiceNames = new Map(practice.map(({ id, label }) => [id, label]));
   for (const item of library) {
     const image = path.join(directory, 'library', 'edited', path.basename(item.edited));
     const reference = path.join(directory, 'library', 'original', item.original);
@@ -49,13 +48,12 @@ function createSampleCatalog(projectDir) {
     const bundled = samples.get(item.id);
     if (bundled) {
       bundled.referencePath = reference;
+      bundled.terms.push(item.scene);
       continue;
     }
     if (!existsSync(image)) continue;
-    const name = practiceNames.get(item.id);
-    const label = name ? `${name} · ${item.id.toUpperCase()}` : item.label;
-    add({ ...item, label, group: methodGroups[item.method],
-          keywords: [item.label, item.standout && 'large changes'] }, image, reference);
+    add({ ...item, group: methodGroups[item.method],
+          keywords: [item.scene, item.standout && 'large changes'] }, image, reference);
   }
 
   const entries = [...samples.values()].sort((a, b) => groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group));

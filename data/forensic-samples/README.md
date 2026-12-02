@@ -20,7 +20,7 @@ The files `single-file/Im72_cm2.jpg` and `single-file/Im100_cm3.jpg` retain the 
 
 Run `./run.sh --install-samples` on macOS or Linux, or `.\run.cmd --install-samples` on Windows. Then start the app with `./run.sh` or `.\run.cmd`. The installer needs Python and curl. It downloads about 330 MB into `data/forensic-samples/library/` and keeps finished files when you run it again. Each edited JPEG is paired with an earlier file of the same dimensions. The selection contains 25 examples per operation, using the four categories in the CG-1050 paper. [CG-1050 dataset and license](https://data.mendeley.com/datasets/dk84bmnyw9/2)
 
-After installation, the extra samples appear under **Copy-move**, **Cut-paste**, **Retouching**, or **Color and tone**. Search for `large changes` to find the seven cases with more visible changes. For a paired sample, choose **Compare with earlier copy → Use sample original** to inspect its earlier file. Use **Start practice** for the guided astronaut example.
+After installation, the extra samples appear under **Copy-move**, **Cut-paste**, **Retouching**, or **Color and tone**. Each title names a visible scene, such as **Bicycle by the park wall** or **Mall balconies and atrium**. Search by the title, the broader scene (such as `park`), or the original sample ID (such as `CG-099`). Search for `large changes` to find the seven cases with more visible changes. For a paired sample, choose **Compare with earlier copy → Use sample original** to inspect its earlier file. Use **Start practice** for the guided astronaut example.
 
 **Start practice** also adds six lessons when their library pairs are installed. Each outlines one checked region and compares close-ups of that region from both files.
 
