@@ -84,9 +84,31 @@ const studioTools = new Map([
     'See how the file was packed to take up less space. JPEG can store less color detail and round off small changes in the picture.',
     'A 4:2:0 setting means color detail was stored at lower resolution. Two versions of one photo can have different settings after a regular save.',
   ]],
+  ['tone', [
+    'Tone and shadows',
+    'Gamma below 1 lifts shadows. Equalize histogram spreads out the brightness values so low-contrast details are easier to see.',
+    'Try gamma 0.65 on a dark area, then try 1 to return to the original brightness. Choose a method and press Apply.',
+  ]],
+  ['mask', [
+    'Brightness mask',
+    'Paint selected pixels white. Otsu chooses one cutoff from the brightness histogram. Local mean compares each pixel with its neighbors.',
+    'Try Local mean on an unevenly lit surface. Invert swaps white and black. Close tiny gaps joins nearby white areas. Press Apply after changing settings.',
+  ]],
+  ['spectrum', [
+    'Fourier spectrum',
+    'See which patterns repeat across the preview. Speckles close to the center represent slow changes, while those farther away show faster repetition.',
+    'Look for matching bright spots on opposite sides of the center. Repeating fabric, scan lines, and regular textures can all leave these spots.',
+  ]],
 ]);
 
-for (const [key, [title]] of studioTools) studioTool.add(new Option(title, key));
+const courseGroup = document.createElement('optgroup');
+courseGroup.label = 'Course tools';
+studioTool.append(courseGroup);
+for (const [key, [title]] of studioTools) {
+  const option = new Option(title, key);
+  if (courseTools.has(key)) courseGroup.append(option);
+  else studioTool.insertBefore(option, courseGroup);
+}
 
 let studioImage;
 let studioData;
@@ -107,6 +129,7 @@ const displayCanvas = document.createElement('canvas');
 function setStudioImage(result) {
   if (studioImage === result) return;
   studioImage = result;
+  courseResults.clear();
   studioData = undefined;
   studioRequest = undefined;
   studioError = undefined;
@@ -380,6 +403,9 @@ function studioPanel(key, result) {
         heatmap: studioData.components[Number(pcaAxis.value)],
         caption: 'Dark and light show opposite ends of this image’s color axis.',
       });
+    case 'tone':
+    case 'mask':
+      return coursePanel(key, result);
     default:
       return null;
   }
@@ -389,6 +415,8 @@ function renderStudioControls(tool, result, studio) {
   const [, description, example] = studioTools.get(tool);
   byId('tool-guide').textContent = description;
   byId('tool-example').textContent = example;
+  byId('studio-layout-label').hidden = tool === 'spectrum';
+  renderCourseControls(tool, studio && Boolean(result) && courseTools.has(tool));
   byId('reference-panel').hidden = !studio || tool !== 'reference' || !result;
   if (studio && tool === 'reference') renderReferenceControls();
   byId('level-settings').hidden = !studio || tool !== 'levels' || !result;
@@ -449,7 +477,7 @@ function renderStudioGallery(source, tool, result) {
     toolPanel.dataset.tool = tool;
     figures.push(toolPanel);
   }
-  if (studioLayout.value === 'quad') {
+  if (studioLayout.value === 'quad' && tool !== 'spectrum') {
     if (tool === 'reference' && referenceResult) {
       figures.push(panel('Earlier copy', referenceResult.preview));
     }
@@ -479,29 +507,31 @@ function renderStudioGallery(source, tool, result) {
 function renderWorkspace() {
   const reviewing = activeWorkspace === 'review';
   const studio = activeWorkspace === 'studio';
-  byId('analysis-toolbar').hidden = reviewing || isPracticeActive();
+  const tool = studioTool.value;
+  const course = studio && courseTools.has(tool);
+  byId('analysis-toolbar').hidden = reviewing || isPracticeActive() || course;
   byId('analysis-inspection').hidden = isPracticeActive();
   if (isPracticeActive()) {
     evidence.hidden = true;
     return;
   }
   const result = lastResult;
-  const tool = studioTool.value;
   setStudioImage(result);
   byId('filename').closest('.inspection-top').hidden = !selectedName;
   byId('start-panel').hidden = Boolean(result) || analysisPending;
   byId('view-controls').hidden = !result;
-  byId('overlay-label').hidden = reviewing;
-  byId('opacity-controls').hidden = reviewing;
+  byId('overlay-label').hidden = reviewing || (studio && tool === 'spectrum');
+  byId('opacity-controls').hidden = byId('overlay-label').hidden;
   byId('review-panel').hidden = !reviewing || !result;
   byId('studio-controls').closest('.inspection').classList.toggle('review-mode', reviewing);
   viewport.closest('.studio-workarea').hidden = !result;
   byId('studio-controls').hidden = !studio || !result;
   save.textContent = studio ? 'Save ELA PNG' : 'Save PNG';
   gallery.classList.toggle('studio', studio);
+  gallery.toggleAttribute('data-course-tool', course);
   viewport.classList.toggle('studio', studio);
   gallery.classList.toggle('hide-duplicates', !studio && !duplicateToggle.checked);
-  gallery.dataset.layout = studio ? studioLayout.value : activeWorkspace;
+  gallery.dataset.layout = studio ? (tool === 'spectrum' ? 'split' : studioLayout.value) : activeWorkspace;
   renderStudioControls(tool, result, studio);
 
   if (result) {

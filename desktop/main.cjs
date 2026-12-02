@@ -141,6 +141,15 @@ ipcMain.handle('image:studio', async (event) => {
   return analyzeImage(['-m', 'image_spatter.studio', selectedImage.imagePath, '--skip-block-clones']);
 });
 
+ipcMain.handle('image:courseTool', (event, tool, settings) => {
+  checkSender(event);
+  if (!selectedImage) throw new Error('Open an image first.');
+  if (!['tone', 'mask', 'spectrum'].includes(tool) || typeof settings !== 'string' || settings.length > 200) {
+    throw new Error('Invalid course tool settings.');
+  }
+  return analyzeImage(['-m', 'image_spatter.course_tools', selectedImage.imagePath, tool, settings]);
+});
+
 ipcMain.handle('image:reference', async (event, useSampleOriginal) => {
   checkSender(event);
   if (!selectedImage) throw new Error('Open an image first.');

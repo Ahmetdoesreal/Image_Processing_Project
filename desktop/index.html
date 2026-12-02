@@ -11,6 +11,7 @@
   <script defer src="renderer.js"></script>
   <script defer src="review.js"></script>
   <script defer src="practice.js"></script>
+  <script defer src="course-tools.js"></script>
   <script defer src="studio.js"></script>
   <script defer src="workspace.js"></script>
 </head>
@@ -133,7 +134,7 @@
       <section id="studio-controls" aria-label="Studio settings" hidden>
         <div class="studio-settings">
           <label>Tool <select id="studio-tool" aria-describedby="tool-guide tool-example"></select></label>
-          <label>Layout
+          <label id="studio-layout-label">Layout
             <select id="studio-layout"><option value="split">Split view</option><option value="quad">Quad view</option></select>
           </label>
           <button id="studio-retry" type="button" hidden>Retry Studio analysis</button>
@@ -160,6 +161,20 @@
         <div id="pca-settings" class="studio-settings" hidden>
           <label>Color component <select id="pca-axis"><option value="0">1 · Most variation</option><option value="1">2</option><option value="2">3 · Least variation</option></select></label>
         </div>
+        <form id="course-settings" class="studio-settings" hidden>
+          <div id="tone-settings" class="studio-settings" hidden>
+            <label>Method <select id="tone-method"><option value="gamma">Gamma</option><option value="equalize">Equalize histogram</option></select></label>
+            <label id="gamma-label">Gamma <input id="gamma-value" type="number" min="0.25" max="4" step="0.05" value="0.65" required></label>
+          </div>
+          <div id="mask-settings" class="studio-settings" hidden>
+            <label>Method <select id="mask-method"><option value="otsu">Automatic (Otsu)</option><option value="manual">Manual cutoff</option><option value="local">Local mean</option></select></label>
+            <label id="cutoff-label">Cutoff (0–255) <input id="mask-cutoff" type="number" min="0" max="255" step="1" value="128" required></label>
+            <label class="check"><input id="mask-invert" type="checkbox"> Invert mask</label>
+            <label class="check"><input id="mask-gaps" type="checkbox"> Close tiny gaps</label>
+          </div>
+          <button id="course-apply" type="submit">Apply</button>
+        </form>
+        <p id="course-status" role="status" hidden></p>
         <div id="reference-panel" class="studio-settings" aria-label="Earlier copy comparison" hidden>
           <button id="reference-sample" type="button" hidden>Use sample original</button>
           <button id="reference-open" type="button" aria-describedby="reference-hint">Choose earlier image</button>
@@ -179,6 +194,13 @@
           <div id="gallery" class="gallery"></div>
         </div>
         <div class="studio-details">
+          <section id="spectrum-panel" class="studio-detail" aria-label="Frequency analysis" hidden>
+            <figure class="spectrum">
+              <figcaption>Fourier spectrum</figcaption>
+              <img id="spectrum-image" alt="Centered grayscale frequency spectrum. Pairs of bright spots can show repeating patterns.">
+              <p id="spectrum-size"></p>
+            </figure>
+          </section>
           <aside id="review-panel" class="finding studio-detail" aria-labelledby="review-title" hidden>
             <div class="review-heading"><h2 id="review-title">Automatic findings</h2><span id="review-count" role="status"></span></div>
             <p>Use the marked areas as starting points. Repeated patterns, texture and camera processing can also leave these traces.</p>

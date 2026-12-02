@@ -91,6 +91,13 @@ async function checkDesktop() {
   await evaluate('document.dispatchEvent(new KeyboardEvent("keydown", {code:"Digit3",ctrlKey:true,shiftKey:true}))');
   assert.equal(await evaluate('activeWorkspace'), 'comparison');
   assert.ok(await evaluate('comparisonPng(lastResult, 1).then(png => png.byteLength > 5000)'));
+  for (const tool of ['tone', 'mask', 'spectrum']) {
+    await evaluate(`inspectWithTool('${tool}')`);
+    await wait(() => evaluate(`!!courseResults.get('${tool}')?.result`), tool + ' preview');
+  }
+  assert.ok(await evaluate('!byId("spectrum-panel").hidden && gallery.querySelectorAll("figure").length === 1'));
+  await evaluate('inspectWithTool("mask"); byId("mask-method").value = "manual"; showCourseInputs("mask"); byId("mask-cutoff").value = "90"; courseForm.requestSubmit()');
+  await wait(() => evaluate('courseResults.get("mask")?.result?.cutoff === 90'), 'manual cutoff update');
   await evaluate('document.querySelector("[data-workspace=practice]").click()');
   await wait(() => evaluate('practiceLesson?.id === "edited" && !practiceContent.hidden'), 'practice images');
   console.log('Desktop smoke passed on ' + process.platform + '/' + process.arch);

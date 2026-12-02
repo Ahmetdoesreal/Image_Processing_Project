@@ -70,6 +70,20 @@ The ELA panel shows **Mean**, the average change across the image, and **P95**, 
 
 Use the results as clues and compare them with the original image and any known versions. Images and embedded metadata are analyzed locally. [Pillow JPEG settings](https://pillow.readthedocs.io/en/stable/reference/JpegPresets.html) · [OpenCV brightness derivatives](https://docs.opencv.org/4.13.0/d2/d2c/tutorial_sobel_derivatives.html)
 
+## Course tools
+
+Open an image in **Forensics Studio** and look under **Course tools** in the **Tool** menu. Try the bundled **Controlled edit** first. In the notebook, section 14 uses the photo you selected earlier or one you enter in `course_image_path`.
+
+![Electron displays gamma, histogram equalization, brightness masks, and the Fourier spectrum next to the input.](docs/electron-demo/course-tools.gif)
+
+| Tool | What to try |
+|---|---|
+| **Tone and shadows** | Set **Gamma** to **0.65** and apply it to lift shadows. Set it to **1** to see the original brightness. **Equalize histogram** spreads out the brightness values and can bring out detail in low-contrast areas. The notebook plots the before and after histograms. |
+| **Brightness mask** | Start with **Automatic (Otsu)** and check the cutoff printed below the preview. Try **Manual cutoff** to choose an exact level. Switch to **Local mean** if one part of the photo is in shadow. **Invert mask** selects the complementary pixels. **Close tiny gaps** fills small holes and joins nearby white areas. |
+| **Fourier spectrum** | Patterns that repeat regularly can appear as bright pairs across the center. The distance from the center tells you how fast the pattern repeats. The spectrum summarizes the whole preview. It shows frequencies without locating the pattern on the original photo. Try the notebook's synthetic stripes to see a known pair. |
+
+These previews can make ordinary shadows, fabric, and edges stand out too. The methods come from COM0418 Week 4 (gamma and histogram equalization), Weeks 6 and 7 (Fourier magnitude and periodic noise), and Week 10 (thresholding and morphological closing). The Fourier display uses log magnitude with the average brightness removed. The brightness mask reports the fraction of the preview shown in white.
+
 ## Design and method references
 
 The side rail keeps file and workspace actions in the same place. Contextual controls stay next to the image or tool they affect. The shortcut dialog uses the standard Tab order and returns focus to the control you used before opening it. [Adobe Spectrum application frame](https://spectrum.adobe.com/page/application-frame/) · [W3C keyboard interface guidance](https://www.w3.org/WAI/ARIA/apg/practices/keyboard-interface/)

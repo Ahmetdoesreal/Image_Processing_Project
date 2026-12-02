@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('imageSpatter', {
   practiceSample: (id) => ipcRenderer.invoke('practice:sample', id),
   contrast: () => ipcRenderer.invoke('image:contrast'),
   studio: () => ipcRenderer.invoke('image:studio'),
+  courseTool: (tool, settings) => ipcRenderer.invoke('image:courseTool', tool, JSON.stringify(settings)),
   reference: (useSampleOriginal) => ipcRenderer.invoke('image:reference', useSampleOriginal),
   rawMetadata: () => ipcRenderer.invoke('image:metadataRaw'),
   saveComparison: (bytes) => ipcRenderer.invoke('image:saveComparison', bytes),

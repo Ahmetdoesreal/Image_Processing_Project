@@ -180,6 +180,14 @@ div.finding { display: flex; gap: 15px; align-items: center; justify-content: sp
 #studio-controls { margin-bottom: 14px; }
 #studio-controls p { font-size: 14px; line-height: 1.5; max-width: 108ch; margin-top: 8px; }
 #studio-status:empty { display: none; }
+#course-status.error { color: #a23324; }
+#course-settings { margin-top: 10px; }
+.gallery[data-course-tool][data-layout="split"] .picture {
+  width: min(100%, calc(clamp(140px, 100vh - 495px, 48vh) * var(--image-ratio, 1)));
+}
+.spectrum { background: #182624; color: #e7eee7; border-color: #354640; }
+.spectrum img { display: block; width: 100%; max-height: clamp(140px, 100vh - 495px, 48vh); object-fit: contain; }
+.spectrum p { padding: 10px 12px; font-size: 13px; color: inherit; }
 #level-settings, #pca-settings { margin-top: 10px; }
 #level-values { align-self: center; color: var(--muted); font-size: 13px; }
 .gallery.studio { grid-template-columns: repeat(2, minmax(0, 1fr)); }
