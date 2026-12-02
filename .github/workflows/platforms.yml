@@ -1,0 +1,62 @@
+name: Desktop platforms
+
+on:
+  push:
+    branches: [main-candidate]
+  pull_request:
+    branches: [main-candidate]
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm, macos-15, macos-15-intel, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Image Spatter Örnek
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: Image Spatter Örnek
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /run.*
+            /requirements.txt
+            /Image_Spatter_Demo.ipynb
+            /desktop/
+            /tests/
+            /image_spatter/
+            /data/astronaut.png
+            /data/error.jpg
+            /data/forensic-samples/
+            /outputs/control.jpg
+            /outputs/edited.jpg
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Start Electron and analyze the bundled images
+        if: runner.os != 'Linux'
+        run: node tests/desktop-smoke.cjs
+      - name: Start Electron and analyze the bundled images on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run -a node tests/desktop-smoke.cjs
+      - name: Run the engine tests and check the notebook launcher
+        if: runner.os != 'Windows'
+        run: |
+          ./.venv/bin/python -m unittest discover -s tests
+          ./run.sh --notebook --version
+      - name: Run the engine tests and check the notebook launcher on Windows
+        if: runner.os == 'Windows'
+        run: |
+          .\.venv\Scripts\python.exe -m unittest discover -s tests
+          .\run.cmd --notebook --version
