@@ -1,6 +1,5 @@
 const byId = (id) => document.getElementById(id);
 const open = byId('open');
-const sample = byId('sample');
 const analyze = byId('analyze');
 const save = byId('save');
 const qualityInputs = [byId('quality-a'), byId('quality-b')];
@@ -260,47 +259,13 @@ function openImage() {
   return run(async () => {
     const selection = await window.imageSpatter.open();
     if (selection) {
-      sample.value = '';
+      setSelectedSample('');
       if (isPracticeActive()) showWorkspace('review');
     }
     return selection;
   });
 }
 
-function chooseSample(id) {
-  return run(async () => {
-    const selection = await window.imageSpatter.sample(id);
-    sample.value = id;
-    if (isPracticeActive()) showWorkspace('review');
-    return selection;
-  });
-}
-
-sample.addEventListener('change', () => {
-  if (sample.value) chooseSample(sample.value);
-});
-byId('start-open').addEventListener('click', openImage);
-byId('start-sample').addEventListener('click', () => {
-  showWorkspace('review', true);
-  chooseSample('edited');
-});
-async function addResearchSamples() {
-  try {
-    const groups = new Map();
-    for (const { id, group, label } of await window.imageSpatter.samples()) {
-      if (!groups.has(group)) {
-        const options = document.createElement('optgroup');
-        options.label = group;
-        groups.set(group, options);
-        sample.append(options);
-      }
-      groups.get(group).append(new Option(label, id));
-    }
-  } catch (error) {
-    showStatus(errorText(error), true);
-  }
-}
-addResearchSamples();
 byId('controls').addEventListener('submit', (event) => {
   event.preventDefault();
   run();

@@ -4,55 +4,99 @@
     "group": "Hard to spot",
     "label": "Church courtyard",
     "original": "cg1050/Im_4.jpg",
-    "edited": "cg1050/Im4_r1.jpg"
+    "edited": "cg1050/Im4_r1.jpg",
+    "method": "Retouching",
+    "keywords": [
+      "church",
+      "stone",
+      "steps"
+    ]
   },
   {
     "id": "park",
     "group": "Hard to spot",
     "label": "Park path",
     "original": "cg1050/Im_2.jpg",
-    "edited": "cg1050/Im2_cm1.jpg"
+    "edited": "cg1050/Im2_cm1.jpg",
+    "method": "Copy-move",
+    "keywords": [
+      "bicycle",
+      "grass"
+    ]
   },
   {
     "id": "mountain-town",
     "group": "Hard to spot",
     "label": "Mountain town",
     "original": "cg1050/Im_12.jpg",
-    "edited": "cg1050/Im12_cmfr1.jpg"
+    "edited": "cg1050/Im12_cmfr1.jpg",
+    "method": "Cut-paste",
+    "keywords": [
+      "door",
+      "house",
+      "building"
+    ]
   },
   {
     "id": "hilltop",
     "group": "Noticeable",
     "label": "Hilltop church",
     "original": "cg1050/Im_10.jpg",
-    "edited": "cg1050/Im10_cm1.jpg"
+    "edited": "cg1050/Im10_cm1.jpg",
+    "method": "Copy-move",
+    "keywords": [
+      "church",
+      "tower"
+    ]
   },
   {
     "id": "roofline",
     "group": "Noticeable",
     "label": "Rooftop skyline",
     "original": "cg1050/Im_22.jpg",
-    "edited": "cg1050/Im22_cmfr1.jpg"
+    "edited": "cg1050/Im22_cmfr1.jpg",
+    "method": "Cut-paste",
+    "keywords": [
+      "building",
+      "roof"
+    ]
   },
   {
     "id": "park-wall",
     "group": "Obvious",
     "label": "Park wall",
     "original": "cg1050/Im_2.jpg",
-    "edited": "cg1050/Im2_cm2.jpg"
+    "edited": "cg1050/Im2_cm2.jpg",
+    "method": "Copy-move",
+    "keywords": [
+      "graffiti",
+      "bicycle"
+    ]
   },
   {
     "id": "overcast-street",
     "group": "Obvious",
     "label": "Overcast street",
     "original": "cg1050/Im_13.jpg",
-    "edited": "cg1050/Im13_col1.jpg"
+    "edited": "cg1050/Im13_col1.jpg",
+    "method": "Colorizing",
+    "keywords": [
+      "sky",
+      "darkened",
+      "ridge"
+    ]
   },
   {
     "id": "tennis",
     "group": "Obvious",
     "label": "Tennis return",
     "original": "commons/wimbledon.jpg",
-    "edited": "commons/wimbledon-extracted.png"
+    "edited": "commons/wimbledon-extracted.png",
+    "method": "Blur and effects",
+    "keywords": [
+      "sports",
+      "background",
+      "ImageReady"
+    ]
   }
 ]

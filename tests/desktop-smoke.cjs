@@ -83,6 +83,24 @@ async function checkDesktop() {
   assert.equal(await evaluate('byId("open").getAttribute("aria-keyshortcuts")'), mac ? 'Meta+O' : 'Control+O');
   assert.equal(await evaluate('document.querySelector("[data-workspace=comparison]").getAttribute("aria-keyshortcuts")'),
                'Control+Shift+3');
+  await wait(() => evaluate('sampleCatalog.length >= 14'), 'sample library');
+  assert.equal(await evaluate('sample.querySelector("optgroup").label'), 'Single-image demos');
+  await evaluate('sampleSearch.focus(); sampleSearch.value = "CG-072"; sampleSearch.dispatchEvent(new Event("input"))');
+  assert.equal(await evaluate('sample.options.length'), 2);
+  assert.equal(await evaluate('sample.options[1].textContent'), 'Street traffic · CG-072');
+  assert.equal(await evaluate('lastResult'), undefined);
+  await evaluate('sampleSearch.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter"}))');
+  await wait(() => evaluate('lastResult?.name === "Im72_cm2.jpg" && !analyze.disabled'), 'sample selected by search');
+  assert.equal(await evaluate('sample.value'), 'cg-072');
+  assert.ok(await evaluate('lastResult.duplicates.some(pair => pair.matches >= 12)'));
+  await evaluate('sampleCategory.value = "Color and tone"; sampleCategory.dispatchEvent(new Event("change"))');
+  assert.match(await evaluate('sampleStatus.textContent'), /No samples match/);
+  assert.equal(await evaluate('lastResult.name'), 'Im72_cm2.jpg');
+  await evaluate('sampleSearch.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape"}))');
+  assert.ok(await evaluate('sample.options.length > 1'));
+  await evaluate('sampleCategory.value = ""; sampleCategory.dispatchEvent(new Event("change"))');
+  assert.equal(await evaluate('sample.value'), 'cg-072');
+  await evaluate('showWorkspace("review")');
   await evaluate('byId("start-sample").click()');
   await wait(() => evaluate('lastResult?.review.findings.some(finding => finding.agreement)'), 'copy-move review');
   await wait(() => evaluate('!byId("review-crops").hidden'), 'marked close-ups');

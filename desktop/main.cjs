@@ -1,13 +1,10 @@
 const { app, BrowserWindow, dialog, ipcMain } = require('electron');
 const { execFile } = require('node:child_process');
-const { existsSync } = require('node:fs');
 const { mkdtemp, rename, rm, stat, writeFile } = require('node:fs/promises');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { promisify } = require('node:util');
-const researchSamples = require('../data/forensic-samples/samples.json');
-const library = require('../data/forensic-samples/library.json');
-const practiceLessons = require('../data/forensic-samples/practice.json');
+const { createSampleCatalog } = require('./sample-catalog.cjs');
 
 const runFile = promisify(execFile);
 const projectDir = path.join(__dirname, '..');
@@ -15,34 +12,7 @@ const indexPath = path.join(__dirname, 'index.html');
 const indexURL = pathToFileURL(indexPath).href;
 const imageFilter = { name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'avif', 'bmp', 'tif', 'tiff'] };
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-const controlPath = path.join(projectDir, 'outputs', 'control.jpg');
-const sampleDirectory = path.join(projectDir, 'data', 'forensic-samples');
-const samples = {
-  control: { imagePath: controlPath },
-  edited: { imagePath: path.join(projectDir, 'outputs', 'edited.jpg'), referencePath: controlPath },
-};
-for (const item of researchSamples) {
-  samples[item.id] = {
-    imagePath: path.join(sampleDirectory, item.edited),
-    referencePath: path.join(sampleDirectory, item.original),
-  };
-}
-
-const installedSamples = [];
-for (const item of library) {
-  const imagePath = path.join(sampleDirectory, 'library', 'edited', path.basename(item.edited));
-  const referencePath = path.join(sampleDirectory, 'library', 'original', item.original);
-  if (!existsSync(imagePath) || !existsSync(referencePath)) continue;
-  samples[item.id] = { imagePath, referencePath };
-  installedSamples.push({
-    id: item.id, group: item.standout ? 'Large changes · CG-1050' : `${item.method} · CG-1050`, label: item.label,
-  });
-}
-installedSamples.sort((first, second) =>
-  Number(second.group.startsWith('Large changes')) - Number(first.group.startsWith('Large changes')));
-
-// Library lessons appear only when both files of the pair are installed.
-const availableLessons = practiceLessons.filter((lesson) => samples[lesson.id]?.referencePath);
+const { samples, listing, availableLessons } = createSampleCatalog(projectDir);
 
 let window;
 let selectedImage;
@@ -89,13 +59,12 @@ handle('image:open', async () => {
   return imagePath ? selectImage({ imagePath }) : null;
 });
 
-handle('image:samples', () => {
-  return [...researchSamples.map(({ id, group, label }) => ({ id, group, label })), ...installedSamples];
-});
+handle('image:samples', () => listing);
 
-handle('image:sample', (sample) => {
-  if (!Object.hasOwn(samples, sample)) throw new Error('Sample not found.');
-  return selectImage(samples[sample]);
+handle('image:sample', (id) => {
+  const sample = samples.get(id);
+  if (!sample) throw new Error('Sample not found.');
+  return selectImage(sample);
 });
 
 async function runAnalysis(module, ...args) {
@@ -125,7 +94,7 @@ handle('practice:list', () => {
 handle('practice:sample', async (id) => {
   const lesson = availableLessons.find((item) => item.id === id);
   if (!lesson) throw new Error('Practice sample not found.');
-  const { imagePath, referencePath } = samples[lesson.id];
+  const { imagePath, referencePath } = samples.get(lesson.id);
   const images = await runAnalysis('image_spatter.inspection', 'practice', imagePath, referencePath,
                                    ...lesson.box.map(String));
   return { ...lesson, ...images };

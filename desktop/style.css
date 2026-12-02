@@ -50,9 +50,13 @@ main { min-width: 0; width: 100%; padding: 33px clamp(20px, 3vw, 43px) 36px; }
 }
 .brand-mark::after { content: ''; position: absolute; inset: 8px; border: 1px dashed var(--lime); border-radius: 4px; }
 .source-actions { display: grid; gap: 7px; }
-.source-actions label { margin-top: 6px; }
-.source-actions select { width: 100%; }
-.sidebar button, .sidebar select { color: inherit; background: #1e372e; }
+.sample-library { display: grid; min-width: 0; margin: 6px 0 0; padding: 0; border: 0; gap: 5px; }
+.sample-library legend { margin-bottom: 7px; font-size: 13px; font-weight: 650; }
+.sample-library label:not(:first-of-type) { margin-top: 3px; }
+.sample-library input, .sample-library select { width: 100%; min-width: 0; }
+.sample-library p { font-size: 12px; min-height: 17px; }
+.sidebar button, .sidebar select, .sidebar input[type="search"] { color: inherit; background: #1e372e; }
+.sidebar input[type="search"]::placeholder { color: var(--muted); }
 .sidebar button.primary { display: flex; align-items: center; gap: 6px; color: #192b23; background: var(--lime); }
 .sidebar button:hover:not(:disabled):not(.primary) { background: #2a493d; }
 .sidebar button.primary:hover:not(:disabled), button.primary:hover:not(:disabled) { filter: brightness(.94); }
@@ -78,7 +82,7 @@ kbd { border: 1px solid currentColor; border-radius: 4px; padding: 2px 5px; font
 .toolbar { padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); justify-content: space-between; }
 form { gap: 10px; }
 label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; }
-button, select, input[type="number"] {
+button, select, input[type="number"], input[type="search"] {
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 8px 11px;

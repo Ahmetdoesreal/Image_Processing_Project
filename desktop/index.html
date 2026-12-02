@@ -9,6 +9,7 @@
   <script defer src="comparison-export.js"></script>
   <script defer src="forensics.js"></script>
   <script defer src="renderer.js"></script>
+  <script defer src="samples.js"></script>
   <script defer src="review.js"></script>
   <script defer src="practice.js"></script>
   <script defer src="course-tools.js"></script>
@@ -24,12 +25,20 @@
     </div>
     <div class="source-actions">
       <button id="open" class="primary" type="button"><span aria-hidden="true">＋</span> Open image <kbd data-key="o"></kbd></button>
-      <label for="sample">Sample library</label>
-      <select id="sample">
-        <option value="">Choose a sample</option>
-        <option value="control">Control</option>
-        <option value="edited">Controlled edit</option>
-      </select>
+      <fieldset class="sample-library">
+        <legend>Sample library</legend>
+        <label for="sample-search">Search samples</label>
+        <input id="sample-search" type="search" placeholder="Name, tool, or ID" autocomplete="off" aria-describedby="sample-count">
+        <label for="sample-category">Category</label>
+        <select id="sample-category">
+          <option value="">All categories</option>
+        </select>
+        <label for="sample">Sample</label>
+        <select id="sample" aria-describedby="sample-count">
+          <option value="">Choose a sample</option>
+        </select>
+        <p id="sample-count" role="status"></p>
+      </fieldset>
     </div>
     <nav class="workspace-nav" aria-label="Workspaces">
       <button type="button" data-workspace="review" aria-current="page"><span class="nav-icon review-icon" aria-hidden="true"></span> Review</button>

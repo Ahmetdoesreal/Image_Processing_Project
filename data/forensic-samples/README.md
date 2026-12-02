@@ -1,14 +1,26 @@
 # Published image-editing examples
 
-Select **Start practice** for hints and matching close-ups, beginning with the astronaut badge. The desktop app’s **Sample** menu groups eight published edited images by how easily the change can be seen. Inspect the image first, then open **Forensics Studio → Compare with earlier copy → Use sample original**. In **Quad view**, the earlier version appears beside the difference map. Dark areas stayed similar. The brightest spots changed the most.
+Search the **Sample library** by scene, edit type, file name, or ID. The eight bundled published edits retain their visual difficulty labels in the table below. You can also type `hard to spot`, `noticeable`, or `obvious` to find them. The difficulty labels describe how visible the edit is to a viewer.
 
-The categories are a visual judgment made after viewing each edited image and checking it against the earlier version. They describe the visibility of the edit, and a subtle edit can still leave a software tag in the file.
+## Single-image demos
+
+These examples appear in the **Single-image demos** category on a fresh installation. Each check uses the one file it opens.
+
+| Sample | Tool | Where to look |
+|---|---|---|
+| **Controlled edit** | Review or ELA at quality 80 | Review shows two matching badges. The recompression map makes the pasted patch visible. |
+| **Street traffic · CG-072** | Review | Two cars in the left lanes share the same reflections and grille. The feature matcher returns 15 consistent matches. |
+| **City roofline · CG-100** | Review | Two regions on the tower facade yield 23 feature matches. The plaza's paving also produces weaker matches. |
+| **Sky grain** | Review and Noise analysis | The marked box covers a patch with added grain in the upper sky. |
+| **Mural JPEG history** | ELA at quality 80 | The square on the right-hand mural has about 3.5 times the mean response of its surrounding band. |
+
+The files `single-file/Im72_cm2.jpg` and `single-file/Im100_cm3.jpg` retain the published edited JPEGs. In `single-file/sky-grain-demo.png`, grain was added to a region of CG-1050 `Im_79.jpg`. In `single-file/local-jpeg-history.jpg`, a square from CG-1050 `Im_57.jpg` was given a different JPEG compression history. Both are controlled teaching edits. The original CG-1050 images are credited below.
 
 ## Download the 100-pair library
 
 Run `./run.sh --install-samples` on macOS or Linux, or `.\run.cmd --install-samples` on Windows. Then start the app with `./run.sh` or `.\run.cmd`. The installer needs Python and curl. It downloads about 330 MB into `data/forensic-samples/library/` and keeps finished files when you run it again. Each edited JPEG is paired with an earlier file of the same dimensions. The selection contains 25 examples per operation, using the four categories in the CG-1050 paper. [CG-1050 dataset and license](https://data.mendeley.com/datasets/dk84bmnyw9/2)
 
-Choose **Sample → Large changes · CG-1050** to start with seven cases chosen by checking the images side by side. The other library photos appear by editing method. In Forensics Studio, choose **Compare with earlier copy → Use sample original** for any pair. To learn the controls first, use **Start practice** with the guided astronaut example.
+After installation, the extra samples appear under **Copy-move**, **Cut-paste**, **Retouching**, or **Color and tone**. Search for `large changes` to find the seven cases with more visible changes. For a paired sample, choose **Compare with earlier copy → Use sample original** to inspect its earlier file. Use **Start practice** for the guided astronaut example.
 
 **Start practice** also adds six lessons when their library pairs are installed. Each outlines one checked region and compares close-ups of that region from both files.
 

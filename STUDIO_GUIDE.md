@@ -20,9 +20,21 @@ Use **Next** to progress from clearly visible changes to small edits such as the
 2. If you have a trusted earlier file, choose **Compare with an earlier copy**, then **Choose earlier image**. The images need the same size and framing. Black in the map means the colors match. Yellow marks the largest changes. **Mark larger changes** groups changes that are close together. For **Controlled edit** or a published sample, select **Use sample original**. Choose **Same spot** to switch versions while keeping your zoom and position.
 3. Check **File notes** for the name of an editor or a recorded processing step. A routine export can leave the same note. Select **View metadata** and enable **Show raw metadata** to see the stored fields, including tag IDs and available XMP text. Large values and binary fields show a preview. [Pillow image format metadata](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html)
 
-## Try a published edit
+## Find a sample
 
-The **Sample library** menu includes **Hard to spot**, **Noticeable**, and **Obvious** groups. Pick a scene and look at it before opening the answer. Select **Compare with an earlier copy → Use sample original** to see the earlier file and the difference map. [Sample list, answers, and test results](data/forensic-samples/README.md)
+In **Sample library**, search by scene, tool, file name, or ID. Try `traffic`, `noise analysis`, `ELA`, or `CG-072`. Use **Category** to limit the list to an edit type, or choose **Single-image demos** for examples with a visible result from one file. The search and category filters work together.
+
+Press **Enter** in search to open a single result or move to the sample menu when several match. Press **Down Arrow** to focus the menu, or **Escape** to clear the search. Browsing keeps the currently open image in view until you choose another.
+
+| Sample | What to open |
+|---|---|
+| **Street traffic** and **City roofline** | **Review** shows matching crops from two places in the same photo. |
+| **Sky grain** | In **Review**, select **Grainier than nearby areas** and **Open noise tool**. |
+| **Mural JPEG history** | In **Forensics Studio**, select **ELA · JPEG A** at quality 80. The square on the mural responds more strongly than its surroundings. |
+
+![Searching for traffic, filtering verified demos, and opening Sky grain in Review.](docs/electron-demo/sample-library.gif)
+
+[Sample list, sources, and test results](data/forensic-samples/README.md)
 
 ## Use the keyboard and enter exact values
 

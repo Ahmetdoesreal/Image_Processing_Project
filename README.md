@@ -27,7 +27,7 @@ Select **Start practice** and begin with the astronaut badge. **Show hint** poin
 
 **Review** marks unusually grainy or smooth patches and repeated details as soon as a photo opens. Select a finding to see matching close-ups and open its tool in **Forensics Studio**. File metadata appears alongside the findings so you can check for editing or export notes. Use **Compare with an earlier copy** to see what changed between two aligned images.
 
-Each Studio tool has a plain-English example. Press **F1** to open the keyboard guide. Use Tab and the arrow keys to inspect images and histograms, and type exact values for zoom, opacity, and levels. The **Sample library** menu has eight published edits grouped by how easily they can be spotted, with an earlier file for each. [Studio guide](STUDIO_GUIDE.md) · [Published samples and test results](data/forensic-samples/README.md)
+Each Studio tool has a plain-English example. Press **F1** to open the keyboard guide. Use Tab and the arrow keys to inspect images and histograms, and type exact values for zoom, opacity, and levels. Use **Search samples** to find a scene, tool, or sample ID. **Category** narrows the list by edit type or shows the verified single-image demos that ship with the app. [Studio guide](STUDIO_GUIDE.md) · [Published samples and test results](data/forensic-samples/README.md)
 
 The **Course tools** group in Studio includes **Tone and shadows**, **Brightness mask**, and **Fourier spectrum**. Use them to make dark details easier to see, pick out regions with similar brightness, and inspect regular patterns. [Course tools and examples](STUDIO_GUIDE.md#course-tools)
 

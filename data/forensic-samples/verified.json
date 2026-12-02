@@ -1,0 +1,30 @@
+[
+  {
+    "id": "cg-072",
+    "label": "Street traffic · CG-072",
+    "method": "Copy-move",
+    "file": "Im72_cm2.jpg",
+    "keywords": ["car", "road", "Review", "duplicate detection", "repeated detail", "features", "SIFT"]
+  },
+  {
+    "id": "cg-100",
+    "label": "City roofline · CG-100",
+    "method": "Copy-move",
+    "file": "Im100_cm3.jpg",
+    "keywords": ["building", "tower", "windows", "facade", "Review", "duplicate detection", "repeated detail", "features", "SIFT"]
+  },
+  {
+    "id": "sky-grain",
+    "label": "Sky grain",
+    "method": "Retouching",
+    "file": "sky-grain-demo.png",
+    "keywords": ["noise analysis", "Review", "grainier", "sky", "controlled"]
+  },
+  {
+    "id": "mural-jpeg",
+    "label": "Mural JPEG history",
+    "method": "JPEG processing",
+    "file": "local-jpeg-history.jpg",
+    "keywords": ["ELA", "error level analysis", "recompression", "quality 80", "controlled"]
+  }
+]
