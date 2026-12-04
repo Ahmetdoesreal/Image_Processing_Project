@@ -115,6 +115,12 @@
             <input id="zoom" type="number" min="100" max="300" step="1" value="100" title="Enter 100–300. Use Fit to return to 100%." disabled>
           </label>
           <button id="reset-view" type="button" disabled>Fit</button>
+          <label id="ela-range-label" hidden>ELA color scale
+            <select id="ela-range">
+              <option value="20">0–20 · Standard</option>
+              <option value="5">0–5 · Small differences</option>
+            </select>
+          </label>
           <label class="check" id="overlay-label"><input id="overlay" type="checkbox" disabled> Show overlay</label>
           <div class="number-slider" id="opacity-controls">
             <label for="opacity">Opacity (%)</label>
@@ -206,7 +212,10 @@
           <section id="example-panel" class="finding studio-detail" aria-labelledby="example-title" hidden>
             <div class="review-heading"><h2 id="example-title"></h2><span id="example-difficulty"></span></div>
             <p id="example-explanation"></p>
-            <button id="example-tool" type="button">Open example tool</button>
+            <div class="example-actions">
+              <button id="example-zoom" type="button">Zoom to edit</button>
+              <button id="example-tool" type="button">Open example tool</button>
+            </div>
           </section>
           <section id="spectrum-panel" class="studio-detail" aria-label="Frequency analysis" hidden>
             <figure class="spectrum">
@@ -277,7 +286,7 @@
           </section>
         </div>
       </div>
-      <footer id="ela-legend"><span class="legend" aria-hidden="true"></span><span>ELA color scale 0–20</span><span>Brighter areas have larger pixel differences.</span></footer>
+      <footer id="ela-legend"><span class="legend" aria-hidden="true"></span><span id="ela-scale-text">ELA color scale 0–20</span><span>Brighter areas have larger pixel differences.</span></footer>
     </section>
     <section id="evidence" class="evidence" aria-label="Image analysis clues" hidden>
       <div class="finding" id="duplicate-panel">

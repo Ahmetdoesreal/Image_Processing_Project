@@ -84,7 +84,8 @@ async function runAnalysis(module, ...args) {
     const { stdout } = await runFile(python, ['-m', module, ...args], {
       cwd: projectDir,
       timeout: 120_000,
-      maxBuffer: 24 * 1024 * 1024,
+      // Allow the input, noise view, and four bounded ELA previews in one reply.
+      maxBuffer: 36 * 1024 * 1024,
       windowsHide: true,
       env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
     });

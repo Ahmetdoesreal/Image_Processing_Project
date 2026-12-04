@@ -130,6 +130,13 @@ async function checkDesktop() {
   assert.equal(await evaluate('reviewItems[selectedFinding]?.tool'), 'blocks');
   assert.ok(await evaluate('!byId("review-weaker").hidden && byId("review-weaker").open'));
   assert.ok(await evaluate('Boolean(gallery.querySelector(".example-mark") && gallery.querySelector(".review-markers"))'));
+  await evaluate('byId("example-zoom").click()');
+  assert.ok(await evaluate('document.activeElement === viewport && zoom.valueAsNumber > 100'));
+  const firstPan = await evaluate('panX');
+  await evaluate('viewport.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft" }))');
+  assert.ok(await evaluate('panX') > firstPan);
+  await evaluate('resetView.click()');
+  assert.equal(await evaluate('zoom.valueAsNumber'), 100);
   await evaluate('byId("example-tool").click()');
   assert.equal(await evaluate('studioTool.value'), 'blocks');
   assert.ok(await evaluate('byId("example-panel").hidden'));
@@ -151,6 +158,11 @@ async function checkDesktop() {
   await evaluate('document.dispatchEvent(new KeyboardEvent("keydown", {code:"Digit3",ctrlKey:true,shiftKey:true}))');
   assert.equal(await evaluate('activeWorkspace'), 'comparison');
   assert.ok(await evaluate('comparisonPng(lastResult, 1).then(png => png.byteLength > 5000)'));
+  assert.ok(await evaluate('gallery.querySelector(".heatmap:not([hidden])").src === lastResult.results[0].heatmap'));
+  await evaluate('elaRange.value = "5"; elaRange.dispatchEvent(new Event("change"))');
+  assert.ok(await evaluate('gallery.querySelector(".heatmap:not([hidden])").src === lastResult.results[0].detailHeatmap'));
+  assert.equal(await evaluate('byId("ela-scale-text").textContent'), 'ELA color scale 0–5');
+  assert.ok(await evaluate('comparisonPng(lastResult, 1, 5).then(png => png.byteLength > 5000)'));
   await evaluate('inspectWithTool("histogram")');
   await wait(() => evaluate('!byId("histogram-panel").hidden'), 'histogram preview');
   await evaluate('inspectWithTool("contrast")');

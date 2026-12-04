@@ -6,6 +6,8 @@ Verified sample lessons mark the documented edit as soon as a photo opens. The [
 
 Review shows the original boxes from both copy-move tools when they find the same repeat. A narrow block match can now agree with larger feature boxes when the regions and the direction of the repeat line up.
 
+The example panel can zoom to the documented edit. A second ELA color scale makes faint differences visible and applies to saved comparison PNGs. The pasted tower provides a published example of when to use it.
+
 | Stage | Additions |
 |---|---|
 | Notebook integration · `a2d956d` | Added İrem’s six examples using the existing image assets and made the default sample portable. |

@@ -21,7 +21,7 @@
     "keywords": ["CG-053", "car", "road", "features", "repeated detail"],
     "example": {
       "difficulty": "Easy",
-      "box": [0.4655, 0.5425, 0.0947, 0.0232],
+      "box": [0.45964, 0.56944, 0.11068, 0.02604],
       "tool": "features",
       "explanation": "A stretch of traffic was copied across the photo. The dashed box marks a car in the edited area. Compare the cars and the rail in the numbered boxes to see what repeats."
     }
@@ -34,7 +34,7 @@
     "keywords": ["CG-067", "bus", "city", "features", "repeated detail"],
     "example": {
       "difficulty": "Moderate",
-      "box": [0.1581, 0.6924, 0.1548, 0.0727],
+      "box": [0.10026, 0.73785, 0.18099, 0.0816],
       "tool": "features",
       "explanation": "Part of the bus appears again farther along the street. The feature tool matches small details along the bus and railing. The numbered boxes include some of the surrounding street."
     }
@@ -47,9 +47,23 @@
     "keywords": ["CG-028", "park", "grass", "blocks", "person removed", "hard to spot"],
     "example": {
       "difficulty": "Subtle",
-      "box": [0.5479, 0.5858, 0.1214, 0.1654],
+      "box": [0.55599, 0.61806, 0.14193, 0.18576],
       "tool": "blocks",
       "explanation": "A patch of grass covers a person who was removed. The block tool finds two similar grass textures near the path. Compare those small areas in the numbered boxes."
+    }
+  },
+  {
+    "id": "cg-041",
+    "label": "Tower above the houses",
+    "method": "Cut-paste",
+    "file": "Im41_cmfr1.jpg",
+    "keywords": ["CG-041", "tower", "sky", "rooftop", "ELA", "error level analysis", "pasted object"],
+    "example": {
+      "difficulty": "Moderate",
+      "box": [0.56445, 0.13947, 0.03321, 0.26216],
+      "tool": "ela-a",
+      "elaRange": 5,
+      "explanation": "A tower was pasted above the roof, to the right of the street light. At JPEG quality 80, it lights up against the sky. The small-differences scale makes the shape easier to see."
     }
   },
   {

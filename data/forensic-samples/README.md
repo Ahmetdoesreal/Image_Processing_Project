@@ -14,10 +14,13 @@ These examples appear in the **Single-image demos** category on a fresh installa
 | **Repeated traffic by the arena** | Copy-move · Features | Compare the cars and rail in the two wide boxes. |
 | **Bus repeated behind the railing** | Copy-move · Features | Look for a bus profile that appears in two places along the street. |
 | **Grass patch beside the park path** | Copy-move · Blocks | Compare two small areas of grass near the path. One covers a removed person. Look under **Weaker matches** for this pair. |
+| **Tower above the houses** | ELA at quality 80 · 0–5 scale | Look for the shape above the roof, just right of the street light. The published edit region has about 13 times the mean ELA response of the adjacent area. |
 | **Sky grain** | Review and Noise analysis | The marked box covers a patch with added grain in the upper sky. |
 | **Mural JPEG history** | ELA at quality 80 | The square on the right-hand mural has about 3.5 times the mean response of its surrounding band. |
 
-The files `single-file/Im72_cm2.jpg`, `Im100_cm3.jpg`, `Im53_cm1.jpg`, `Im67_cm1.jpg`, and `Im28_cm1.jpg` retain the published edited JPEGs. The three annotated copy-move examples use the publisher's masks to outline the documented edit. In `single-file/sky-grain-demo.png`, grain was added to a region of CG-1050 `Im_79.jpg`. In `single-file/local-jpeg-history.jpg`, a square from CG-1050 `Im_57.jpg` was given a different JPEG compression history. Both are controlled teaching edits. The original CG-1050 images are credited below.
+The files `single-file/Im72_cm2.jpg`, `Im100_cm3.jpg`, `Im53_cm1.jpg`, `Im67_cm1.jpg`, `Im28_cm1.jpg`, and `Im41_cmfr1.jpg` retain the published edited JPEGs. The annotated published examples use the publisher's masks to outline the documented edit. In `single-file/sky-grain-demo.png`, grain was added to a region of CG-1050 `Im_79.jpg`. In `single-file/local-jpeg-history.jpg`, a square from CG-1050 `Im_57.jpg` was given a different JPEG compression history. Both are controlled teaching edits. The original CG-1050 images are credited below.
+
+For the three annotated copy-move cases, the publisher's masks include a white frame around the image. The outline coordinates use the 768 × 576 image area inside that frame.
 
 ## Download the 100-pair library
 

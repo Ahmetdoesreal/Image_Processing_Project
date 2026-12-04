@@ -13,6 +13,7 @@ const overlay = byId('overlay');
 const opacity = byId('opacity');
 const opacityNumber = byId('opacity-number');
 const zoom = byId('zoom');
+const elaRange = byId('ela-range');
 const formatNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
 let selectedName;
@@ -77,16 +78,17 @@ function syncView() {
   const limit = (scale - 1) / 2;
   panX = clamp(panX, -limit, limit);
   panY = clamp(panY, -limit, limit);
-  const zoomed = Boolean(lastResult) && scale > 1;
+  const hasImage = Boolean(gallery.querySelector('.source'));
+  const zoomed = hasImage && scale > 1;
   gallery.toggleAttribute('data-zoomed', zoomed);
   const inspectingPixels = viewport.hasAttribute('data-inspect-pixels');
   panHint.hidden = !zoomed && !inspectingPixels;
   panHint.textContent = inspectingPixels
     ? 'Focus the image and use arrow keys to move one pixel. Hold Shift to move ten.'
     : 'Focus the image and use arrow keys to move all views together. You can also drag a view.';
-  viewport.tabIndex = lastResult ? 0 : -1;
+  viewport.tabIndex = hasImage ? 0 : -1;
   resetView.disabled = !zoomed;
-  zoom.disabled = !lastResult;
+  zoom.disabled = !hasImage;
   const hasLayer = Boolean(gallery.querySelector('.heatmap:not([hidden]), .studio-markers'));
   overlay.disabled = !hasLayer;
   opacity.disabled = !hasLayer || !overlay.checked;
@@ -115,6 +117,16 @@ function resetPosition() {
   panX = 0;
   panY = 0;
   syncView();
+}
+
+function zoomToRegion([x, y, width, height]) {
+  // Leave room around the marked area so nearby changes stay visible.
+  zoomPercent = clamp(Math.round(48 / Math.max(width, height)), Number(zoom.min), Number(zoom.max));
+  zoom.value = zoomPercent;
+  panX = (0.5 - x - width / 2) * zoomScale();
+  panY = (0.5 - y - height / 2) * zoomScale();
+  syncView();
+  viewport.focus();
 }
 
 function setBusy(busy) {
@@ -164,6 +176,8 @@ async function run(selectImage) {
       if (!selection) return;
       selectedName = selection.name;
       selectedExample = selection.example;
+      elaRange.value = '20';
+      if (selectedExample?.tool === 'ela-a') qualityInputs[0].value = qualityInputs[0].defaultValue;
       hasSampleOriginal = selection.hasReference;
       filename.textContent = selectedName;
       inspectionFinding = undefined;
@@ -204,7 +218,8 @@ save.addEventListener('click', async () => {
   if (save.disabled || !lastResult) return;
   setBusy(true);
   try {
-    const bytes = await comparisonPng(lastResult, overlay.checked ? opacity.valueAsNumber / 100 : 1);
+    const bytes = await comparisonPng(lastResult, overlay.checked ? opacity.valueAsNumber / 100 : 1,
+                                      Number(elaRange.value));
     const savedName = await window.imageSpatter.saveComparison(bytes);
     if (savedName) showStatus(`${resultSummary(lastResult)} · Saved ${savedName}`);
   } catch (error) {
@@ -248,7 +263,7 @@ const arrowDirections = new Map([
 viewport.addEventListener('keydown', (event) => {
   const direction = arrowDirections.get(event.key);
   if (event.altKey || event.ctrlKey || event.metaKey) return;
-  if (!direction || !lastResult || zoomScale() <= 1 || viewport.hasAttribute('data-inspect-pixels')) return;
+  if (!direction || viewport.tabIndex < 0 || zoomScale() <= 1 || viewport.hasAttribute('data-inspect-pixels')) return;
   event.preventDefault();
   panX -= direction[0] * 0.07;
   panY -= direction[1] * 0.07;
@@ -282,6 +297,7 @@ function commitZoom() {
 }
 
 overlay.addEventListener('input', syncView);
+elaRange.addEventListener('change', () => renderWorkspace());
 linkRangeAndNumber(opacity, opacityNumber, syncView);
 zoom.addEventListener('input', () => {
   if (!Number.isFinite(zoom.valueAsNumber) || !zoom.validity.valid) return;

@@ -23,8 +23,10 @@ function renderWorkspace() {
   setStudioImage(result);
   byId('filename').closest('.inspection-top').hidden = !selectedName;
   byId('start-panel').hidden = Boolean(result) || analysisPending;
-  byId('view-controls').hidden = !result;
+  byId('view-controls').hidden = !result && !example;
   byId('overlay-label').hidden = reviewing || (studio && tool === 'spectrum');
+  byId('ela-range-label').hidden = !result || reviewing || (studio && !tool.startsWith('ela-'));
+  byId('ela-scale-text').textContent = `ELA color scale 0–${elaRange.value}`;
   byId('opacity-controls').hidden = byId('overlay-label').hidden;
   byId('review-panel').hidden = !reviewing || !result;
   byId('studio-controls').closest('.inspection').classList.toggle('review-mode', reviewing);
@@ -57,7 +59,8 @@ function renderWorkspace() {
     } else {
       gallery.classList.remove('single-view');
       const source = panel('Input', result.preview);
-      const maps = result.results.map((item) => panel(`JPEG quality ${item.quality}`, result.preview, item));
+      const maps = result.results.map((item) => panel(`JPEG quality ${item.quality}`, result.preview,
+        { ...item, heatmap: elaHeatmap(item, Number(elaRange.value)) }));
       gallery.replaceChildren(source, ...maps);
       renderFindings(result, source.querySelector('.picture-content'));
     }

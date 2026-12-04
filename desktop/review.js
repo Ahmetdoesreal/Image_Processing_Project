@@ -34,7 +34,11 @@ function showFindingMarkers(figure, finding, index) {
 
 function reviewPhoto(preview) {
   const figure = panel('Input photo', preview);
-  if (!selectedExample) return figure;
+  if (selectedExample) markExampleRegion(figure);
+  return figure;
+}
+
+function markExampleRegion(figure) {
   const [x, y, width, height] = selectedExample.box;
   const mark = document.createElement('div');
   mark.className = 'example-mark';
@@ -44,8 +48,8 @@ function reviewPhoto(preview) {
   mark.style.width = `${width * 100}%`;
   mark.style.height = `${height * 100}%`;
   figure.querySelector('.picture-content').append(mark);
-  figure.querySelector('.metrics').textContent = 'Dashed box: verified edit region.';
-  return figure;
+  const metrics = figure.querySelector('.metrics');
+  metrics.textContent = [metrics.textContent, 'The dashed box marks the verified edit.'].filter(Boolean).join(' · ');
 }
 
 function renderExamplePanel(example, result) {
@@ -192,8 +196,11 @@ function renderReview(result) {
 exampleTool.addEventListener('click', () => {
   const finding = shownFinding();
   inspectionFinding = finding?.tool === selectedExample.tool ? { finding, index: selectedFinding } : undefined;
+  if (selectedExample.elaRange) elaRange.value = String(selectedExample.elaRange);
   inspectWithTool(selectedExample.tool);
 });
+
+byId('example-zoom').addEventListener('click', () => zoomToRegion(selectedExample.box));
 
 reviewMethod.addEventListener('change', () => selectFinding(selectedFinding));
 

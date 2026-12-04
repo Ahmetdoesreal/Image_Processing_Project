@@ -360,7 +360,10 @@ function studioPanel(key, result) {
     case 'ela-a':
     case 'ela-b': {
       const item = result.results[key === 'ela-a' ? 0 : 1];
-      return panel(`ELA · JPEG quality ${item.quality}`, result.preview, item);
+      const figure = panel(`ELA · JPEG quality ${item.quality}`, result.preview,
+        { ...item, heatmap: elaHeatmap(item, Number(elaRange.value)) });
+      if (selectedExample?.tool.startsWith('ela-')) markExampleRegion(figure);
+      return figure;
     }
     case 'noise':
       return panel(title, result.preview, {
@@ -392,7 +395,7 @@ function renderStudioControls(tool, result, studio) {
   const studioData = studioReport.result;
   const [, description, example] = studioTools.get(tool);
   byId('tool-guide').textContent = description;
-  byId('tool-example').textContent = example;
+  byId('tool-example').textContent = selectedExample?.tool === tool ? selectedExample.explanation : example;
   byId('studio-layout-label').hidden = tool === 'spectrum';
   renderCourseControls(tool, studio && Boolean(result) && courseTools.has(tool));
   const openTool = studio && result ? tool : '';

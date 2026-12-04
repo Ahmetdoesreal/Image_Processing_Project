@@ -10,8 +10,12 @@ async function decodePreview(src) {
   return image;
 }
 
-async function comparisonPng(result, opacity) {
-  const heatmapSources = result.results.map((entry) => entry.heatmap);
+function elaHeatmap(entry, scale) {
+  return scale === 5 ? entry.detailHeatmap : entry.heatmap;
+}
+
+async function comparisonPng(result, opacity, scaleMax = 20) {
+  const heatmapSources = result.results.map((entry) => elaHeatmap(entry, scaleMax));
   const sources = [result.preview, ...heatmapSources];
   const images = await Promise.all(sources.map(decodePreview));
   const original = images[0];
@@ -59,7 +63,7 @@ async function comparisonPng(result, opacity) {
 
   context.fillStyle = '#aab6c8';
   context.font = '15px system-ui, sans-serif';
-  context.fillText('Image Spatter · ELA color scale 0–20', padding, canvas.height - 24);
+  context.fillText(`Image Spatter · ELA color scale 0–${scaleMax}`, padding, canvas.height - 24);
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('Could not create the PNG.');
   return blob.arrayBuffer();

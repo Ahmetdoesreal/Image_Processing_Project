@@ -19,6 +19,7 @@ from .previews import color_heatmap, png_data, preview
 from .review import review_signals
 
 DISPLAY_MAX = 20
+DETAIL_DISPLAY_MAX = 5
 
 
 def noise_preview(values):
@@ -48,12 +49,14 @@ def analyze(path, qualities):
         rank = int(np.ceil(0.95 * difference.size))
         cumulative_counts = np.cumsum(histogram)
         p95 = np.searchsorted(cumulative_counts, rank) / 3
+        visible_difference = preview(difference)
         results.append({
             "quality": quality,
             "mean": float(difference.mean() / 3),
             "p95": float(p95),
             "elapsedMs": elapsed_ms,
-            "heatmap": color_heatmap(preview(difference), 3 * DISPLAY_MAX, cv2.COLORMAP_INFERNO),
+            "heatmap": color_heatmap(visible_difference, 3 * DISPLAY_MAX, cv2.COLORMAP_INFERNO),
+            "detailHeatmap": color_heatmap(visible_difference, 3 * DETAIL_DISPLAY_MAX, cv2.COLORMAP_INFERNO),
         })
 
     features = detect_duplicates(image)

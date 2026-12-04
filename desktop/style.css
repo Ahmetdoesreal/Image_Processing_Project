@@ -310,6 +310,7 @@ div.finding { display: flex; gap: 15px; align-items: center; justify-content: sp
 #example-panel:not([hidden]) ~ #review-panel { margin-top: 12px; }
 #example-panel p { margin: 6px 0 10px; line-height: 1.5; }
 #example-difficulty { color: var(--muted); font-size: 13px; }
+.example-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 #review-panel p { line-height: 1.5; overflow-wrap: anywhere; }
 .review-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 5px 8px; }
 #review-count { color: #375f4f; font-size: 12px; font-variant-numeric: tabular-nums; }

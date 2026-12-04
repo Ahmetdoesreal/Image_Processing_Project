@@ -32,11 +32,16 @@ Press **Enter** in search to open a single result or move to the sample menu whe
 
 Sample names ending in **Easy**, **Moderate**, or **Subtle** open in **Review** with a dashed box around the documented edit. The explanation tells you what to look for. Numbered boxes appear when the tool finds an area worth checking. Try `grass patch subtle` to find a person removal or `arena easy` to find an example that repeats traffic.
 
+Select **Zoom to edit** to center the picture on the dashed box. Focus moves to the picture so you can pan with the arrow keys. **Fit** returns to the whole image.
+
 | Sample | What to open |
 |---|---|
 | **Street traffic** and **City roofline** | **Review** shows matching crops from two places in the same photo. |
 | **Sky grain** | In **Review**, select **Grainier than nearby areas** and **Open noise tool**. |
 | **Mural JPEG history** | In **Forensics Studio**, select **ELA · JPEG A** at quality 80. The square on the mural responds more strongly than its surroundings. |
+| **Tower above the houses** | Open **ELA · JPEG A** at quality 80 and use **0–5 · Small differences** to see the tower stand out from the sky. The standard 0–20 scale leaves room for larger differences. |
+
+![Zooming to the pasted tower and comparing the two ELA display scales.](docs/electron-demo/ela-small-differences.gif)
 
 ![Searching for easy and subtle edits, then opening traffic, grass, and sky examples in Review.](docs/electron-demo/sample-library.gif)
 
