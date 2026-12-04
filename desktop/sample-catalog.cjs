@@ -13,8 +13,8 @@ const methodGroups = {
 };
 function createSampleCatalog(projectDir) {
   const group = singleImageGroup;
-  const entries = verified.map(({ id, label, method, file, reference, keywords, example }) => {
-    const category = methodGroups[method] ?? method;
+  const entries = verified.map(({ id, label, method, file, reference, keywords, example, category: topic }) => {
+    const category = topic ?? methodGroups[method] ?? method;
     const terms = [id, label, group, method, category, path.basename(file),
       example.difficulty, ...keywords];
     const imagePath = path.join(projectDir, file);

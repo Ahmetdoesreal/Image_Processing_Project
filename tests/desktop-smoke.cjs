@@ -8,13 +8,16 @@ const { setTimeout: delay } = require('node:timers/promises');
 
 const root = path.join(__dirname, '..');
 const verified = require('../data/forensic-samples/verified.json');
+assert.equal(verified.length, 100, 'The teaching set has exactly 100 photos');
 assert.equal(new Set(verified.map(({ id }) => id)).size, verified.length, 'Sample IDs must be distinct');
 assert.equal(new Set(verified.map(({ label }) => label)).size, verified.length, 'Sample names must be distinct');
 for (const { file, example } of verified) {
   assert.ok(existsSync(path.join(root, file)), file);
   assert.ok(example.tool && example.explanation && example.difficulty, file);
+  assert.deepEqual(example.tools, ['features', 'blocks', 'ela-a'], file);
   const [x, y, width, height] = example.box;
   assert.ok(x >= 0 && y >= 0 && width > 0 && height > 0 && x + width <= 1 && y + height <= 1, file);
+  assert.equal(example.sourceBox.length, 4, file);
 }
 const windows = process.platform === 'win32';
 const mac = process.platform === 'darwin';
@@ -95,25 +98,25 @@ async function checkDesktop() {
   await wait(() => evaluate('sampleCatalog.length > 0'), 'sample library');
   assert.deepEqual(await evaluate('sampleCatalog.map(({id}) => id)'), verified.map(({ id }) => id));
   assert.equal(await evaluate('sample.querySelector("optgroup").label'), 'Single-image demos');
-  await evaluate('sampleSearch.value = "typewriter"; sampleSearch.dispatchEvent(new Event("input"))');
+  await evaluate('sampleSearch.value = "tennis return"; sampleSearch.dispatchEvent(new Event("input"))');
   assert.match(await evaluate('sampleStatus.textContent'), /No samples match/);
-  await evaluate('sampleSearch.focus(); sampleSearch.value = "arena easy"; sampleSearch.dispatchEvent(new Event("input"))');
+  await evaluate('sampleSearch.focus(); sampleSearch.value = "three-001"; sampleSearch.dispatchEvent(new Event("input"))');
   assert.equal(await evaluate('sample.options.length'), 2);
-  assert.equal(await evaluate('sample.options[1].textContent'), 'Repeated traffic by the arena · Easy');
+  assert.match(await evaluate('sample.options[1].textContent'), /Classroom window/);
   assert.equal(await evaluate('lastResult'), undefined);
   await evaluate('sampleSearch.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter"}))');
-  await wait(() => evaluate('lastResult?.name === "Im53_cm1.jpg" && !analyze.disabled'), 'sample selected by search', 60000);
-  assert.equal(await evaluate('sample.value'), 'cg-053-cm1');
+  await wait(() => evaluate('lastResult?.name === "cg-001.jpg" && !analyze.disabled'), 'sample selected by search', 60000);
+  assert.equal(await evaluate('sample.value'), 'three-001');
   assert.ok(await evaluate('lastResult.duplicates.some(pair => pair.matches >= 12)'));
-  await evaluate('sampleCategory.value = "Retouching"; sampleCategory.dispatchEvent(new Event("change"))');
+  await evaluate('sampleCategory.value = "Parks and recreation"; sampleCategory.dispatchEvent(new Event("change"))');
   assert.match(await evaluate('sampleStatus.textContent'), /No samples match/);
-  assert.equal(await evaluate('lastResult.name'), 'Im53_cm1.jpg');
+  assert.equal(await evaluate('lastResult.name'), 'cg-001.jpg');
   await evaluate('sampleSearch.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape"}))');
   assert.ok(await evaluate('sample.options.length > 1'));
   await evaluate('sampleCategory.value = ""; sampleCategory.dispatchEvent(new Event("change"))');
-  assert.equal(await evaluate('sample.value'), 'cg-053-cm1');
-  await evaluate('showWorkspace("comparison"); sampleSearch.focus(); sampleSearch.value = "grass patch subtle"; sampleSearch.dispatchEvent(new Event("input"))');
-  assert.equal(await evaluate('sample.options[1].value'), 'cg-028-cm1');
+  assert.equal(await evaluate('sample.value'), 'three-001');
+  await evaluate('showWorkspace("comparison"); sampleSearch.focus(); sampleSearch.value = "three-040"; sampleSearch.dispatchEvent(new Event("input"))');
+  assert.equal(await evaluate('sample.options[1].value'), 'three-040');
   const hasEarlyPreview = await evaluate(`
     new Promise((resolve) => {
       const observer = new MutationObserver(() => {
@@ -129,19 +132,19 @@ async function checkDesktop() {
     })
   `);
   assert.ok(hasEarlyPreview, 'Show the documented box while analysis runs');
-  await wait(() => evaluate('lastResult?.name === "Im28_cm1.jpg" && !analyze.disabled'), 'grass example', 60000);
+  await wait(() => evaluate('lastResult?.name === "cg-040.jpg" && !analyze.disabled'), 'three-tool example', 60000);
   assert.equal(await evaluate('hasSampleOriginal'), false);
-  assert.equal(await evaluate('reviewItems[selectedFinding]?.tool'), 'blocks');
-  assert.ok(await evaluate('!byId("review-weaker").hidden && byId("review-weaker").open'));
-  assert.ok(await evaluate('Boolean(gallery.querySelector(".example-mark") && gallery.querySelector(".review-markers"))'));
+  assert.ok(await evaluate('gallery.hasAttribute("data-example-evidence") && gallery.querySelectorAll("figure").length === 4'));
+  assert.ok(await evaluate('lastResult.examplePairs.features.matches >= 12 && lastResult.examplePairs.blocks.matches >= 14'));
+  assert.ok(await evaluate('gallery.querySelector(".heatmap:not([hidden])").src === lastResult.results[0].detailHeatmap'));
   await evaluate('byId("example-zoom").click()');
   assert.ok(await evaluate('document.activeElement === viewport && zoom.valueAsNumber > 100'));
   const firstPan = await evaluate('panX');
-  await evaluate('viewport.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft" }))');
-  assert.ok(await evaluate('panX') > firstPan);
+  await evaluate('viewport.dispatchEvent(new KeyboardEvent("keydown", { key: panX > 0 ? "ArrowRight" : "ArrowLeft" }))');
+  assert.notEqual(await evaluate('panX'), firstPan);
   await evaluate('resetView.click()');
   assert.equal(await evaluate('zoom.valueAsNumber'), 100);
-  await evaluate('byId("example-tool").click()');
+  await evaluate('inspectWithTool("blocks")');
   assert.equal(await evaluate('studioTool.value'), 'blocks');
   assert.ok(await evaluate('byId("example-panel").hidden'));
   await evaluate('sampleSearch.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape"}))');
@@ -149,15 +152,8 @@ async function checkDesktop() {
   await evaluate('byId("start-sample").click()');
   await wait(() => evaluate('lastResult?.review.findings.some(finding => finding.agreement)'), 'copy-move review');
   assert.ok(await evaluate('!byId("example-panel").hidden && selectedExample.title.includes("Astronaut badge")'));
-  await wait(() => evaluate('!byId("review-crops").hidden'), 'marked close-ups');
-  assert.ok(await evaluate('!byId("review-method-label").hidden && shownFinding().tool === "features"'));
-  await evaluate('reviewMethod.value = "blocks"; reviewMethod.dispatchEvent(new Event("change"))');
-  await wait(() => evaluate('!byId("review-crops").hidden && shownFinding().tool === "blocks"'), 'block close-ups');
-  assert.ok(await evaluate('shownFinding().regions === reviewItems[selectedFinding].blockRegions'));
-  await evaluate('byId("review-inspect").click()');
-  assert.equal(await evaluate('studioTool.value'), 'blocks');
-  await evaluate('showWorkspace("review")');
-  await evaluate('document.querySelector("[data-inspect-tool=reference]").click(); byId("reference-sample").click()');
+  assert.ok(await evaluate('gallery.querySelectorAll(".review-markers").length === 2'));
+  await evaluate('inspectWithTool("reference"); byId("reference-sample").click()');
   await wait(() => evaluate('referenceResult?.regions.length > 0'), 'reference analysis');
   await evaluate('document.dispatchEvent(new KeyboardEvent("keydown", {code:"Digit3",ctrlKey:true,shiftKey:true}))');
   assert.equal(await evaluate('activeWorkspace'), 'comparison');
@@ -182,11 +178,11 @@ async function checkDesktop() {
   await wait(() => evaluate('practiceSample.value === "edited" && !practiceContent.hidden'), 'practice image');
   assert.deepEqual(await evaluate('[...practiceSample.options].map(option => option.value)'), verified.map(({ id }) => id));
   assert.equal(await evaluate('practiceContent.querySelectorAll("img").length'), 1);
-  await evaluate('practiceSample.value = "cg-041"; practiceSample.dispatchEvent(new Event("change"))');
-  await wait(() => evaluate('byId("practice-title").textContent === "Tower above the houses" && !practiceContent.hidden'),
+  await evaluate('practiceSample.value = "three-040"; practiceSample.dispatchEvent(new Event("change"))');
+  await wait(() => evaluate('practiceSample.value === "three-040" && !practiceContent.hidden'),
     'verified practice region');
   await evaluate('byId("practice-review").click()');
-  await wait(() => evaluate('lastResult?.name === "Im41_cmfr1.jpg" && gallery.hasAttribute("data-example-map")'),
+  await wait(() => evaluate('lastResult?.name === "cg-040.jpg" && gallery.hasAttribute("data-example-evidence")'),
     'practice sample analysis', 60000);
   assert.ok(await evaluate('gallery.querySelector(".heatmap:not([hidden])").src === lastResult.results[0].detailHeatmap'));
   console.log('Desktop smoke passed on ' + process.platform + '/' + process.arch);

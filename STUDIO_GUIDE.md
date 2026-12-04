@@ -2,19 +2,13 @@
 
 Open an image or choose **Try controlled edit**. **Review** marks areas worth a closer look and shows close-ups you can compare. The sample has a badge copied from the astronaut’s suit to the top-right corner.
 
-When Features and Blocks mark the same repeat, use **Show boxes from** to switch between their outlines and close-ups. Box A stays on the same side when you switch. Features can mark a broad area while Blocks finds a smaller strip within it.
-
-![Features and Blocks mark different parts of the same copied badge.](docs/electron-demo/compare-copy-move-tools.gif)
-
-![Review shows copied areas and a grain change with close-ups. The demo also opens the difference map and keyboard guide.](docs/electron-demo/automatic-review.gif)
+The 100 teaching examples show the input, Features, Blocks, and ELA at the same time. On other photos, a finding supported by Features and Blocks offers a **Show boxes from** switch for their separate outlines and close-ups.
 
 ## Start with practice
 
-Select **Start practice**. The first photo shows a badge pasted in front of a rocket. The outline and explanation appear as soon as the photo opens. Select **Open in Review** to run the named tool on that photo and see the result.
+Select **Start practice** and choose a photo. The dashed outline and explanation appear immediately. Select **Open in Review** to run all three tools on the same edited file. Use **Previous** and **Next** to browse the catalog.
 
-![Practice opens a verified sample and runs its analysis in Review.](docs/electron-demo/practice.gif)
-
-Use **Previous** and **Next** to browse the same verified photos listed in **Sample library**.
+![Practice opens the astronaut badge and a shop photo and runs three tools on each.](docs/electron-demo/practice.gif)
 
 ## Inspect a possible edit
 
@@ -24,26 +18,15 @@ Use **Previous** and **Next** to browse the same verified photos listed in **Sam
 
 ## Find a sample
 
-In **Sample library**, search by scene, tool, file name, or ID. Try `traffic`, `noise analysis`, `ELA`, or `CG-041`. Use **Category** to limit the list to an edit type. The search and category filters work together.
+In **Sample library**, search by scene, difficulty, tool, or ID such as `three-001`. **Category** filters by scene. Press **Enter** to open one result or move to the menu when several match. **Down Arrow** focuses the menu and **Escape** clears the search.
 
-Press **Enter** in search to open a single result or move to the sample menu when several match. Press **Down Arrow** to focus the menu, or **Escape** to clear the search. Browsing keeps the currently open image in view until you choose another.
+On a verified example, **Review** shows the same photo in four panels. The plain photo shows the documented region. **Features** and **Blocks** label their source and copy as A and B. **ELA** shows the recompression map and the average at the edit and around it. **Zoom to edit** centers all four panels on the dashed outline. **Fit** returns to the whole image.
 
-Sample names ending in **Easy**, **Moderate**, or **Subtle** open in **Review** with a dashed box around the documented edit. The explanation tells you what to look for. Numbered boxes appear when the tool finds an area worth checking. Try `grass patch subtle` to find a person removal or `arena easy` to find an example that repeats traffic.
+![Searching the 100-photo catalog and opening all three tool results together.](docs/electron-demo/sample-library.gif)
 
-Select **Zoom to edit** to center the picture on the dashed box. Focus moves to the picture so you can pan with the arrow keys. **Fit** returns to the whole image.
+![Viewing JPEG differences on the same sample with the standard and small-differences scales.](docs/electron-demo/ela-small-differences.gif)
 
-| Sample | What to open |
-|---|---|
-| **Repeated leaves on a shop display** | In **Review**, switch between **Features** and **Blocks** to compare the outlines from both tools. |
-| **Sky grain** | In **Review**, select **Grainier than nearby areas** and **Open noise tool**. |
-| **Mural JPEG history** | In **Forensics Studio**, select **ELA · JPEG A** at quality 80. The square on the mural responds more strongly than its surroundings. |
-| **Tower above the houses** | **Review** opens the quality 80 ELA map next to the photo. The **0–5** scale makes the tower stand out from the sky. |
-
-![Zooming to the pasted tower and comparing the two ELA display scales.](docs/electron-demo/ela-small-differences.gif)
-
-![Filtering for cut-paste edits, opening a street lamp and a dog, and zooming to check the ELA signal.](docs/electron-demo/sample-library.gif)
-
-[Sample list, sources, and test results](data/forensic-samples/README.md)
+[All 100 file names and tool results](data/forensic-samples/THREE_TOOL_RESULTS.md) · [Sources and verification](data/forensic-samples/README.md)
 
 ## Use the keyboard and enter exact values
 

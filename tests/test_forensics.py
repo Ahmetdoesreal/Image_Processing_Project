@@ -84,6 +84,16 @@ class NoiseTests(unittest.TestCase):
 
 
 class ReviewTests(unittest.TestCase):
+    def test_verified_example_reports_both_matches_and_local_ela(self):
+        source = [130 / 512, 340 / 512, 80 / 512, 80 / 512]
+        edit = [390 / 512, 40 / 512, 80 / 512, 80 / 512]
+        report = analyze(ROOT / "outputs/edited.jpg", (80, 95), (source, edit))
+        self.assertGreater(report["examplePairs"]["features"]["matches"], 12)
+        self.assertGreater(report["examplePairs"]["blocks"]["matches"], 12)
+        levels = report["results"][0]["exampleLevels"]
+        self.assertGreater(levels["editMean"], 2 * levels["nearbyMean"])
+        self.assertGreater(levels["editMean"], levels["sourceMean"])
+
     def test_unconfirmed_block_matches_do_not_become_priority_findings(self):
         image = np.zeros((192, 288, 3), np.uint8)
         pair = {"regions": [[0.2, 0.2, 0.2, 0.2], [0.6, 0.6, 0.2, 0.2]], "matches": 34}

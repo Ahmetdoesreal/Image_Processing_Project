@@ -22,3 +22,17 @@ def same_region_pair(first, second):
         intersection_over_union(a, c) >= 0.2 and intersection_over_union(b, d) >= 0.2
         or intersection_over_union(a, d) >= 0.2 and intersection_over_union(b, c) >= 0.2
     )
+
+
+def example_pair(pairs, source, edit):
+    """Find a reported pair that overlaps both documented areas in either order."""
+    best = None
+    best_overlap = 0.25
+    for pair in pairs:
+        first, second = pair["regions"]
+        for donor, copy in ((first, second), (second, first)):
+            overlap = min(intersection_over_union(source, donor), intersection_over_union(edit, copy))
+            if overlap > best_overlap:
+                best = {"regions": [donor, copy], "matches": pair["matches"], "overlap": overlap}
+                best_overlap = overlap
+    return best

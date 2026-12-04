@@ -1,36 +1,31 @@
-# Verified single-image examples
+# 100 examples with three visible tool results
 
-The desktop Sample Library, Practice, and Jupyter notebook use [one catalog](verified.json). Search by scene, edit type, difficulty, or tool. Each example opens its edited file and shows the documented region with a dashed outline. The outline comes from a publisher mask or a known teaching edit. Numbered boxes and heatmaps come from Image Spatter.
+The desktop Sample Library, Practice, and Jupyter notebook share a [catalog of 100 edited photos](verified.json). Every featured photo shows the same edit in **Copy-move · Features**, **Copy-move · Blocks**, and **ELA**. [All 100 measurements and image links](THREE_TOOL_RESULTS.md)
 
-In Practice, select **Open in Review** to run the tools on the photo. In Jupyter, set `review_sample_id` to the ID in the table and run **Automatic findings**. All files are included with the project.
+Choose a photo in **Sample library**, or choose **Open in Review** from Practice. In the notebook, set `review_sample_id` to an ID from the results table. Each case displays one edited photo and three views of that same file. The dashed outline is the documented edit. The solid boxes and the heatmap are the tools' outputs.
 
-## What to look for
+| View | What to look for |
+|---|---|
+| **Features** | Boxes A and B contain distinctive details that repeat. Look for the same edge, pattern, or object in both boxes. |
+| **Blocks** | Boxes A and B enclose small groups of pixels that repeat. This tool can point at a smaller part of the same copy. The A and B labels stay on the same sides as in Features. |
+| **ELA · quality 80** | The pasted area reacts more strongly to a JPEG test save. Use the 0–5 color scale to see the patch light up, then read the mean inside the edit and in its immediate surroundings. |
 
-| ID | Example | Difficulty | Tool and visible result |
-|---|---|---|---|
-| `edited` | [Controlled edit · Astronaut badge](../../outputs/edited.jpg) | Easy | **Features and Blocks** both mark the badge on the suit and its copy in front of the rocket. Switch methods to see the matched outlines. |
-| `cg-053-cm1` | [Repeated traffic by the arena](single-file/Im53_cm1.jpg) | Easy | **Features** matches cars and rail details in two wide roadway boxes. A car in the documented repeat sits inside the dashed outline. |
-| `cg-040-cm1` | [Repeated leaves on a shop display](single-file/Im40_cm1.jpg) | Easy | **Features and Blocks** identify the repeat above and below the middle shelf. Blocks outlines a smaller group of leaves with the same displacement. |
-| `cg-050-cm1` | [Doubled planting bed by the tractor](single-file/Im50_cm1.jpg) | Easy | **Features** traces two long strips of plants with matching gaps and leaf shapes. |
-| `cg-024` | [Double street lamp above the trees](single-file/Im24_cmfr1.jpg) | Easy | **ELA** traces both lamp heads and their arms on the 0–5 scale. At quality 80, the masked lamp gives about four times the mean response of the surrounding area. |
-| `cg-067-cm1` | [Bus repeated behind the railing](single-file/Im67_cm1.jpg) | Moderate | **Features** matches the bus profile and rail details in two places. The result includes roadway around the bus. |
-| `cg-041` | [Tower above the houses](single-file/Im41_cmfr1.jpg) | Moderate | **ELA** brings out the tower against the sky at quality 80 on the 0–5 scale. The mean response in the edit mask was about thirteen times the response nearby. |
-| `sky-grain` | [Sky grain](single-file/sky-grain-demo.png) | Moderate | **Noise analysis** highlights extra speckles in the upper-right sky. Compare the marked area with the surrounding sky. |
-| `cg-046` | [Dog crossing in front of the vendors](single-file/Im46_cmfr1.jpg) | Moderate | **ELA** at quality 80 shows the outline of the pasted dog's back and legs against the road. |
-| `cg-028-cm1` | [Grass patch beside the park path](single-file/Im28_cm1.jpg) | Subtle | **Blocks** finds a small section of repeated grass near the path. One of the patches covers part of the area where a person was removed. |
-| `mural-jpeg` | [Mural JPEG history](single-file/local-jpeg-history.jpg) | Subtle | **ELA** at quality 80 shows a square on the mural with a different JPEG save history. |
-| `cg-020` | [Rider on the checkerboard plaza](single-file/Im20_cmfr1.jpg) | Subtle | **ELA** at quality 80 on the 0–5 scale shows the shape of the pasted rider and wheels among the paving lines. Select **Zoom to edit**. |
+## How the cases were checked
 
-## Sources and verification
+Image Spatter receives the edited file alone. The sample coordinates are used after detection to identify which returned feature pair and which block pair correspond to the edit and its source patch. The source patch is another area of the same photo. It is the A box in both matching views.
 
-The published photos are unchanged edited JPEGs from CG-1050 version 2 by Maikol Castro, Dora Maria Ballesteros L, and Diego Renza. The authors describe the Photoshop edits and their masks in the paper. Measurements of the edited region were made after running the tool with just the edited file. For masks with a white page border, coordinates were aligned to the photo area inside the border. [CG-1050 dataset](https://doi.org/10.17632/dk84bmnyw9.2) · [Paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC6909131/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+Each recorded result includes at least 12 matching features and 14 matching blocks. Both boxes from each tool must overlap their documented regions by more than 0.25 intersection over union. At JPEG quality 80, the pasted area must average at least 1.0 intensity level, at least 1.55 times its surrounding area, and at least 1.35 times the matching patch elsewhere in the edited image.
 
-**Sky grain** adds a patch of grain to CG-1050 `Im_79.jpg`. **Mural JPEG history** gives part of CG-1050 `Im_57.jpg` a different JPEG save history. The astronaut patch is the controlled experiment from the [project notebook](../../Image_Spatter_Demo.ipynb).
+The catalog starts with the astronaut badge. Search by scene, difficulty, or sample ID. Difficulty refers to how clearly the tool views show the region. Start with [the astronaut badge](../../outputs/edited.jpg) or [the classroom photo](three-tool/cg-001.jpg).
 
-CoMoFoD 028 offers an additional example for academic research. Features matches the repeated flowers and leaves, and Blocks matches a smaller patch inside the same repeat. The published files are available separately under the authors’ release terms. [Edited photo](https://www.vcl.fer.hr/comofod/slike/028_F.png) · [Mask](https://www.vcl.fer.hr/comofod/slike/028_B.png) · [Dataset and citation](https://www.vcl.fer.hr/comofod/comofod.html) · [Terms](https://www.vcl.fer.hr/comofod/release_agreemen.html)
+## Where the photos came from
+
+The catalog labels all 100 as controlled edits. The underlying photos are 99 distinct CG-1050 photographs and one NASA astronaut photograph. The edits were made for this project so the copied area is documented precisely. Sixty CG-1050 examples copy a patch with a different JPEG save history. The other 39 copy a patch and add light color grain. The astronaut entry is the badge experiment in the project notebook.
+
+Maikol Castro, Dora Maria Ballesteros L, and Diego Renza created the source photos in CG-1050. The derived classroom images are distributed with attribution under CC BY 4.0. The results table records the original filename for each example. [CG-1050 at Mendeley Data](https://doi.org/10.17632/dk84bmnyw9.2) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [NASA astronaut photo as distributed by scikit-image](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut)
 
 ## Research archive
 
-The [100-pair research manifest](library.json) can be downloaded with `python -m image_spatter.sample_library` for independent experiments. The launcher’s `--install-samples` option checks the verified teaching files that come with the project.
+The [100 paired CG-1050 research photos](library.json) are available separately through `python -m image_spatter.sample_library`. The original CG-1050 edited files, such as the [plant display](single-file/Im40_cm1.jpg), are useful for investigating individual methods. The plant display shows the same repeat in Features and Blocks. Its ELA contrast did not qualify for the three-tool catalog.
 
-The archived Wikimedia tennis files are credited to rickydiver78 (Richard Thorpe) and Soerfm. [Original photo and CC BY-SA 2.0 credit](https://commons.wikimedia.org/wiki/File:Caroline_Wozniacki_at_the_2006_Wimbledon_girls_final.jpg) · [Edited image and CC BY-SA 3.0 credit](https://commons.wikimedia.org/wiki/File:Carolinewozniacki2.png)
+The archived Wikimedia tennis files are credited to rickydiver78 (Richard Thorpe) and Soerfm. [Earlier file and CC BY-SA 2.0 credit](https://commons.wikimedia.org/wiki/File:Caroline_Wozniacki_at_the_2006_Wimbledon_girls_final.jpg) · [Edited image and CC BY-SA 3.0 credit](https://commons.wikimedia.org/wiki/File:Carolinewozniacki2.png)

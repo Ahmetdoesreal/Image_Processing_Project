@@ -58,3 +58,31 @@ def ela_channel_sum(image, quality):
 def calculate_ela(image, quality):
     """Return the mean absolute difference across BGR channels for each pixel."""
     return ela_channel_sum(image, quality) / 3
+
+
+def example_ela_levels(difference, regions):
+    """Measure JPEG save differences inside one documented edit and nearby."""
+    height, width = difference.shape
+
+    def bounds(region):
+        x, y, w, h = region
+        left = min(width - 1, round(x * width))
+        top = min(height - 1, round(y * height))
+        return left, top, min(width, max(left + 1, round((x + w) * width))), min(
+            height, max(top + 1, round((y + h) * height))
+        )
+
+    boxes = [bounds(region) for region in regions]
+    means = []
+    for left, top, right, bottom in boxes:
+        inset = int(min(right - left, bottom - top) * 0.08)
+        means.append(float(difference[top + inset:bottom - inset, left + inset:right - inset].mean() / 3))
+
+    left, top, right, bottom = boxes[1]
+    margin = max(1, round(min(width, height) * 0.045))
+    edit = difference[top:bottom, left:right]
+    context = difference[max(0, top - margin):bottom + margin, max(0, left - margin):right + margin]
+    surrounding_pixels = context.size - edit.size
+    surrounding_mean = ((int(context.sum()) - int(edit.sum())) / (3 * surrounding_pixels)
+                        if surrounding_pixels else None)
+    return {"sourceMean": means[0], "editMean": means[1], "nearbyMean": surrounding_mean}

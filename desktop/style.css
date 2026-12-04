@@ -296,9 +296,14 @@ div.finding { display: flex; gap: 15px; align-items: center; justify-content: sp
 
 .review-mode .studio-workarea { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 32%); align-items: start; gap: 16px; }
 .review-mode .picture { width: min(100%, calc(61vh * var(--image-ratio, 1))); }
-.review-mode .gallery[data-example-map] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.review-mode .gallery:is([data-example-map], [data-example-evidence]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 871px) {
+  .review-mode .gallery[data-example-evidence] .picture {
+    width: min(100%, calc(clamp(115px, (74vh - 160px) / 2, 355px) * var(--image-ratio, 1)));
+  }
+}
 @media (max-width: 870px) {
-  .review-mode .gallery[data-example-map] { grid-template-columns: minmax(0, 1fr); }
+  .review-mode .gallery:is([data-example-map], [data-example-evidence]) { grid-template-columns: minmax(0, 1fr); }
 }
 .review-mode .metrics { min-height: 0; }
 .review-mode .studio-detail { margin-top: 0; }

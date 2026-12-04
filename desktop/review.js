@@ -45,24 +45,26 @@ function positionRegion(mark, [x, y, width, height]) {
   mark.style.height = `${height * 100}%`;
 }
 
-function markExampleRegion(figure) {
+function markExampleRegion(figure, showLegend = true) {
   const mark = document.createElement('div');
   mark.className = 'example-mark';
   mark.setAttribute('aria-hidden', 'true');
   positionRegion(mark, selectedExample.box);
   figure.querySelector('.picture-content').append(mark);
-  const metrics = figure.querySelector('.metrics');
-  metrics.textContent = [metrics.textContent, 'The dashed box marks the verified edit.'].filter(Boolean).join(' · ');
+  if (showLegend) {
+    const metrics = figure.querySelector('.metrics');
+    metrics.textContent = [metrics.textContent, 'The dashed box marks the verified edit.'].filter(Boolean).join(' · ');
+  }
 }
 
 function renderExamplePanel(example, result) {
   examplePanel.hidden = !example;
   if (!example) return;
   byId('example-title').textContent = example.title;
-  byId('example-difficulty').textContent = example.difficulty;
+  byId('example-difficulty').textContent = [example.difficulty, example.origin].filter(Boolean).join(' · ');
   byId('example-explanation').textContent = example.explanation;
   exampleTool.textContent = `Open ${studioTools.get(example.tool)[0]}`;
-  exampleTool.hidden = !result;
+  exampleTool.hidden = !result || Boolean(example.sourceBox);
 }
 
 function exampleFindingIndex(example, findings) {
@@ -180,7 +182,43 @@ function renderFindingList(list, findings, offset = 0) {
   }));
 }
 
+function renderExampleEvidence(result) {
+  const { features, blocks } = result.examplePairs;
+  const jpeg = result.results[0];
+  const scale = selectedExample.elaRange ?? 5;
+  const { editMean, nearbyMean } = jpeg.exampleLevels;
+  const levels = nearbyMean === null ? '' : ` · Edit ${formatNumber.format(editMean)} vs nearby ${formatNumber.format(nearbyMean)}`;
+  const jpegMap = panel(`ELA · JPEG quality ${jpeg.quality}`, result.preview, {
+    heatmap: elaHeatmap(jpeg, scale),
+    caption: `ELA color scale 0–${scale}${levels}`,
+  });
+  const panels = [
+    reviewPhoto(result.preview),
+    repeatedAreaPanel(result.preview, 'Features', features, 'details'),
+    repeatedAreaPanel(result.preview, 'Blocks', blocks, 'blocks'),
+    jpegMap,
+  ];
+  markExampleRegion(jpegMap, false);
+  gallery.replaceChildren(...panels);
+  gallery.setAttribute('data-example-evidence', '');
+}
+
+function repeatedAreaPanel(preview, title, pair, unit) {
+  const figure = panel(title, preview);
+  const caption = figure.querySelector('.metrics');
+  caption.textContent = pair ? `${pair.matches} matching ${unit}.`
+    : 'This run did not find the documented pair.';
+  markExampleRegion(figure, false);
+  if (pair) showFindingMarkers(figure, { kind: 'repeat', regions: pair.regions }, 0);
+  return figure;
+}
+
 function renderReview(result) {
+  if (selectedExample?.sourceBox) {
+    cropRequest = undefined;
+    renderExampleEvidence(result);
+    return;
+  }
   const { findings, weakerMatches, notes } = result.review;
   if (reviewedResult !== result) {
     reviewedResult = result;

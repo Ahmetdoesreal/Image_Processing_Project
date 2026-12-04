@@ -21,17 +21,17 @@ The first launch needs internet access. The launcher uses a configured environme
 
 ### Learn what to look for
 
-Select **Start practice** and begin with the astronaut badge. Each practice photo opens with an outline and a short explanation. Select **Open in Review** to run the tool on that edited photo and see its own result. [Practice walkthrough](STUDIO_GUIDE.md#start-with-practice)
+Select **Start practice** and begin with the astronaut badge. Each practice photo opens with an outline and a short explanation. Select **Open in Review** to see the photo and three results together. Features and Blocks show the same repeated area. ELA makes the JPEG difference visible. [Practice walkthrough](STUDIO_GUIDE.md#start-with-practice)
 
 ### Review and Forensics Studio
 
 **Review** marks unusually grainy or smooth patches and repeated details as soon as a photo opens. Select a finding to see matching close-ups and open its tool in **Forensics Studio**. File metadata appears alongside the findings so you can check for editing or export notes. Use **Compare with an earlier copy** to see what changed between two aligned images.
 
-Each Studio tool has a plain-English example. Press **F1** to open the keyboard guide. Use Tab and the arrow keys to inspect images and histograms, and type exact values for zoom, opacity, and levels. Use **Search samples** to find a scene, tool, or sample ID. **Category** narrows the list by edit type or shows the verified single-image demos that ship with the app. [Studio guide](STUDIO_GUIDE.md) · [Published samples and test results](data/forensic-samples/README.md)
+Each Studio tool has a plain-English example. Press **F1** to open the keyboard guide. Use Tab and the arrow keys to inspect images and histograms, and type exact values for zoom, opacity, and levels. Use **Search samples** to find a scene, tool, or sample ID. **Category** narrows the list by scene. [Studio guide](STUDIO_GUIDE.md) · [Sample sources and test results](data/forensic-samples/README.md)
 
 The **Course tools** group in Studio includes **Tone and shadows**, **Brightness mask**, and **Fourier spectrum**. Use them to make dark details easier to see, pick out regions with similar brightness, and inspect regular patterns. [Course tools and examples](STUDIO_GUIDE.md#course-tools)
 
-The verified sample library is included in the project. Each example links a documented change to a result you can see with the named tool. [Sample walkthroughs and credits](data/forensic-samples/README.md)
+The project includes 100 controlled edits on real photos. Every case shows the same region in three tool outputs. [All 100 measurements](data/forensic-samples/THREE_TOOL_RESULTS.md) · [Sample walkthrough and credits](data/forensic-samples/README.md)
 
 ### ELA comparison
 
@@ -71,7 +71,7 @@ Select **Run All** for the controlled experiment. Both the control and pasted-ba
 
 The **Custom image** section runs independently. Set `custom_image_path` to a local image or `None` to skip. Quality, display scale, opacity, and an optional `(x, y, width, height)` region can be adjusted. Custom exports in `outputs/custom/` contain the comparison, raw ELA array, quality metrics, and an optional region summary. Change `custom_save_outputs` to disable writes.
 
-Sections 9 and 13 run verified samples from the desktop catalog. One shows Features and Blocks on the same copied leaves. The other shows a pasted tower with ELA. Sections 10–12 explain the shared copy-move, metadata, noise, and Studio routines. Section 14 applies the course tools to a chosen photo and uses synthetic stripes to show where a repeated pattern appears in the spectrum.
+Sections 9 and 13 run verified samples from the desktop catalog. Both show the input, Features, Blocks, and ELA together on the edited photo. Sections 10–12 explain the shared copy-move, metadata, noise, and Studio routines. Section 14 applies the course tools to a chosen photo and uses synthetic stripes to show where a repeated pattern appears in the spectrum.
 
 ELA visualizes mean absolute differences across three color channels after recompression. For non-JPEG inputs it displays differences introduced by conversion to JPEG. Ordinary texture and sharp edges can produce large values. The known mask in the controlled demo marks the patch placement from the experiment. [Forensically’s ELA explanation](https://29a.ch/photo-forensics/#error-level-analysis)
 

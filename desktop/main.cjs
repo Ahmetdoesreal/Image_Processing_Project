@@ -106,12 +106,14 @@ async function runAnalysis(module, ...args) {
 handleImage('image:contrast', ({ imagePath }) =>
   runAnalysis('image_spatter.inspection', 'contrast', imagePath));
 
-handleImage('image:analyze', ({ imagePath }, qualities) => {
+handleImage('image:analyze', ({ imagePath, example }, qualities) => {
   if (!Array.isArray(qualities) || qualities.length !== 2
       || !qualities.every((quality) => Number.isInteger(quality) && quality >= 1 && quality <= 100)) {
     throw new Error('Both JPEG qualities must be integers between 1 and 100.');
   }
-  return runAnalysis('image_spatter', imagePath, ...qualities.map(String));
+  const args = [imagePath, ...qualities.map(String)];
+  if (example?.sourceBox) args.push('--example-regions', ...[...example.sourceBox, ...example.box].map(String));
+  return runAnalysis('image_spatter', ...args);
 });
 
 handleImage('image:studio', ({ imagePath }) =>

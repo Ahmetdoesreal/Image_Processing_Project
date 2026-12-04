@@ -93,9 +93,10 @@ function syncView() {
   overlay.disabled = !hasLayer;
   opacity.disabled = !hasLayer || !overlay.checked;
   opacityNumber.disabled = opacity.disabled;
-  const layerOpacity = overlay.checked ? opacity.value / 100 : 1;
+  const showOverlay = activeWorkspace !== 'review' && overlay.checked;
+  const layerOpacity = showOverlay ? opacity.value / 100 : 1;
   gallery.style.setProperty('--opacity', layerOpacity);
-  gallery.style.setProperty('--marker-opacity', overlay.checked ? layerOpacity : null);
+  gallery.style.setProperty('--marker-opacity', showOverlay ? layerOpacity : null);
   gallery.style.setProperty('--zoom', scale);
   gallery.style.setProperty('--pan-x', `${panX * 100}%`);
   gallery.style.setProperty('--pan-y', `${panY * 100}%`);
@@ -179,7 +180,8 @@ async function run(selectImage) {
       selectedExample = selection.example;
       elaRange.value = '20';
       const exampleQuality = ['ela-a', 'ela-b'].indexOf(selectedExample?.tool);
-      if (exampleQuality !== -1) qualityInputs[exampleQuality].value = qualityInputs[exampleQuality].defaultValue;
+      if (selectedExample?.sourceBox) qualityInputs[0].value = qualityInputs[0].defaultValue;
+      else if (exampleQuality !== -1) qualityInputs[exampleQuality].value = qualityInputs[exampleQuality].defaultValue;
       hasSampleOriginal = selection.hasReference;
       filename.textContent = selectedName;
       inspectionFinding = undefined;

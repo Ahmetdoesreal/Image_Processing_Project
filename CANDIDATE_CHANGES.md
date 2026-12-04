@@ -2,9 +2,9 @@
 
 This branch contains a [Jupyter demo](Image_Spatter_Demo.ipynb) and an [interactive desktop app](README.md#desktop-application) powered by one local Python engine.
 
-The Sample Library, Practice, and notebook now read one catalog of verified edits. Every case shows the documented region and describes a useful result from a named tool on the edited file alone.
+The Sample Library, Practice, and notebook share 100 verified cases. The input and three tools appear together on a single edited file. [Per-photo measurements](data/forensic-samples/THREE_TOOL_RESULTS.md)
 
-Verified sample lessons mark the documented edit as soon as a photo opens. The [sample guide](data/forensic-samples/README.md#single-image-demos) lists the cases, tools, and source credits.
+Verified sample lessons mark the documented edit as soon as a photo opens. The [sample guide](data/forensic-samples/README.md) lists the cases, tools, and source credits.
 
 Review shows the original boxes from both copy-move tools when they find the same repeat. A narrow block match can now agree with larger feature boxes when the regions and the direction of the repeat line up.
 
