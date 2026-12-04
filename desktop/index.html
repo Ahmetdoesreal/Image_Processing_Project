@@ -74,33 +74,14 @@
       <p id="practice-status" role="status"></p>
       <button id="practice-retry" type="button" hidden>Try again</button>
       <div id="practice-content" hidden>
-        <div class="practice-actions practice-step">
-          <button id="practice-hint" type="button">Show hint</button>
-          <button id="practice-reveal" class="primary" type="button">Reveal change</button>
-          <label id="practice-view-label" hidden>Compare
-            <select id="practice-view"><option value="pair">Side by side</option><option value="swap">Same spot</option></select>
-          </label>
-          <button id="practice-flip" type="button" hidden>Show Before</button>
-        </div>
         <p id="practice-message" aria-live="polite"></p>
+        <button id="practice-review" class="primary" type="button">Open in Review</button>
         <figure id="practice-look">
-          <figcaption>Edited photo</figcaption>
+          <figcaption>Edited photo with the verified region</figcaption>
           <div id="practice-overview-frame" class="practice-image">
             <img id="practice-overview" alt="Edited practice photo">
-            <span id="practice-mark" aria-hidden="true" hidden></span>
+            <span id="practice-mark" class="example-mark" aria-hidden="true"></span>
           </div>
-        </figure>
-        <div id="practice-pair" class="practice-pair" hidden>
-          <figure><figcaption>Before</figcaption><div class="practice-image"><img id="practice-before" alt="Earlier version of the marked area"></div></figure>
-          <figure><figcaption>After</figcaption><div class="practice-image"><img id="practice-after" alt="Edited version of the marked area"></div></figure>
-        </div>
-        <figure id="practice-same" class="practice-same" tabindex="0" aria-labelledby="practice-version" aria-describedby="practice-swap-help" hidden>
-          <figcaption id="practice-version" aria-live="polite">After</figcaption>
-          <div class="practice-image">
-            <img id="practice-same-before" alt="Earlier version" hidden>
-            <img id="practice-same-after" alt="Edited version">
-          </div>
-          <p id="practice-swap-help">Focus this photo and press Space to switch versions.</p>
         </figure>
       </div>
     </section>

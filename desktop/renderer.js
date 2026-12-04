@@ -130,7 +130,8 @@ function zoomToRegion([x, y, width, height]) {
 }
 
 function setBusy(busy) {
-  for (const control of [open, sample, analyze, byId('start-open'), byId('start-sample'), ...qualityInputs]) {
+  for (const control of [open, sample, analyze, byId('start-open'), byId('start-sample'),
+    byId('practice-review'), ...qualityInputs]) {
     control.disabled = busy;
   }
   save.disabled = busy || !lastResult;
@@ -177,7 +178,8 @@ async function run(selectImage) {
       selectedName = selection.name;
       selectedExample = selection.example;
       elaRange.value = '20';
-      if (selectedExample?.tool === 'ela-a') qualityInputs[0].value = qualityInputs[0].defaultValue;
+      const exampleQuality = ['ela-a', 'ela-b'].indexOf(selectedExample?.tool);
+      if (exampleQuality !== -1) qualityInputs[exampleQuality].value = qualityInputs[exampleQuality].defaultValue;
       hasSampleOriginal = selection.hasReference;
       filename.textContent = selectedName;
       inspectionFinding = undefined;
@@ -194,7 +196,7 @@ async function run(selectImage) {
     lastResult = undefined;
     gallery.replaceChildren();
     clearFindings();
-    if (selectImage && selectedExample && activeWorkspace !== 'review') showWorkspace('review');
+    if (selectImage && selectedExample && activeWorkspace !== 'review') showWorkspace('review', isPracticeActive());
     else renderWorkspace();
     showStatus('Checking image details and file notes…');
     const result = await window.imageSpatter.analyze(qualities);

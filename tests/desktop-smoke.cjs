@@ -1,15 +1,21 @@
 const assert = require('node:assert/strict');
 const { spawn, spawnSync } = require('node:child_process');
-const { mkdtempSync } = require('node:fs');
+const { existsSync, mkdtempSync } = require('node:fs');
 const { rm } = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { setTimeout: delay } = require('node:timers/promises');
 
 const root = path.join(__dirname, '..');
-const library = require('../data/forensic-samples/library.json');
-const sceneNames = library.map(({ label }) => label.replace(/^CG-\d+ · /i, '').toLowerCase());
-assert.equal(new Set(sceneNames).size, library.length, 'Library scene names must be distinct');
+const verified = require('../data/forensic-samples/verified.json');
+assert.equal(new Set(verified.map(({ id }) => id)).size, verified.length, 'Sample IDs must be distinct');
+assert.equal(new Set(verified.map(({ label }) => label)).size, verified.length, 'Sample names must be distinct');
+for (const { file, example } of verified) {
+  assert.ok(existsSync(path.join(root, file)), file);
+  assert.ok(example.tool && example.explanation && example.difficulty, file);
+  const [x, y, width, height] = example.box;
+  assert.ok(x >= 0 && y >= 0 && width > 0 && height > 0 && x + width <= 1 && y + height <= 1, file);
+}
 const windows = process.platform === 'win32';
 const mac = process.platform === 'darwin';
 const profile = mkdtempSync(path.join(os.tmpdir(), 'image-spatter-test-'));
@@ -86,28 +92,26 @@ async function checkDesktop() {
   assert.equal(await evaluate('byId("open").getAttribute("aria-keyshortcuts")'), mac ? 'Meta+O' : 'Control+O');
   assert.equal(await evaluate('document.querySelector("[data-workspace=comparison]").getAttribute("aria-keyshortcuts")'),
                'Control+Shift+3');
-  await wait(() => evaluate('sampleCatalog.length >= 14'), 'sample library');
+  await wait(() => evaluate('sampleCatalog.length > 0'), 'sample library');
+  assert.deepEqual(await evaluate('sampleCatalog.map(({id}) => id)'), verified.map(({ id }) => id));
   assert.equal(await evaluate('sample.querySelector("optgroup").label'), 'Single-image demos');
-  if (await evaluate('sampleCatalog.some(entry => entry.id === "cg-014")')) {
-    await evaluate('sampleSearch.value = "typewriter"; sampleSearch.dispatchEvent(new Event("input"))');
-    assert.equal(await evaluate('sample.options.length'), 2);
-    assert.equal(await evaluate('sample.options[1].textContent'), 'Typewriter on a desk');
-  }
-  await evaluate('sampleSearch.focus(); sampleSearch.value = "CG-072"; sampleSearch.dispatchEvent(new Event("input"))');
+  await evaluate('sampleSearch.value = "typewriter"; sampleSearch.dispatchEvent(new Event("input"))');
+  assert.match(await evaluate('sampleStatus.textContent'), /No samples match/);
+  await evaluate('sampleSearch.focus(); sampleSearch.value = "arena easy"; sampleSearch.dispatchEvent(new Event("input"))');
   assert.equal(await evaluate('sample.options.length'), 2);
-  assert.equal(await evaluate('sample.options[1].textContent'), 'Street traffic · CG-072');
+  assert.equal(await evaluate('sample.options[1].textContent'), 'Repeated traffic by the arena · Easy');
   assert.equal(await evaluate('lastResult'), undefined);
   await evaluate('sampleSearch.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter"}))');
-  await wait(() => evaluate('lastResult?.name === "Im72_cm2.jpg" && !analyze.disabled'), 'sample selected by search', 60000);
-  assert.equal(await evaluate('sample.value'), 'cg-072');
+  await wait(() => evaluate('lastResult?.name === "Im53_cm1.jpg" && !analyze.disabled'), 'sample selected by search', 60000);
+  assert.equal(await evaluate('sample.value'), 'cg-053-cm1');
   assert.ok(await evaluate('lastResult.duplicates.some(pair => pair.matches >= 12)'));
-  await evaluate('sampleCategory.value = "Color and tone"; sampleCategory.dispatchEvent(new Event("change"))');
+  await evaluate('sampleCategory.value = "Retouching"; sampleCategory.dispatchEvent(new Event("change"))');
   assert.match(await evaluate('sampleStatus.textContent'), /No samples match/);
-  assert.equal(await evaluate('lastResult.name'), 'Im72_cm2.jpg');
+  assert.equal(await evaluate('lastResult.name'), 'Im53_cm1.jpg');
   await evaluate('sampleSearch.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape"}))');
   assert.ok(await evaluate('sample.options.length > 1'));
   await evaluate('sampleCategory.value = ""; sampleCategory.dispatchEvent(new Event("change"))');
-  assert.equal(await evaluate('sample.value'), 'cg-072');
+  assert.equal(await evaluate('sample.value'), 'cg-053-cm1');
   await evaluate('showWorkspace("comparison"); sampleSearch.focus(); sampleSearch.value = "grass patch subtle"; sampleSearch.dispatchEvent(new Event("input"))');
   assert.equal(await evaluate('sample.options[1].value'), 'cg-028-cm1');
   const hasEarlyPreview = await evaluate(`
@@ -144,7 +148,7 @@ async function checkDesktop() {
   await evaluate('showWorkspace("review")');
   await evaluate('byId("start-sample").click()');
   await wait(() => evaluate('lastResult?.review.findings.some(finding => finding.agreement)'), 'copy-move review');
-  assert.ok(await evaluate('byId("example-panel").hidden && !gallery.querySelector(".example-mark")'));
+  assert.ok(await evaluate('!byId("example-panel").hidden && selectedExample.title.includes("Astronaut badge")'));
   await wait(() => evaluate('!byId("review-crops").hidden'), 'marked close-ups');
   assert.ok(await evaluate('!byId("review-method-label").hidden && shownFinding().tool === "features"'));
   await evaluate('reviewMethod.value = "blocks"; reviewMethod.dispatchEvent(new Event("change"))');
@@ -175,7 +179,16 @@ async function checkDesktop() {
   await evaluate('inspectWithTool("mask"); byId("mask-method").value = "manual"; showCourseInputs("mask"); byId("mask-cutoff").value = "90"; courseForm.requestSubmit()');
   await wait(() => evaluate('courseResults.get("mask")?.result?.cutoff === 90'), 'manual cutoff update');
   await evaluate('document.querySelector("[data-workspace=practice]").click()');
-  await wait(() => evaluate('practiceLesson?.id === "edited" && !practiceContent.hidden'), 'practice images');
+  await wait(() => evaluate('practiceSample.value === "edited" && !practiceContent.hidden'), 'practice image');
+  assert.deepEqual(await evaluate('[...practiceSample.options].map(option => option.value)'), verified.map(({ id }) => id));
+  assert.equal(await evaluate('practiceContent.querySelectorAll("img").length'), 1);
+  await evaluate('practiceSample.value = "cg-041"; practiceSample.dispatchEvent(new Event("change"))');
+  await wait(() => evaluate('byId("practice-title").textContent === "Tower above the houses" && !practiceContent.hidden'),
+    'verified practice region');
+  await evaluate('byId("practice-review").click()');
+  await wait(() => evaluate('lastResult?.name === "Im41_cmfr1.jpg" && gallery.hasAttribute("data-example-map")'),
+    'practice sample analysis', 60000);
+  assert.ok(await evaluate('gallery.querySelector(".heatmap:not([hidden])").src === lastResult.results[0].detailHeatmap'));
   console.log('Desktop smoke passed on ' + process.platform + '/' + process.arch);
 }
 

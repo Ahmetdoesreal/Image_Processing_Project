@@ -5,7 +5,6 @@ contextBridge.exposeInMainWorld('imageSpatter', {
   samples: () => ipcRenderer.invoke('image:samples'),
   sample: (sample) => ipcRenderer.invoke('image:sample', sample),
   analyze: (qualities) => ipcRenderer.invoke('image:analyze', qualities),
-  practiceList: () => ipcRenderer.invoke('practice:list'),
   practiceSample: (id) => ipcRenderer.invoke('practice:sample', id),
   contrast: () => ipcRenderer.invoke('image:contrast'),
   studio: () => ipcRenderer.invoke('image:studio'),

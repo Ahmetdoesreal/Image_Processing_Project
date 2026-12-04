@@ -2,7 +2,7 @@
 
 See the [desktop guide and current GIF](STUDIO_GUIDE.md) for automatic Review, Forensics Studio, and keyboard shortcuts.
 
-[See the current sample search and category filters](STUDIO_GUIDE.md#find-a-sample).
+[See the verified sample search and category filters](STUDIO_GUIDE.md#find-a-sample) or [browse the same photos in Practice](STUDIO_GUIDE.md#start-with-practice).
 
 Recorded in Desktop 1.3. The walkthrough uses the bundled control and edited images, plus synthetic noise and metadata fixtures.
 

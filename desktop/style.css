@@ -274,9 +274,9 @@ div.finding { display: flex; gap: 15px; align-items: center; justify-content: sp
 #practice { padding-top: 4px; }
 #practice-title { font-size: 22px; }
 #practice-status { font-size: 13px; margin: 10px 0; }
-.practice-step { align-items: end; margin-bottom: 10px; }
 #practice-message { color: #152623; line-height: 1.5; margin-bottom: 14px; }
-#practice-look, .practice-same, .practice-pair figure { border-radius: 6px; padding-bottom: 10px; }
+#practice-look, .practice-pair figure { border-radius: 6px; padding-bottom: 10px; }
+#practice-look { margin-top: 12px; }
 .practice-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -288,13 +288,7 @@ div.finding { display: flex; gap: 15px; align-items: center; justify-content: sp
   margin-inline: auto;
 }
 .practice-image img { display: block; width: 100%; height: auto; }
-#practice-mark {
-  position: absolute;
-  border: 3px solid #fbd183;
-  box-shadow: inset 0 0 0 1px #131820, 0 0 0 1px #131820, 0 0 0 100vmax #13182077;
-}
 #practice-overview-frame { overflow: hidden; }
-#practice-swap-help { font-size: 13px; padding: 8px 10px 0; }
 #contrast-panel canvas { display: block; width: 100%; max-width: 220px; margin: auto; }
 #contrast-panel .practice-pair { margin-top: 8px; }
 #contrast-panel figcaption { font-size: 13px; }
@@ -302,6 +296,10 @@ div.finding { display: flex; gap: 15px; align-items: center; justify-content: sp
 
 .review-mode .studio-workarea { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 32%); align-items: start; gap: 16px; }
 .review-mode .picture { width: min(100%, calc(61vh * var(--image-ratio, 1))); }
+.review-mode .gallery[data-example-map] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 870px) {
+  .review-mode .gallery[data-example-map] { grid-template-columns: minmax(0, 1fr); }
+}
 .review-mode .metrics { min-height: 0; }
 .review-mode .studio-detail { margin-top: 0; }
 .review-markers { opacity: 1; }

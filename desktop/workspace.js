@@ -3,7 +3,7 @@ const workspaceHeadings = {
   review: ['Review', 'Find areas and file notes worth a closer look.'],
   studio: ['Forensics Studio', 'Examine the same photo with individual inspection tools.'],
   comparison: ['ELA comparison', 'See how two JPEG save settings change the same photo.'],
-  practice: ['Practice', 'Learn to spot changes in paired photos.'],
+  practice: ['Practice', 'Explore verified edits and open each photo with the analysis tools.'],
 };
 
 function renderWorkspace() {
@@ -28,12 +28,13 @@ function renderWorkspace() {
   byId('ela-range-label').hidden = !result || reviewing || (studio && !tool.startsWith('ela-'));
   byId('ela-scale-text').textContent = `ELA color scale 0–${elaRange.value}`;
   byId('opacity-controls').hidden = byId('overlay-label').hidden;
-  byId('review-panel').hidden = !reviewing || !result;
+  byId('review-panel').hidden = !reviewing || !result || Boolean(example?.tool.startsWith('ela-'));
   byId('studio-controls').closest('.inspection').classList.toggle('review-mode', reviewing);
   viewport.closest('.studio-workarea').hidden = !result && !example;
   byId('studio-controls').hidden = !studio || !result;
   save.textContent = studio ? 'Save ELA PNG' : 'Save PNG';
   gallery.classList.toggle('studio', studio);
+  gallery.removeAttribute('data-example-map');
   gallery.toggleAttribute('data-course-tool', course);
   viewport.classList.toggle('studio', studio);
   gallery.classList.toggle('hide-duplicates', !studio && !duplicateToggle.checked);

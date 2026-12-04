@@ -42,7 +42,6 @@ function chooseSample(id) {
   return run(async () => {
     const selection = await window.imageSpatter.sample(id);
     setSelectedSample(id);
-    if (!selection.example && isPracticeActive()) showWorkspace('review');
     return selection;
   });
 }

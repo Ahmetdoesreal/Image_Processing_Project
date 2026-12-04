@@ -10,23 +10,21 @@ When Features and Blocks mark the same repeat, use **Show boxes from** to switch
 
 ## Start with practice
 
-Select **Start practice** in the app. The first exercise shows a badge pasted in front of a rocket. **Show hint** dims the rest of the photo and points to the affected area. **Reveal change** enlarges that area in both files and explains what to look for. Choose **Same spot** and use **Space** on the focused photo, or click **Show Before** or **Show After**. Each switch keeps the exact same crop in view.
+Select **Start practice**. The first photo shows a badge pasted in front of a rocket. The outline and explanation appear as soon as the photo opens. Select **Open in Review** to run the named tool on that photo and see the result.
 
-![Practice opens the astronaut example, outlines the changed region, and switches between matching close-ups of the rocket and the pasted badge.](docs/electron-demo/practice.gif)
+![Practice opens a verified sample and runs its analysis in Review.](docs/electron-demo/practice.gif)
 
-With the 100-pair library installed, six more guided lessons appear automatically. Try **Park lights** for an added pole or **Playground fence** for a patch that hides part of the wire fence. **Tower by the road** and **Shop ceiling** show brightness or color edits while the objects stay in place. The **Show hint** outlines in these lessons were checked against both source photos.
-
-Use **Next** to progress from clearly visible changes to small edits such as the door in **Mountain town** and the blurred step edges in **Church courtyard**. Select **Review** to return to your open image.
+Use **Previous** and **Next** to browse the same verified photos listed in **Sample library**.
 
 ## Inspect a possible edit
 
 1. In **Review**, select a finding to see the marked area. **Repeated detail** offers two close-ups. Pairs found by both tests appear first. Matches supported by fewer features or by the block test alone are under **Weaker matches**. Natural repeats such as windows can match. **Grainier or smoother than nearby areas** compares the photo detail with the same crop of the noise map. Focus, busy surfaces, and camera processing can also affect the result.
-2. If you have a trusted earlier file, choose **Compare with an earlier copy**, then **Choose earlier image**. The images need the same size and framing. Black in the map means the colors match. Yellow marks the largest changes. **Mark larger changes** groups changes that are close together. For **Controlled edit** or a published sample, select **Use sample original**. Choose **Same spot** to switch versions while keeping your zoom and position.
+2. If you have a trusted earlier file, choose **Compare with an earlier copy**, then **Choose earlier image**. The images need the same size and framing. Black in the map means the colors match. Yellow marks the largest changes. **Mark larger changes** groups changes that are close together. **Use sample original** is available for the controlled astronaut edit. Choose **Same spot** to switch versions while keeping your zoom and position.
 3. Check **File notes** for the name of an editor or a recorded processing step. A routine export can leave the same note. Select **View metadata** and enable **Show raw metadata** to see the stored fields, including tag IDs and available XMP text. Large values and binary fields show a preview. [Pillow image format metadata](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html)
 
 ## Find a sample
 
-In **Sample library**, search by scene, tool, file name, or ID. Try `traffic`, `noise analysis`, `ELA`, or `CG-072`. Use **Category** to limit the list to an edit type, or choose **Single-image demos** for examples with a visible result from one file. The search and category filters work together.
+In **Sample library**, search by scene, tool, file name, or ID. Try `traffic`, `noise analysis`, `ELA`, or `CG-041`. Use **Category** to limit the list to an edit type. The search and category filters work together.
 
 Press **Enter** in search to open a single result or move to the sample menu when several match. Press **Down Arrow** to focus the menu, or **Escape** to clear the search. Browsing keeps the currently open image in view until you choose another.
 
@@ -36,14 +34,14 @@ Select **Zoom to edit** to center the picture on the dashed box. Focus moves to 
 
 | Sample | What to open |
 |---|---|
-| **Street traffic** and **City roofline** | **Review** shows matching crops from two places in the same photo. |
+| **Repeated leaves on a shop display** | In **Review**, switch between **Features** and **Blocks** to compare the outlines from both tools. |
 | **Sky grain** | In **Review**, select **Grainier than nearby areas** and **Open noise tool**. |
 | **Mural JPEG history** | In **Forensics Studio**, select **ELA · JPEG A** at quality 80. The square on the mural responds more strongly than its surroundings. |
-| **Tower above the houses** | Open **ELA · JPEG A** at quality 80 and use **0–5 · Small differences** to see the tower stand out from the sky. The standard 0–20 scale leaves room for larger differences. |
+| **Tower above the houses** | **Review** opens the quality 80 ELA map next to the photo. The **0–5** scale makes the tower stand out from the sky. |
 
 ![Zooming to the pasted tower and comparing the two ELA display scales.](docs/electron-demo/ela-small-differences.gif)
 
-![Searching for easy and subtle edits, then opening traffic, grass, and sky examples in Review.](docs/electron-demo/sample-library.gif)
+![Filtering for cut-paste edits, opening a street lamp and a dog, and zooming to check the ELA signal.](docs/electron-demo/sample-library.gif)
 
 [Sample list, sources, and test results](data/forensic-samples/README.md)
 
@@ -113,7 +111,7 @@ The side rail keeps file and workspace actions in the same place. Contextual con
 
 Review compares the two existing copy-move detectors and merges pairs where both A/B boxes overlap. Pairs with agreement or at least 12 matching features that fit one geometric move are highlighted. Its grain check compares low-edge tiles with nearby tiles of similar brightness and marks adjacent tiles with noticeably different residual strength. Small isolated changes and areas with no good comparison can pass without a finding. JPEG save differences remain available in ELA as a separate visual check. [Christlein et al., copy-move evaluation](https://arxiv.org/abs/1208.3665) · [Mahdian and Saic, noise inconsistencies](https://library.utia.cas.cz/separaty/2009/ZOI/saic-using%20noise%20inconsistencies%20for%20blind%20image%20forensics.pdf) · [Bammey et al., forensic tool evaluation](https://openaccess.thecvf.com/content/WACV2022/papers/Bammey_Non-Semantic_Evaluation_of_Image_Forensics_Tools_Methodology_and_Database_WACV_2022_paper.pdf)
 
-In a spot check of 20 published CG-1050 pairs, 15 originals and 15 edited images had weaker matches. None of those 40 files produced a priority finding on their own. Using the matched earlier files, the difference tool produced at least one change box for each pair. The bundled astronaut edit and the separate **City roofline** sample produced a priority match. These checks illustrate why access to an earlier copy matters, especially with subtle edits. [CG-1050 sample library](data/forensic-samples/README.md)
+The sample catalog includes edits with a documented region and a visible signal from a named tool. Case notes say whether that signal is a paired match, a local grain change, or a visible patch in ELA. [Sample verification](data/forensic-samples/README.md)
 
 ## Copy-move benchmark
 

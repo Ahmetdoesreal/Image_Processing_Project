@@ -12,25 +12,32 @@ const indexPath = path.join(__dirname, 'index.html');
 const indexURL = pathToFileURL(indexPath).href;
 const imageFilter = { name: 'Images', extensions: ['jpg', 'jpeg', 'png', 'webp', 'avif', 'bmp', 'tif', 'tiff'] };
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-const { samples, listing, availableLessons } = createSampleCatalog(projectDir);
+const { samples, listing } = createSampleCatalog(projectDir);
 
 let window;
 let selectedImage;
 
+function examplePreview(image) {
+  const photo = nativeImage.createFromPath(image.imagePath);
+  if (photo.isEmpty()) throw new Error('The example image could not be opened.');
+  const { width, height } = photo.getSize();
+  const scale = Math.min(1, 1000 / Math.max(width, height));
+  const preview = scale < 1
+    ? photo.resize({ width: Math.round(width * scale), height: Math.round(height * scale) })
+    : photo;
+  return { ...image.example, title: image.label, ratio: width / height, preview: preview.toDataURL() };
+}
+
 function selectImage(image) {
-  let example;
-  if (image.example) {
-    const photo = nativeImage.createFromPath(image.imagePath);
-    if (photo.isEmpty()) throw new Error('The example image could not be opened.');
-    const { width, height } = photo.getSize();
-    const scale = Math.min(1, 1000 / Math.max(width, height));
-    const preview = scale < 1
-      ? photo.resize({ width: Math.round(width * scale), height: Math.round(height * scale) })
-      : photo;
-    example = { ...image.example, title: image.label, ratio: width / height, preview: preview.toDataURL() };
-  }
+  const example = image.example && examplePreview(image);
   selectedImage = image;
   return { name: path.basename(image.imagePath), hasReference: Boolean(image.referencePath), example };
+}
+
+function getSample(id) {
+  const sample = samples.get(id);
+  if (!sample) throw new Error('Sample not found.');
+  return sample;
 }
 
 function checkSender(event) {
@@ -72,11 +79,8 @@ handle('image:open', async () => {
 
 handle('image:samples', () => listing);
 
-handle('image:sample', (id) => {
-  const sample = samples.get(id);
-  if (!sample) throw new Error('Sample not found.');
-  return selectImage(sample);
-});
+handle('image:sample', (id) => selectImage(getSample(id)));
+handle('practice:sample', (id) => examplePreview(getSample(id)));
 
 async function runAnalysis(module, ...args) {
   const python = process.env.IMAGE_SPATTER_PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
@@ -98,19 +102,6 @@ async function runAnalysis(module, ...args) {
     throw new Error(error.stderr?.trim().split('\n').at(-1) || 'Analysis did not complete.');
   }
 }
-
-handle('practice:list', () => {
-  return availableLessons.map(({ id, label }) => ({ id, label }));
-});
-
-handle('practice:sample', async (id) => {
-  const lesson = availableLessons.find((item) => item.id === id);
-  if (!lesson) throw new Error('Practice sample not found.');
-  const { imagePath, referencePath } = samples.get(lesson.id);
-  const images = await runAnalysis('image_spatter.inspection', 'practice', imagePath, referencePath,
-                                   ...lesson.box.map(String));
-  return { ...lesson, ...images };
-});
 
 handleImage('image:contrast', ({ imagePath }) =>
   runAnalysis('image_spatter.inspection', 'contrast', imagePath));

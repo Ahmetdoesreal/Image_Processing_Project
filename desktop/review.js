@@ -38,15 +38,18 @@ function reviewPhoto(preview) {
   return figure;
 }
 
-function markExampleRegion(figure) {
-  const [x, y, width, height] = selectedExample.box;
-  const mark = document.createElement('div');
-  mark.className = 'example-mark';
-  mark.setAttribute('aria-hidden', 'true');
+function positionRegion(mark, [x, y, width, height]) {
   mark.style.left = `${x * 100}%`;
   mark.style.top = `${y * 100}%`;
   mark.style.width = `${width * 100}%`;
   mark.style.height = `${height * 100}%`;
+}
+
+function markExampleRegion(figure) {
+  const mark = document.createElement('div');
+  mark.className = 'example-mark';
+  mark.setAttribute('aria-hidden', 'true');
+  positionRegion(mark, selectedExample.box);
   figure.querySelector('.picture-content').append(mark);
   const metrics = figure.querySelector('.metrics');
   metrics.textContent = [metrics.textContent, 'The dashed box marks the verified edit.'].filter(Boolean).join(' · ');
@@ -128,7 +131,18 @@ function selectFinding(index) {
   }
   const source = reviewPhoto(reviewedResult.preview);
   showFindingMarkers(source, finding, index);
-  gallery.replaceChildren(source);
+  const elaIndex = ['ela-a', 'ela-b'].indexOf(selectedExample?.tool);
+  if (elaIndex < 0) {
+    gallery.replaceChildren(source);
+  } else {
+    const result = reviewedResult.results[elaIndex];
+    const scale = selectedExample.elaRange ?? 20;
+    const map = panel(`ELA · JPEG quality ${result.quality}`, reviewedResult.preview,
+      { ...result, heatmap: elaHeatmap(result, scale), caption: `ELA color scale 0–${scale}.` });
+    markExampleRegion(map);
+    gallery.replaceChildren(source, map);
+  }
+  gallery.toggleAttribute('data-example-map', elaIndex >= 0);
   byId('review-detail').hidden = !finding;
   if (!finding) {
     cropRequest = undefined;
@@ -173,7 +187,7 @@ function renderReview(result) {
     reviewItems = [...findings, ...weakerMatches];
     reviewMethod.value = 'features';
     selectedFinding = exampleFindingIndex(selectedExample, reviewItems);
-    if (selectedFinding < 0 && findings.length) selectedFinding = 0;
+    if (!selectedExample && findings.length) selectedFinding = 0;
     inspectionFinding = undefined;
     renderFindingList(reviewList, findings);
     renderFindingList(weakerList, weakerMatches, findings.length);
@@ -182,7 +196,9 @@ function renderReview(result) {
     byId('review-weaker-summary').textContent = `Weaker matches (${weakerMatches.length})`;
     byId('review-count').textContent = `${findings.length} ${findings.length === 1 ? 'finding' : 'findings'}`;
     byId('review-empty').hidden = findings.length > 0;
-    byId('review-empty').textContent = weakerMatches.length
+    byId('review-empty').textContent = selectedExample && weakerDetails.open
+      ? 'The selected match overlaps the documented edit. Compare its two close-ups.'
+      : weakerMatches.length
       ? 'No findings stood out. You can still check the weaker matches below.'
       : 'No areas stood out in these checks. An edit may still leave other traces.';
     byId('review-note-text').textContent = notes.length ? notes.map(({ kind, field }) => (

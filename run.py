@@ -1,5 +1,6 @@
 """Start the Image Spatter desktop app or notebook from a source checkout."""
 
+import json
 import os
 from pathlib import Path
 import shutil
@@ -116,12 +117,18 @@ def main(arguments):
     option = arguments[0] if arguments else ""
     if option in {"--help", "-h"}:
         launcher = "run.cmd" if os.name == "nt" else "./run.sh"
-        print(f"{launcher} opens Electron. Add --notebook for JupyterLab or --install-samples for the sample library.")
+        print(f"{launcher} opens Electron with the verified samples. Add --notebook for JupyterLab.")
         return 0
     if sys.version_info < (3, 10):
         raise RuntimeError("Install Python 3.10 or newer and reopen the terminal.")
     if option == "--install-samples":
-        return subprocess.call([sys.executable, "-m", "image_spatter.sample_library"], cwd=PROJECT)
+        catalog = PROJECT / "data" / "forensic-samples" / "verified.json"
+        samples = json.loads(catalog.read_text(encoding="utf-8"))
+        missing = [sample["file"] for sample in samples if not (PROJECT / sample["file"]).is_file()]
+        if missing:
+            raise RuntimeError("Restore the bundled sample files: " + ", ".join(missing))
+        print(f"All {len(samples)} verified samples are included and ready to use.")
+        return 0
     if option == "--notebook":
         python = choose_python("notebook")
         return subprocess.call([python, "-m", "jupyterlab", "Image_Spatter_Demo.ipynb", *arguments[1:]],

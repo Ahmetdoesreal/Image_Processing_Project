@@ -1,23 +1,23 @@
 [
   {
-    "id": "cg-072",
-    "label": "Street traffic · CG-072",
+    "id": "edited",
+    "label": "Controlled edit · Astronaut badge",
     "method": "Copy-move",
-    "file": "Im72_cm2.jpg",
-    "keywords": ["car", "road", "Review", "duplicate detection", "repeated detail", "features", "SIFT"]
-  },
-  {
-    "id": "cg-100",
-    "label": "City roofline · CG-100",
-    "method": "Copy-move",
-    "file": "Im100_cm3.jpg",
-    "keywords": ["building", "tower", "windows", "facade", "Review", "duplicate detection", "repeated detail", "features", "SIFT"]
+    "file": "outputs/edited.jpg",
+    "reference": "outputs/control.jpg",
+    "keywords": ["astronaut", "badge", "features", "blocks", "ELA", "controlled"],
+    "example": {
+      "difficulty": "Easy",
+      "box": [0.76172, 0.07813, 0.15625, 0.15625],
+      "tool": "features",
+      "explanation": "The round badge on the suit was copied in front of the rocket. Features and Blocks both find the same repeat. Switch their boxes to see which parts of the badge they matched."
+    }
   },
   {
     "id": "cg-053-cm1",
     "label": "Repeated traffic by the arena",
     "method": "Copy-move",
-    "file": "Im53_cm1.jpg",
+    "file": "data/forensic-samples/single-file/Im53_cm1.jpg",
     "keywords": ["CG-053", "car", "road", "features", "repeated detail"],
     "example": {
       "difficulty": "Easy",
@@ -27,10 +27,50 @@
     }
   },
   {
+    "id": "cg-040-cm1",
+    "label": "Repeated leaves on a shop display",
+    "method": "Copy-move",
+    "file": "data/forensic-samples/single-file/Im40_cm1.jpg",
+    "keywords": ["plants", "shop", "copy move", "features", "blocks", "two tools", "leaf pattern"],
+    "example": {
+      "difficulty": "Easy",
+      "box": [0.22685, 0.27604, 0.58796, 0.27083],
+      "tool": "features",
+      "explanation": "The same leaf pattern appears in the upper and lower parts of the display. Features outlines both large repeats. Switch to Blocks to see a smaller patch matched in those same two areas."
+    }
+  },
+  {
+    "id": "cg-050-cm1",
+    "label": "Doubled planting bed by the tractor",
+    "method": "Copy-move",
+    "file": "data/forensic-samples/single-file/Im50_cm1.jpg",
+    "keywords": ["plants", "garden", "tractor", "soil", "features", "copy move"],
+    "example": {
+      "difficulty": "Easy",
+      "box": [0.01693, 0.6684, 0.98307, 0.11632],
+      "tool": "features",
+      "explanation": "A long strip of plants was copied across the planting bed. Compare the same leaves and gaps in the two numbered strips below the tractor."
+    }
+  },
+  {
+    "id": "cg-024",
+    "label": "Double street lamp above the trees",
+    "method": "Cut-paste",
+    "file": "data/forensic-samples/single-file/Im24_cmfr1.jpg",
+    "keywords": ["lamp", "trees", "sky", "ELA", "error level analysis", "pasted object"],
+    "example": {
+      "difficulty": "Easy",
+      "box": [0.14084, 0.03414, 0.11328, 0.26823],
+      "tool": "ela-a",
+      "explanation": "The lamp with two heads was pasted above the trees. The ELA map traces its two arms and lamps much more brightly than the cloud around them.",
+      "elaRange": 5
+    }
+  },
+  {
     "id": "cg-067-cm1",
     "label": "Bus repeated behind the railing",
     "method": "Copy-move",
-    "file": "Im67_cm1.jpg",
+    "file": "data/forensic-samples/single-file/Im67_cm1.jpg",
     "keywords": ["CG-067", "bus", "city", "features", "repeated detail"],
     "example": {
       "difficulty": "Moderate",
@@ -40,23 +80,10 @@
     }
   },
   {
-    "id": "cg-028-cm1",
-    "label": "Grass patch beside the park path",
-    "method": "Copy-move",
-    "file": "Im28_cm1.jpg",
-    "keywords": ["CG-028", "park", "grass", "blocks", "person removed", "hard to spot"],
-    "example": {
-      "difficulty": "Subtle",
-      "box": [0.55599, 0.61806, 0.14193, 0.18576],
-      "tool": "blocks",
-      "explanation": "A patch of grass covers a person who was removed. The block tool finds two similar grass textures near the path. Compare those small areas in the numbered boxes."
-    }
-  },
-  {
     "id": "cg-041",
     "label": "Tower above the houses",
     "method": "Cut-paste",
-    "file": "Im41_cmfr1.jpg",
+    "file": "data/forensic-samples/single-file/Im41_cmfr1.jpg",
     "keywords": ["CG-041", "tower", "sky", "rooftop", "ELA", "error level analysis", "pasted object"],
     "example": {
       "difficulty": "Moderate",
@@ -70,7 +97,7 @@
     "id": "sky-grain",
     "label": "Sky grain",
     "method": "Retouching",
-    "file": "sky-grain-demo.png",
+    "file": "data/forensic-samples/single-file/sky-grain-demo.png",
     "keywords": ["noise analysis", "Review", "grainier", "sky", "controlled"],
     "example": {
       "difficulty": "Moderate",
@@ -80,16 +107,57 @@
     }
   },
   {
+    "id": "cg-046",
+    "label": "Dog crossing in front of the vendors",
+    "method": "Cut-paste",
+    "file": "data/forensic-samples/single-file/Im46_cmfr1.jpg",
+    "keywords": ["dog", "animal", "vendors", "road", "street", "ELA", "error level analysis", "pasted object"],
+    "example": {
+      "difficulty": "Moderate",
+      "box": [0.12066, 0.60098, 0.10612, 0.07031],
+      "tool": "ela-a",
+      "explanation": "The dog was added to the photo. At the small-differences scale, the outline of its back and legs shows against the road. Nearby clothes and railings also have sharp edges.",
+      "elaRange": 5
+    }
+  },
+  {
+    "id": "cg-028-cm1",
+    "label": "Grass patch beside the park path",
+    "method": "Copy-move",
+    "file": "data/forensic-samples/single-file/Im28_cm1.jpg",
+    "keywords": ["CG-028", "park", "grass", "blocks", "person removed", "hard to spot"],
+    "example": {
+      "difficulty": "Subtle",
+      "box": [0.55599, 0.61806, 0.14193, 0.18576],
+      "tool": "blocks",
+      "explanation": "A patch of grass covers a person who was removed. The block tool finds two similar grass textures near the path. Compare those small areas in the numbered boxes."
+    }
+  },
+  {
     "id": "mural-jpeg",
     "label": "Mural JPEG history",
     "method": "JPEG processing",
-    "file": "local-jpeg-history.jpg",
+    "file": "data/forensic-samples/single-file/local-jpeg-history.jpg",
     "keywords": ["ELA", "error level analysis", "recompression", "quality 80", "controlled"],
     "example": {
       "difficulty": "Subtle",
       "box": [0.71146, 0.37083, 0.1, 0.13333],
       "tool": "ela-a",
       "explanation": "The square on the right-hand mural was saved at a different JPEG quality. At quality 80, the ELA tool makes the square look brighter than the area around it."
+    }
+  },
+  {
+    "id": "cg-020",
+    "label": "Rider on the checkerboard plaza",
+    "method": "Cut-paste",
+    "file": "data/forensic-samples/single-file/Im20_cmfr1.jpg",
+    "keywords": ["plaza", "pavement", "rider", "person", "segway", "ELA", "error level analysis", "pasted object"],
+    "example": {
+      "difficulty": "Subtle",
+      "box": [0.23785, 0.84606, 0.02539, 0.0787],
+      "tool": "ela-a",
+      "explanation": "A rider was pasted onto the plaza. Zoom to the marked area and look for the shape of the rider and wheels in ELA. The repeating lines around it are the pavement.",
+      "elaRange": 5
     }
   }
 ]

@@ -21,7 +21,7 @@ The first launch needs internet access. The launcher uses a configured environme
 
 ### Learn what to look for
 
-Select **Start practice** and begin with the astronaut badge. **Show hint** points to a specific part of the photo. **Reveal change** displays the earlier and edited crops and tells you what changed. Use **Same spot** and press **Space** while the crop is focused to switch versions. [Practice walkthrough](STUDIO_GUIDE.md#start-with-practice)
+Select **Start practice** and begin with the astronaut badge. Each practice photo opens with an outline and a short explanation. Select **Open in Review** to run the tool on that edited photo and see its own result. [Practice walkthrough](STUDIO_GUIDE.md#start-with-practice)
 
 ### Review and Forensics Studio
 
@@ -31,11 +31,11 @@ Each Studio tool has a plain-English example. Press **F1** to open the keyboard 
 
 The **Course tools** group in Studio includes **Tone and shadows**, **Brightness mask**, and **Fourier spectrum**. Use them to make dark details easier to see, pick out regions with similar brightness, and inspect regular patterns. [Course tools and examples](STUDIO_GUIDE.md#course-tools)
 
-For a larger test library, run `./run.sh --install-samples` on macOS or Linux, or `.\run.cmd --install-samples` on Windows. It uses curl to fetch 100 published edits with their paired originals. [Sample library](data/forensic-samples/README.md#download-the-100-pair-library)
+The verified sample library is included in the project. Each example links a documented change to a result you can see with the named tool. [Sample walkthroughs and credits](data/forensic-samples/README.md)
 
 ### ELA comparison
 
-1. Choose **Open image** or use the bundled **Control** and **Controlled edit** samples.
+1. Choose **Open image** or use the bundled **Controlled edit · Astronaut badge** example.
 2. Set **JPEG A** and **JPEG B**, then select **Compare** to recompute the ELA maps. Drag any zoomed panel or use the arrow keys to pan all three. **Show overlay** and **Opacity** blend the heatmap with the input.
 3. Check **Copy-move detection** for matching patches within the image. Numbered A/B boxes mark each candidate pair on the input. Turn off **Show matches on input** to inspect the image without boxes.
 4. Open **Noise analysis** to compare the input with a fixed-scale map of local residual strength. The median and 95th percentile summarize the full-resolution map.
@@ -65,15 +65,13 @@ On Linux or macOS, run this from the repository root:
 
 On Windows, run `.\run.cmd --notebook` from the project folder. These commands open JupyterLab and use the same environment setup as the desktop launcher. The notebook mode requires Python.
 
-Run **Set up the notebook**, enter the image path in **Review your own photo**, then run **Automatic findings**. Add the path to an earlier copy for a direct comparison. In Colab, you can choose a local file using the upload picker. [Colab setup and upload steps](COLAB.md)
+Run **Set up the notebook**. In **Review your own photo**, set an image path or choose an ID shown under `review_sample_id`. Run **Automatic findings** to see the tool output. An earlier copy is optional for your own files. In Colab, you can choose a local file using the upload picker. [Colab setup and upload steps](COLAB.md)
 
 Select **Run All** for the controlled experiment. Both the control and pasted-badge examples receive the same final JPEG encoding. The notebook demonstrates JPEG recompression and channel differences by hand and compares its calculation with the shared [Python engine](image_spatter/ela.py).
 
 The **Custom image** section runs independently. Set `custom_image_path` to a local image or `None` to skip. Quality, display scale, opacity, and an optional `(x, y, width, height)` region can be adjusted. Custom exports in `outputs/custom/` contain the comparison, raw ELA array, quality metrics, and an optional region summary. Change `custom_save_outputs` to disable writes.
 
-The notebook’s **Compare İrem’s examples** section runs the six bundled JPEG, WebP, and AVIF examples at quality 80 using a shared color scale. Adjust `example_filenames` to select a subset. It saves plots to `outputs/irem_examples/`. The [full report](data/iremimg/outputs/index.html) includes additional JPEG qualities and left/right views.
-
-Sections 10 and 11 use the same copy-move, metadata, and noise routines as Electron. Section 10 marks potential copies on the bundled edited JPEG. Section 11 compares a synthetic noisy patch with its flat background using the same noise scale as the desktop app. Section 12 demonstrates the Studio engine, including histograms, brightness changes, color components, and the two copy-move methods. Section 13 compares two published examples with their earlier files. Section 14 applies the course tools to a chosen photo and uses synthetic stripes to show where a repeated pattern appears in the spectrum.
+Sections 9 and 13 run verified samples from the desktop catalog. One shows Features and Blocks on the same copied leaves. The other shows a pasted tower with ELA. Sections 10–12 explain the shared copy-move, metadata, noise, and Studio routines. Section 14 applies the course tools to a chosen photo and uses synthetic stripes to show where a repeated pattern appears in the spectrum.
 
 ELA visualizes mean absolute differences across three color channels after recompression. For non-JPEG inputs it displays differences introduced by conversion to JPEG. Ordinary texture and sharp edges can produce large values. The known mask in the controlled demo marks the patch placement from the experiment. [Forensically’s ELA explanation](https://29a.ch/photo-forensics/#error-level-analysis)
 

@@ -1,10 +1,6 @@
-const { existsSync } = require('node:fs');
 const path = require('node:path');
 
-const published = require('../data/forensic-samples/samples.json');
 const verified = require('../data/forensic-samples/verified.json');
-const library = require('../data/forensic-samples/library.json');
-const practice = require('../data/forensic-samples/practice.json');
 
 const singleImageGroup = 'Single-image demos';
 const methodGroups = {
@@ -15,52 +11,20 @@ const methodGroups = {
   'Blur and effects': 'Blur and effects',
   'JPEG processing': 'JPEG processing',
 };
-const groupOrder = [singleImageGroup, 'Controls', ...Object.values(methodGroups)];
-
 function createSampleCatalog(projectDir) {
-  const directory = path.join(projectDir, 'data', 'forensic-samples');
-  const control = path.join(projectDir, 'outputs', 'control.jpg');
-  const samples = new Map();
-
-  function add({ id, label, group, method, keywords = [], example }, imagePath, referencePath) {
-    const category = methodGroups[method] ?? group;
-    const terms = [id, label, group, method, category, path.basename(imagePath),
-      example?.difficulty, ...keywords].filter(Boolean);
-    samples.set(id, { id, label, group, category, terms, imagePath, referencePath, example });
-  }
-
-  add({ id: 'edited', label: 'Controlled edit', group: singleImageGroup, method: 'Copy-move',
-        keywords: ['astronaut', 'badge', 'ELA', 'error level analysis', 'duplicate detection'] },
-      path.join(projectDir, 'outputs', 'edited.jpg'), control);
-  for (const item of verified) {
-    add({ ...item, group: singleImageGroup }, path.join(directory, 'single-file', item.file));
-  }
-  add({ id: 'control', label: 'Control', group: 'Controls', keywords: ['astronaut', 'baseline', 'unaltered'] }, control);
-  for (const item of published) {
-    add({ ...item, group: methodGroups[item.method], keywords: [...item.keywords, item.group] },
-        path.join(directory, item.edited), path.join(directory, item.original));
-  }
-
-  for (const item of library) {
-    const image = path.join(directory, 'library', 'edited', path.basename(item.edited));
-    const reference = path.join(directory, 'library', 'original', item.original);
-    if (!existsSync(reference)) continue;
-
-    const bundled = samples.get(item.id);
-    if (bundled) {
-      bundled.referencePath = reference;
-      bundled.terms.push(item.scene);
-      continue;
-    }
-    if (!existsSync(image)) continue;
-    add({ ...item, group: methodGroups[item.method],
-          keywords: [item.scene, item.standout && 'large changes'] }, image, reference);
-  }
-
-  const entries = [...samples.values()].sort((a, b) => groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group));
+  const group = singleImageGroup;
+  const entries = verified.map(({ id, label, method, file, reference, keywords, example }) => {
+    const category = methodGroups[method] ?? method;
+    const terms = [id, label, group, method, category, path.basename(file),
+      example.difficulty, ...keywords];
+    const imagePath = path.join(projectDir, file);
+    const referencePath = reference && path.join(projectDir, reference);
+    return { id, label, group, category, terms, imagePath, referencePath, example };
+  });
+  const samples = new Map(entries.map((entry) => [entry.id, entry]));
   const listing = entries.map(({ id, label, group, category, terms, example }) =>
-    ({ id, label, group, category, terms, difficulty: example?.difficulty }));
-  return { samples, listing, availableLessons: practice.filter(({ id }) => samples.get(id)?.referencePath) };
+    ({ id, label, group, category, terms, difficulty: example.difficulty }));
+  return { samples, listing };
 }
 
 module.exports = { createSampleCatalog };
