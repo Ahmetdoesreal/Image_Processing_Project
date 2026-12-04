@@ -4,17 +4,20 @@ Search the **Sample library** by scene, edit type, file name, or ID. The eight b
 
 ## Single-image demos
 
-These examples appear in the **Single-image demos** category on a fresh installation. Each check uses the one file it opens.
+These examples appear in the **Single-image demos** category on a fresh installation. Each check uses the one file it opens. A difficulty badge identifies annotated examples. When one opens, a dashed box and short explanation show the documented edit while Image Spatter runs. The numbered boxes show the tool's own results.
 
 | Sample | Tool | Where to look |
 |---|---|---|
 | **Controlled edit** | Review or ELA at quality 80 | Review shows two matching badges. The recompression map makes the pasted patch visible. |
 | **Street traffic · CG-072** | Review | Two cars in the left lanes share the same reflections and grille. The feature matcher returns 15 consistent matches. |
 | **City roofline · CG-100** | Review | Two regions on the tower facade yield 23 feature matches. The plaza's paving also produces weaker matches. |
+| **Repeated traffic by the arena** | Copy-move · Features | Compare the cars and rail in the two wide boxes. |
+| **Bus repeated behind the railing** | Copy-move · Features | Look for a bus profile that appears in two places along the street. |
+| **Grass patch beside the park path** | Copy-move · Blocks | Compare two small areas of grass near the path. One covers a removed person. Look under **Weaker matches** for this pair. |
 | **Sky grain** | Review and Noise analysis | The marked box covers a patch with added grain in the upper sky. |
 | **Mural JPEG history** | ELA at quality 80 | The square on the right-hand mural has about 3.5 times the mean response of its surrounding band. |
 
-The files `single-file/Im72_cm2.jpg` and `single-file/Im100_cm3.jpg` retain the published edited JPEGs. In `single-file/sky-grain-demo.png`, grain was added to a region of CG-1050 `Im_79.jpg`. In `single-file/local-jpeg-history.jpg`, a square from CG-1050 `Im_57.jpg` was given a different JPEG compression history. Both are controlled teaching edits. The original CG-1050 images are credited below.
+The files `single-file/Im72_cm2.jpg`, `Im100_cm3.jpg`, `Im53_cm1.jpg`, `Im67_cm1.jpg`, and `Im28_cm1.jpg` retain the published edited JPEGs. The three annotated copy-move examples use the publisher's masks to outline the documented edit. In `single-file/sky-grain-demo.png`, grain was added to a region of CG-1050 `Im_79.jpg`. In `single-file/local-jpeg-history.jpg`, a square from CG-1050 `Im_57.jpg` was given a different JPEG compression history. Both are controlled teaching edits. The original CG-1050 images are credited below.
 
 ## Download the 100-pair library
 

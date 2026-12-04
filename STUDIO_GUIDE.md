@@ -26,13 +26,15 @@ In **Sample library**, search by scene, tool, file name, or ID. Try `traffic`, `
 
 Press **Enter** in search to open a single result or move to the sample menu when several match. Press **Down Arrow** to focus the menu, or **Escape** to clear the search. Browsing keeps the currently open image in view until you choose another.
 
+Sample names ending in **Easy**, **Moderate**, or **Subtle** open in **Review** with a dashed box around the documented edit. The explanation tells you what to look for. Numbered boxes appear when the tool finds an area worth checking. Try `grass patch subtle` to find a person removal or `arena easy` to find an example that repeats traffic.
+
 | Sample | What to open |
 |---|---|
 | **Street traffic** and **City roofline** | **Review** shows matching crops from two places in the same photo. |
 | **Sky grain** | In **Review**, select **Grainier than nearby areas** and **Open noise tool**. |
 | **Mural JPEG history** | In **Forensics Studio**, select **ELA · JPEG A** at quality 80. The square on the mural responds more strongly than its surroundings. |
 
-![Searching for traffic, filtering verified demos, and opening Sky grain in Review.](docs/electron-demo/sample-library.gif)
+![Searching for easy and subtle edits, then opening traffic, grass, and sky examples in Review.](docs/electron-demo/sample-library.gif)
 
 [Sample list, sources, and test results](data/forensic-samples/README.md)
 

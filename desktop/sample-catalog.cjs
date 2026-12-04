@@ -22,10 +22,11 @@ function createSampleCatalog(projectDir) {
   const control = path.join(projectDir, 'outputs', 'control.jpg');
   const samples = new Map();
 
-  function add({ id, label, group, method, keywords = [] }, imagePath, referencePath) {
+  function add({ id, label, group, method, keywords = [], example }, imagePath, referencePath) {
     const category = methodGroups[method] ?? group;
-    const terms = [id, label, group, method, category, path.basename(imagePath), ...keywords].filter(Boolean);
-    samples.set(id, { id, label, group, category, terms, imagePath, referencePath });
+    const terms = [id, label, group, method, category, path.basename(imagePath),
+      example?.difficulty, ...keywords].filter(Boolean);
+    samples.set(id, { id, label, group, category, terms, imagePath, referencePath, example });
   }
 
   add({ id: 'edited', label: 'Controlled edit', group: singleImageGroup, method: 'Copy-move',
@@ -57,7 +58,8 @@ function createSampleCatalog(projectDir) {
   }
 
   const entries = [...samples.values()].sort((a, b) => groupOrder.indexOf(a.group) - groupOrder.indexOf(b.group));
-  const listing = entries.map(({ id, label, group, category, terms }) => ({ id, label, group, category, terms }));
+  const listing = entries.map(({ id, label, group, category, terms, example }) =>
+    ({ id, label, group, category, terms, difficulty: example?.difficulty }));
   return { samples, listing, availableLessons: practice.filter(({ id }) => samples.get(id)?.referencePath) };
 }
 

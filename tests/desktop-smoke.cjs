@@ -98,7 +98,7 @@ async function checkDesktop() {
   assert.equal(await evaluate('sample.options[1].textContent'), 'Street traffic · CG-072');
   assert.equal(await evaluate('lastResult'), undefined);
   await evaluate('sampleSearch.dispatchEvent(new KeyboardEvent("keydown", {key:"Enter"}))');
-  await wait(() => evaluate('lastResult?.name === "Im72_cm2.jpg" && !analyze.disabled'), 'sample selected by search');
+  await wait(() => evaluate('lastResult?.name === "Im72_cm2.jpg" && !analyze.disabled'), 'sample selected by search', 60000);
   assert.equal(await evaluate('sample.value'), 'cg-072');
   assert.ok(await evaluate('lastResult.duplicates.some(pair => pair.matches >= 12)'));
   await evaluate('sampleCategory.value = "Color and tone"; sampleCategory.dispatchEvent(new Event("change"))');
@@ -108,9 +108,36 @@ async function checkDesktop() {
   assert.ok(await evaluate('sample.options.length > 1'));
   await evaluate('sampleCategory.value = ""; sampleCategory.dispatchEvent(new Event("change"))');
   assert.equal(await evaluate('sample.value'), 'cg-072');
+  await evaluate('showWorkspace("comparison"); sampleSearch.focus(); sampleSearch.value = "grass patch subtle"; sampleSearch.dispatchEvent(new Event("input"))');
+  assert.equal(await evaluate('sample.options[1].value'), 'cg-028-cm1');
+  const hasEarlyPreview = await evaluate(`
+    new Promise((resolve) => {
+      const observer = new MutationObserver(() => {
+        if (byId('example-panel').hidden) return;
+        observer.disconnect();
+        clearTimeout(timer);
+        resolve(!lastResult && analysisPending && activeWorkspace === 'review'
+          && Boolean(gallery.querySelector('.example-mark')));
+      });
+      const timer = setTimeout(() => { observer.disconnect(); resolve(false); }, 5000);
+      observer.observe(byId('example-panel'), { attributes: true, attributeFilter: ['hidden'] });
+      sampleSearch.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    })
+  `);
+  assert.ok(hasEarlyPreview, 'Show the documented box while analysis runs');
+  await wait(() => evaluate('lastResult?.name === "Im28_cm1.jpg" && !analyze.disabled'), 'grass example', 60000);
+  assert.equal(await evaluate('hasSampleOriginal'), false);
+  assert.equal(await evaluate('reviewItems[selectedFinding]?.tool'), 'blocks');
+  assert.ok(await evaluate('!byId("review-weaker").hidden && byId("review-weaker").open'));
+  assert.ok(await evaluate('Boolean(gallery.querySelector(".example-mark") && gallery.querySelector(".review-markers"))'));
+  await evaluate('byId("example-tool").click()');
+  assert.equal(await evaluate('studioTool.value'), 'blocks');
+  assert.ok(await evaluate('byId("example-panel").hidden'));
+  await evaluate('sampleSearch.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape"}))');
   await evaluate('showWorkspace("review")');
   await evaluate('byId("start-sample").click()');
   await wait(() => evaluate('lastResult?.review.findings.some(finding => finding.agreement)'), 'copy-move review');
+  assert.ok(await evaluate('byId("example-panel").hidden && !gallery.querySelector(".example-mark")'));
   await wait(() => evaluate('!byId("review-crops").hidden'), 'marked close-ups');
   await evaluate('document.querySelector("[data-inspect-tool=reference]").click(); byId("reference-sample").click()');
   await wait(() => evaluate('referenceResult?.regions.length > 0'), 'reference analysis');

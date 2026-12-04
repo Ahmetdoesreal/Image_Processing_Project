@@ -2,6 +2,8 @@ const reviewList = byId('review-list');
 const weakerList = byId('review-weaker-list');
 const weakerDetails = byId('review-weaker');
 const reviewInspect = byId('review-inspect');
+const examplePanel = byId('example-panel');
+const exampleTool = byId('example-tool');
 
 let reviewedResult;
 let reviewItems = [];
@@ -10,7 +12,10 @@ let inspectionFinding;
 let cropRequest;
 
 function findingTitle(finding) {
-  if (finding.kind === 'repeat') return 'Repeated detail';
+  if (finding.kind === 'repeat') {
+    if (finding.agreement) return 'Repeated detail · Features and Blocks';
+    return `Repeated detail · ${finding.tool === 'blocks' ? 'Blocks' : 'Features'}`;
+  }
   return finding.direction === 'more' ? 'Grainier than nearby areas' : 'Smoother than nearby areas';
 }
 
@@ -24,6 +29,51 @@ function showFindingMarkers(figure, finding, index) {
   const caption = figure.querySelector('.metrics');
   caption.textContent = [caption.textContent, note].filter(Boolean).join(' ');
   figure.querySelector('.picture-content').append(marks);
+}
+
+function reviewPhoto(preview) {
+  const figure = panel('Input photo', preview);
+  if (!selectedExample) return figure;
+  const [x, y, width, height] = selectedExample.box;
+  const mark = document.createElement('div');
+  mark.className = 'example-mark';
+  mark.setAttribute('aria-hidden', 'true');
+  mark.style.left = `${x * 100}%`;
+  mark.style.top = `${y * 100}%`;
+  mark.style.width = `${width * 100}%`;
+  mark.style.height = `${height * 100}%`;
+  figure.querySelector('.picture-content').append(mark);
+  figure.querySelector('.metrics').textContent = 'Dashed box: verified edit region.';
+  return figure;
+}
+
+function renderExamplePanel(example, result) {
+  examplePanel.hidden = !example;
+  if (!example) return;
+  byId('example-title').textContent = example.title;
+  byId('example-difficulty').textContent = example.difficulty;
+  byId('example-explanation').textContent = example.explanation;
+  exampleTool.textContent = `Open ${studioTools.get(example.tool)[0]}`;
+  exampleTool.hidden = !result;
+}
+
+function exampleFindingIndex(example, findings) {
+  if (!example) return -1;
+  const [x, y, width, height] = example.box;
+  let bestIndex = -1;
+  let bestOverlap = 0.25;
+  for (const [index, finding] of findings.entries()) {
+    if (finding.tool !== example.tool) continue;
+    for (const [left, top, w, h] of finding.regions) {
+      const overlapWidth = Math.max(0, Math.min(x + width, left + w) - Math.max(x, left));
+      const overlapHeight = Math.max(0, Math.min(y + height, top + h) - Math.max(y, top));
+      const overlap = overlapWidth * overlapHeight / Math.min(width * height, w * h);
+      if (overlap <= bestOverlap) continue;
+      bestIndex = index;
+      bestOverlap = overlap;
+    }
+  }
+  return bestIndex;
 }
 
 async function drawReviewCrops(finding, index) {
@@ -62,11 +112,14 @@ function selectFinding(index) {
   for (const [i, button] of buttons.entries()) {
     button.setAttribute('aria-pressed', String(i === index));
   }
-  const source = panel('Input photo', reviewedResult.preview);
+  const source = reviewPhoto(reviewedResult.preview);
   showFindingMarkers(source, finding, index);
   gallery.replaceChildren(source);
   byId('review-detail').hidden = !finding;
-  if (!finding) return;
+  if (!finding) {
+    cropRequest = undefined;
+    return;
+  }
   drawReviewCrops(finding, index);
 
   if (finding.kind === 'repeat') {
@@ -102,12 +155,13 @@ function renderReview(result) {
   if (reviewedResult !== result) {
     reviewedResult = result;
     reviewItems = [...findings, ...weakerMatches];
-    selectedFinding = findings.length ? 0 : -1;
+    selectedFinding = exampleFindingIndex(selectedExample, reviewItems);
+    if (selectedFinding < 0 && findings.length) selectedFinding = 0;
     inspectionFinding = undefined;
     renderFindingList(reviewList, findings);
     renderFindingList(weakerList, weakerMatches, findings.length);
     weakerDetails.hidden = weakerMatches.length === 0;
-    weakerDetails.open = false;
+    weakerDetails.open = selectedFinding >= findings.length;
     byId('review-weaker-summary').textContent = `Weaker matches (${weakerMatches.length})`;
     byId('review-count').textContent = `${findings.length} ${findings.length === 1 ? 'finding' : 'findings'}`;
     byId('review-empty').hidden = findings.length > 0;
@@ -121,6 +175,12 @@ function renderReview(result) {
   }
   selectFinding(selectedFinding);
 }
+
+exampleTool.addEventListener('click', () => {
+  const finding = reviewItems[selectedFinding];
+  inspectionFinding = finding?.tool === selectedExample.tool ? { finding, index: selectedFinding } : undefined;
+  inspectWithTool(selectedExample.tool);
+});
 
 reviewInspect.addEventListener('click', () => {
   inspectionFinding = { finding: reviewItems[selectedFinding], index: selectedFinding };

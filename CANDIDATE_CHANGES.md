@@ -2,6 +2,8 @@
 
 This branch contains a [Jupyter demo](Image_Spatter_Demo.ipynb) and an [interactive desktop app](README.md#desktop-application) powered by one local Python engine.
 
+Verified sample lessons mark the documented edit as soon as a photo opens. The [sample guide](data/forensic-samples/README.md#single-image-demos) lists the cases, tools, and source credits.
+
 | Stage | Additions |
 |---|---|
 | Notebook integration · `a2d956d` | Added İrem’s six examples using the existing image assets and made the default sample portable. |

@@ -305,6 +305,11 @@ div.finding { display: flex; gap: 15px; align-items: center; justify-content: sp
 .review-mode .metrics { min-height: 0; }
 .review-mode .studio-detail { margin-top: 0; }
 .review-markers { opacity: 1; }
+.review-markers .region-mark { --region-color: #73e5c4; }
+.example-mark { position: absolute; border: 2px dashed #ffd083; box-shadow: 0 0 0 1px #152623; }
+#example-panel:not([hidden]) ~ #review-panel { margin-top: 12px; }
+#example-panel p { margin: 6px 0 10px; line-height: 1.5; }
+#example-difficulty { color: var(--muted); font-size: 13px; }
 #review-panel p { line-height: 1.5; overflow-wrap: anywhere; }
 .review-heading { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 5px 8px; }
 #review-count { color: #375f4f; font-size: 12px; font-variant-numeric: tabular-nums; }

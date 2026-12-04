@@ -16,6 +16,7 @@ const zoom = byId('zoom');
 const formatNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 
 let selectedName;
+let selectedExample;
 let activeWorkspace = 'review';
 let analysisPending = false;
 let hasSampleOriginal = false;
@@ -162,6 +163,7 @@ async function run(selectImage) {
       const selection = await selectImage();
       if (!selection) return;
       selectedName = selection.name;
+      selectedExample = selection.example;
       hasSampleOriginal = selection.hasReference;
       filename.textContent = selectedName;
       inspectionFinding = undefined;
@@ -178,7 +180,8 @@ async function run(selectImage) {
     lastResult = undefined;
     gallery.replaceChildren();
     clearFindings();
-    renderWorkspace();
+    if (selectImage && selectedExample && activeWorkspace !== 'review') showWorkspace('review');
+    else renderWorkspace();
     showStatus('Checking image details and file notes…');
     const result = await window.imageSpatter.analyze(qualities);
     analysisPending = false;

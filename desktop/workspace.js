@@ -19,6 +19,7 @@ function renderWorkspace() {
     return;
   }
   const result = lastResult;
+  const example = reviewing ? selectedExample : undefined;
   setStudioImage(result);
   byId('filename').closest('.inspection-top').hidden = !selectedName;
   byId('start-panel').hidden = Boolean(result) || analysisPending;
@@ -27,7 +28,7 @@ function renderWorkspace() {
   byId('opacity-controls').hidden = byId('overlay-label').hidden;
   byId('review-panel').hidden = !reviewing || !result;
   byId('studio-controls').closest('.inspection').classList.toggle('review-mode', reviewing);
-  viewport.closest('.studio-workarea').hidden = !result;
+  viewport.closest('.studio-workarea').hidden = !result && !example;
   byId('studio-controls').hidden = !studio || !result;
   save.textContent = studio ? 'Save ELA PNG' : 'Save PNG';
   gallery.classList.toggle('studio', studio);
@@ -36,6 +37,7 @@ function renderWorkspace() {
   gallery.classList.toggle('hide-duplicates', !studio && !duplicateToggle.checked);
   gallery.dataset.layout = studio ? (tool === 'spectrum' ? 'split' : studioLayout.value) : activeWorkspace;
   renderStudioControls(tool, result, studio);
+  renderExamplePanel(example, result);
 
   if (result) {
     gallery.style.setProperty('--image-ratio', result.width / result.height);
@@ -59,6 +61,10 @@ function renderWorkspace() {
       gallery.replaceChildren(source, ...maps);
       renderFindings(result, source.querySelector('.picture-content'));
     }
+  } else if (example) {
+    gallery.style.setProperty('--image-ratio', example.ratio);
+    gallery.classList.add('single-view');
+    gallery.replaceChildren(reviewPhoto(example.preview));
   }
   syncView();
 }

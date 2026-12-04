@@ -19,13 +19,13 @@ function updateSampleList() {
     words.every((word) => entry.searchText.includes(word)));
 
   const groups = new Map();
-  for (const { id, label, group } of matchingSamples) {
+  for (const { id, label, group, difficulty } of matchingSamples) {
     if (!groups.has(group)) {
       const options = document.createElement('optgroup');
       options.label = group;
       groups.set(group, options);
     }
-    groups.get(group).append(new Option(label, id));
+    groups.get(group).append(new Option(difficulty ? `${label} · ${difficulty}` : label, id));
   }
   const count = matchingSamples.length;
   sample.replaceChildren(new Option(count ? 'Choose a sample' : 'No matching samples', ''), ...groups.values());
@@ -42,7 +42,7 @@ function chooseSample(id) {
   return run(async () => {
     const selection = await window.imageSpatter.sample(id);
     setSelectedSample(id);
-    if (isPracticeActive()) showWorkspace('review');
+    if (!selection.example && isPracticeActive()) showWorkspace('review');
     return selection;
   });
 }

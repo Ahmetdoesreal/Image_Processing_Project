@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, nativeImage } = require('electron');
 const { execFile } = require('node:child_process');
 const { mkdtemp, rename, rm, stat, writeFile } = require('node:fs/promises');
 const path = require('node:path');
@@ -18,8 +18,19 @@ let window;
 let selectedImage;
 
 function selectImage(image) {
+  let example;
+  if (image.example) {
+    const photo = nativeImage.createFromPath(image.imagePath);
+    if (photo.isEmpty()) throw new Error('The example image could not be opened.');
+    const { width, height } = photo.getSize();
+    const scale = Math.min(1, 1000 / Math.max(width, height));
+    const preview = scale < 1
+      ? photo.resize({ width: Math.round(width * scale), height: Math.round(height * scale) })
+      : photo;
+    example = { ...image.example, title: image.label, ratio: width / height, preview: preview.toDataURL() };
+  }
   selectedImage = image;
-  return { name: path.basename(image.imagePath), hasReference: Boolean(image.referencePath) };
+  return { name: path.basename(image.imagePath), hasReference: Boolean(image.referencePath), example };
 }
 
 function checkSender(event) {
