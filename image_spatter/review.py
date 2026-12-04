@@ -4,9 +4,40 @@ import cv2
 import numpy as np
 
 from .previews import preview
-from .regions import same_region_pair
+from .regions import intersection_area, same_region_pair
 
 MIN_PRIORITY_FEATURES = 12
+MIN_BOX_COVERAGE = 0.6
+MAX_SHIFT_GAP = 0.015
+
+
+def _box_coverage(first, second):
+    smaller = min(first[2] * first[3], second[2] * second[3])
+    return intersection_area(first, second) / smaller
+
+
+def _box_shift(first, second):
+    return [(second[i] + second[i + 2] / 2) - (first[i] + first[i + 2] / 2)
+            for i in (0, 1)]
+
+
+def _aligned_block_pair(features, blocks):
+    if same_region_pair(features, blocks):
+        return max((blocks, blocks[::-1]), key=lambda candidate: sum(
+            intersection_area(a, b) for a, b in zip(features, candidate)
+        ))
+
+    # Blocks may find a small strip inside each broader feature box.
+    # Check both endpoints and the displacement before treating them as one repeat.
+    first, second = features
+    feature_shift = _box_shift(first, second)
+    for start, end in (blocks, blocks[::-1]):
+        if min(_box_coverage(first, start), _box_coverage(second, end)) < MIN_BOX_COVERAGE:
+            continue
+        block_shift = _box_shift(start, end)
+        if all(abs(a - b) <= MAX_SHIFT_GAP for a, b in zip(feature_shift, block_shift)):
+            return [start, end]
+    return None
 
 
 def _repeat_findings(features, blocks):
@@ -15,11 +46,17 @@ def _repeat_findings(features, blocks):
     used_blocks = set()
     for pair in features:
         regions = pair['regions']
-        agreeing = [i for i, block in enumerate(blocks) if same_region_pair(regions, block['regions'])]
-        used_blocks.update(agreeing)
+        block_regions = None
+        for i, block in enumerate(blocks):
+            aligned = _aligned_block_pair(regions, block['regions'])
+            if aligned:
+                used_blocks.add(i)
+                block_regions = block_regions or aligned
         finding = {'kind': 'repeat', 'tool': 'features', 'regions': regions,
-                   'agreement': bool(agreeing)}
-        if agreeing or pair['matches'] >= MIN_PRIORITY_FEATURES:
+                   'agreement': block_regions is not None}
+        if block_regions:
+            finding['blockRegions'] = block_regions
+        if block_regions or pair['matches'] >= MIN_PRIORITY_FEATURES:
             priority.append(finding)
         else:
             weaker.append(finding)

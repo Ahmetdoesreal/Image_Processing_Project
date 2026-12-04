@@ -4,6 +4,8 @@ This branch contains a [Jupyter demo](Image_Spatter_Demo.ipynb) and an [interact
 
 Verified sample lessons mark the documented edit as soon as a photo opens. The [sample guide](data/forensic-samples/README.md#single-image-demos) lists the cases, tools, and source credits.
 
+Review shows the original boxes from both copy-move tools when they find the same repeat. A narrow block match can now agree with larger feature boxes when the regions and the direction of the repeat line up.
+
 | Stage | Additions |
 |---|---|
 | Notebook integration · `a2d956d` | Added İrem’s six examples using the existing image assets and made the default sample portable. |

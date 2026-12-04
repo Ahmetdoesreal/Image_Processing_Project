@@ -2,6 +2,10 @@
 
 Open an image or choose **Try controlled edit**. **Review** marks areas worth a closer look and shows close-ups you can compare. The sample has a badge copied from the astronaut’s suit to the top-right corner.
 
+When Features and Blocks mark the same repeat, use **Show boxes from** to switch between their outlines and close-ups. Box A stays on the same side when you switch. Features can mark a broad area while Blocks finds a smaller strip within it.
+
+![Features and Blocks mark different parts of the same copied badge.](docs/electron-demo/compare-copy-move-tools.gif)
+
 ![Review shows copied areas and a grain change with close-ups. The demo also opens the difference map and keyboard guide.](docs/electron-demo/automatic-review.gif)
 
 ## Start with practice

@@ -139,6 +139,13 @@ async function checkDesktop() {
   await wait(() => evaluate('lastResult?.review.findings.some(finding => finding.agreement)'), 'copy-move review');
   assert.ok(await evaluate('byId("example-panel").hidden && !gallery.querySelector(".example-mark")'));
   await wait(() => evaluate('!byId("review-crops").hidden'), 'marked close-ups');
+  assert.ok(await evaluate('!byId("review-method-label").hidden && shownFinding().tool === "features"'));
+  await evaluate('reviewMethod.value = "blocks"; reviewMethod.dispatchEvent(new Event("change"))');
+  await wait(() => evaluate('!byId("review-crops").hidden && shownFinding().tool === "blocks"'), 'block close-ups');
+  assert.ok(await evaluate('shownFinding().regions === reviewItems[selectedFinding].blockRegions'));
+  await evaluate('byId("review-inspect").click()');
+  assert.equal(await evaluate('studioTool.value'), 'blocks');
+  await evaluate('showWorkspace("review")');
   await evaluate('document.querySelector("[data-inspect-tool=reference]").click(); byId("reference-sample").click()');
   await wait(() => evaluate('referenceResult?.regions.length > 0'), 'reference analysis');
   await evaluate('document.dispatchEvent(new KeyboardEvent("keydown", {code:"Digit3",ctrlKey:true,shiftKey:true}))');

@@ -325,6 +325,7 @@ div.finding { display: flex; gap: 15px; align-items: center; justify-content: sp
 .review-crops figcaption { padding: 5px 7px; font-size: 12px; }
 .review-crops canvas { width: 100%; height: auto; display: block; }
 #review-detail, #review-empty { margin-top: 10px; }
+#review-method-label { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 #review-panel :is(#review-detail, #review-notes) button { margin-top: 9px; }
 #review-notes, .review-reference { border-top: 1px solid var(--line); margin-top: 15px; padding-top: 12px; }
 #review-notes h3 { font-size: 14px; margin: 0; }

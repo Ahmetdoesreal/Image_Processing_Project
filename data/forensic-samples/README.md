@@ -72,3 +72,9 @@ Hilltop church is a useful example of the limits of single-file analysis. Both c
 - **Tennis return** uses a photograph by rickydiver78 (Richard Thorpe) and a Photoshop extraction example by Soerfm. The earlier file is the same-size Wikimedia version credited to Thorpe and adjusted by Soerfm for brightness, sharpness, and crop. Both downloaded files retain their source bytes, with shorter filenames for the app. [Earlier file, CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Caroline_Wozniacki_at_the_2006_Wimbledon_girls_final.jpg) · [Extraction example, CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:Carolinewozniacki2.png) · [CC BY-SA 2.0 terms](https://creativecommons.org/licenses/by-sa/2.0/) · [CC BY-SA 3.0 terms](https://creativecommons.org/licenses/by-sa/3.0/)
 
 The notebook uses resized previews and adds difference maps. The CG-1050 comparison is shared under CC BY 4.0 and the Tennis return comparison under CC BY-SA 3.0, with the image credits above.
+
+## Try a second copy-move example
+
+CoMoFoD 028 shows a patch of leaves and violet flowers repeated in the same photo. Open the edited PNG in Review and switch **Show boxes from** between Features and Blocks. In our check, Features matched 31 details across the two flower patches and Blocks matched 20 smaller patches inside that same repeat. Use the publisher’s mask afterward to check where the repeat is documented. [Edited photo](https://www.vcl.fer.hr/comofod/slike/028_F.png) · [Mask](https://www.vcl.fer.hr/comofod/slike/028_B.png)
+
+D. Tralić, I. Zupancic, S. Grgic and M. Grgic created CoMoFoD for academic and scientific research. The publisher hosts the files under its own release terms. [CoMoFoD dataset and citation](https://www.vcl.fer.hr/comofod/comofod.html) · [Release terms](https://www.vcl.fer.hr/comofod/release_agreemen.html)

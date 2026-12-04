@@ -2,6 +2,7 @@ const reviewList = byId('review-list');
 const weakerList = byId('review-weaker-list');
 const weakerDetails = byId('review-weaker');
 const reviewInspect = byId('review-inspect');
+const reviewMethod = byId('review-method');
 const examplePanel = byId('example-panel');
 const exampleTool = byId('example-tool');
 
@@ -105,9 +106,18 @@ async function drawReviewCrops(finding, index) {
   }
 }
 
+function shownFinding() {
+  const finding = reviewItems[selectedFinding];
+  if (reviewMethod.value === 'blocks' && finding?.blockRegions) {
+    return { ...finding, tool: 'blocks', regions: finding.blockRegions };
+  }
+  return finding;
+}
+
 function selectFinding(index) {
+  if (selectedFinding !== index) reviewMethod.value = 'features';
   selectedFinding = index;
-  const finding = reviewItems[index];
+  const finding = shownFinding();
   const buttons = [...reviewList.querySelectorAll('button'), ...weakerList.querySelectorAll('button')];
   for (const [i, button] of buttons.entries()) {
     button.setAttribute('aria-pressed', String(i === index));
@@ -120,13 +130,15 @@ function selectFinding(index) {
     cropRequest = undefined;
     return;
   }
+  byId('review-method-label').hidden = !finding.blockRegions;
   drawReviewCrops(finding, index);
 
   if (finding.kind === 'repeat') {
-    const method = finding.agreement ? 'Two matching tests found details in both boxes.'
-      : 'One matching test found similar details in both boxes.';
+    const methodName = finding.tool === 'blocks' ? 'Blocks' : 'Features';
+    const method = finding.agreement ? `Both tools marked this repeat. These boxes show the ${methodName} result.`
+      : `${methodName} found similar details in both boxes.`;
     byId('review-explanation').textContent = `${method} Compare the shapes and texture in both areas. Windows, logos and other natural repeats can look alike.`;
-    reviewInspect.textContent = 'Open copy-move tool';
+    reviewInspect.textContent = `Open ${methodName} tool`;
   } else {
     const difference = finding.direction === 'more' ? 'more fine variation' : 'less fine variation';
     byId('review-explanation').textContent = `This area has ${difference} than nearby areas of similar brightness. Compare it with the surrounding surface. Focus and texture can change the pattern.`;
@@ -155,6 +167,7 @@ function renderReview(result) {
   if (reviewedResult !== result) {
     reviewedResult = result;
     reviewItems = [...findings, ...weakerMatches];
+    reviewMethod.value = 'features';
     selectedFinding = exampleFindingIndex(selectedExample, reviewItems);
     if (selectedFinding < 0 && findings.length) selectedFinding = 0;
     inspectionFinding = undefined;
@@ -177,12 +190,14 @@ function renderReview(result) {
 }
 
 exampleTool.addEventListener('click', () => {
-  const finding = reviewItems[selectedFinding];
+  const finding = shownFinding();
   inspectionFinding = finding?.tool === selectedExample.tool ? { finding, index: selectedFinding } : undefined;
   inspectWithTool(selectedExample.tool);
 });
 
+reviewMethod.addEventListener('change', () => selectFinding(selectedFinding));
+
 reviewInspect.addEventListener('click', () => {
-  inspectionFinding = { finding: reviewItems[selectedFinding], index: selectedFinding };
+  inspectionFinding = { finding: shownFinding(), index: selectedFinding };
   inspectWithTool(inspectionFinding.finding.tool);
 });

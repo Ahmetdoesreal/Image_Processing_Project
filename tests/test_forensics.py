@@ -101,6 +101,21 @@ class ReviewTests(unittest.TestCase):
         self.assertEqual(finding["kind"], "repeat")
         self.assertTrue(finding["agreement"])
         self.assertEqual(finding["regions"], edited["duplicates"][0]["regions"])
+        self.assertCountEqual(finding["blockRegions"], edited["blockClones"][0]["regions"])
+
+    def test_agreement_accepts_a_small_shared_patch_with_the_same_shift(self):
+        image = np.zeros((192, 288, 3), np.uint8)
+        feature = {"regions": [[0.1, 0.2, 0.2, 0.2], [0.6, 0.4, 0.2, 0.2]], "matches": 11}
+        block = {"regions": [[0.65, 0.45, 0.04, 0.04], [0.15, 0.25, 0.04, 0.04]], "matches": 20}
+        unrelated = {"regions": [[0.65, 0.51, 0.04, 0.04], [0.15, 0.23, 0.04, 0.04]], "matches": 18}
+        nearby = {"regions": [[0.42, 0.45, 0.04, 0.04], [0.06, 0.25, 0.04, 0.04]], "matches": 17}
+        report = review_signals(image, [feature], [unrelated, block, nearby],
+                                {"fields": []}, noise_map(image))
+        finding, = report["findings"]
+        self.assertTrue(finding["agreement"])
+        self.assertEqual(finding["blockRegions"], block["regions"][::-1])
+        self.assertEqual([match["regions"] for match in report["weakerMatches"]],
+                         [unrelated["regions"], nearby["regions"]])
 
 
 class MetadataTests(unittest.TestCase):
