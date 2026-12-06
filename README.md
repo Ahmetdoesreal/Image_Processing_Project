@@ -19,6 +19,10 @@ Install Python 3.10 or newer with `venv` and Node.js 22.12 or newer with npm. Py
 
 The first launch needs internet access. The launcher uses a configured environment or installs Python packages into a local `.venv`, installs the pinned Electron build for the current platform, and opens the app. Later launches use the installed packages. Set `IMAGE_SPATTER_PYTHON` to the absolute path of a prepared interpreter to choose an environment. When moving the project between computers, copy the source files and let the launcher recreate `.venv` and `desktop/node_modules` on the destination.
 
+### Supported images
+
+Open JPEG, PNG, WebP, AVIF, BMP or TIFF files up to 24 megapixels. 16-bit and floating-point grayscale images are scaled to the 8-bit range so their full tonal range stays visible. Transparent areas are placed on white. The summary line under the image names any such conversion, and so do saved comparison PNGs and the notebook.
+
 ### Learn what to look for
 
 Select **Start practice** and begin with the astronaut badge. Each practice photo opens with an outline and a short explanation. Select **Open in Review** to see the photo and three results together. Features and Blocks show the same repeated area. ELA makes the JPEG difference visible. [Practice walkthrough](STUDIO_GUIDE.md#start-with-practice)

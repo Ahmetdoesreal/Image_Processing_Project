@@ -38,7 +38,9 @@ async function comparisonPng(result, opacity, scaleMax = 20) {
   context.fillStyle = '#aab6c8';
   context.font = '16px system-ui, sans-serif';
   const view = opacity < 1 ? ` · Overlay at ${Math.round(opacity * 100)}%` : '';
-  context.fillText(`${result.format} · ${result.width} × ${result.height} pixels${view}`, padding, 66);
+  const notes = (result.decodeNotes || []).map((note) => ` · ${note}`).join('');
+  context.fillText(`${result.format} · ${result.width} × ${result.height} pixels${notes}${view}`, padding, 66,
+    canvas.width - 2 * padding);
 
   for (const [index, image] of images.entries()) {
     // Panel zero is the input. Results start in the second panel.

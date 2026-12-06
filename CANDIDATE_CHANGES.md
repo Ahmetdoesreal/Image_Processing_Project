@@ -28,6 +28,7 @@ The example panel can zoom to the documented edit. A second ELA color scale make
 | Automatic review and Colab | Added a dedicated Review workspace with marked regions, matching close-ups, file notes, direct access to individual tools, a persistent side rail, and a keyboard guide. The main notebook uses the same analysis with a manual image or Colab upload. [Desktop guide](STUDIO_GUIDE.md) · [Colab guide](COLAB.md) |
 | Windows and macOS launchers | Added one-command startup for Windows, a Finder launcher for macOS, and shared setup for Electron and Jupyter. Updated macOS shortcuts to avoid the system screenshot keys. [Launch commands](README.md#desktop-application) |
 | Course tools | Added gamma and histogram equalization, manual and automatic brightness masks, and a Fourier spectrum. The notebook uses the same Python functions and includes a repeatable stripe example. [Course tools guide](STUDIO_GUIDE.md#course-tools) |
+| High bit depth | 16-bit and floating-point grayscale images keep their tonal range instead of decoding almost white. Review, saved comparisons, and the notebook name each conversion. The Colab setup can fetch a chosen branch. |
 
 ## Snapshot from the shared-engine milestone
 

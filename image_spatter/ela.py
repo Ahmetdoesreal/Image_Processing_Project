@@ -37,6 +37,16 @@ def byte_grayscale(image):
     return Image.fromarray(np.rint(np.clip(values, 0, 255)).astype(np.uint8), "L")
 
 
+def decode_notes(source):
+    """Describe conversions that change how the input is shown and analyzed."""
+    notes = []
+    if source.mode.startswith("I;16") or source.mode in {"I", "F"}:
+        notes.append("High bit depth scaled to 8 bits")
+    if "A" in source.getbands() or "transparency" in source.info:
+        notes.append("Transparent areas placed on white")
+    return notes
+
+
 def oriented_rgb(source, *, require_byte_mode=False):
     """Return oriented RGB pixels and whether transparency was flattened."""
     image = ImageOps.exif_transpose(source)

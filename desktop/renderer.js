@@ -144,7 +144,8 @@ function errorText(error) {
 
 function resultSummary(result) {
   const conversion = result.format === 'JPEG' ? '' : ' · Differences after conversion to JPEG';
-  return `${result.format} · ${result.width} × ${result.height} pixels${conversion}`;
+  const notes = (result.decodeNotes || []).map((note) => ` · ${note}`).join('');
+  return `${result.format} · ${result.width} × ${result.height} pixels${notes}${conversion}`;
 }
 
 function panel(title, original, result) {

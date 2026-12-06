@@ -8,7 +8,7 @@ from PIL import Image, PngImagePlugin
 
 from image_spatter.__main__ import analyze
 from image_spatter.duplicates import detect_duplicates
-from image_spatter.ela import read_image
+from image_spatter.ela import decode_notes, read_image
 from image_spatter.metadata import MAX_FIELDS, read_metadata
 from image_spatter.noise import NOISE_DISPLAY_MAX, noise_map
 from image_spatter.review import review_signals
@@ -245,3 +245,14 @@ class HighBitDepthTests(unittest.TestCase):
         gray = np.arange(256, dtype=np.uint8).reshape(16, 16)
         pixels = self.decode(Image.fromarray(gray), ".png")
         np.testing.assert_array_equal(pixels[..., 1], gray)
+
+    def test_conversion_notes_reach_the_report(self):
+        with tempfile.TemporaryDirectory() as folder:
+            deep = Path(folder) / "deep.png"
+            Image.fromarray(np.full((48, 48), 40000, np.uint16)).save(deep)
+            clear = Path(folder) / "clear.png"
+            Image.new("RGBA", (48, 48), (10, 20, 30, 0)).save(clear)
+            with Image.open(deep) as image:
+                self.assertEqual(decode_notes(image), ["High bit depth scaled to 8 bits"])
+            self.assertEqual(analyze(clear, (80, 95))["decodeNotes"], ["Transparent areas placed on white"])
+            self.assertEqual(analyze(ROOT / "outputs/control.jpg", (80, 95))["decodeNotes"], [])

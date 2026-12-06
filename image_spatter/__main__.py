@@ -12,7 +12,7 @@ from PIL import Image
 
 from .block_clones import detect_block_duplicates
 from .duplicates import detect_duplicates
-from .ela import decode_image, ela_channel_sum, example_ela_levels
+from .ela import decode_image, decode_notes, ela_channel_sum, example_ela_levels
 from .metadata import read_metadata
 from .noise import NOISE_DISPLAY_MAX, noise_map
 from .previews import color_heatmap, png_data, preview
@@ -36,6 +36,7 @@ def noise_preview(values):
 def analyze(path, qualities, example_regions=None):
     with Image.open(path) as source:
         source_format = source.format
+        notes = decode_notes(source)
         image = decode_image(source)
         metadata = read_metadata(source)
     height, width = image.shape[:2]
@@ -70,6 +71,7 @@ def analyze(path, qualities, example_regions=None):
         "format": source_format,
         "width": width,
         "height": height,
+        "decodeNotes": notes,
         "preview": png_data(preview(image)),
         "results": results,
         "duplicates": features,
