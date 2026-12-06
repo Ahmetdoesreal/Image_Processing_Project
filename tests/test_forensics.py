@@ -9,7 +9,7 @@ from PIL import Image, PngImagePlugin
 from image_spatter.__main__ import analyze
 from image_spatter.duplicates import detect_duplicates
 from image_spatter.ela import read_image
-from image_spatter.metadata import read_metadata
+from image_spatter.metadata import MAX_FIELDS, read_metadata
 from image_spatter.noise import NOISE_DISPLAY_MAX, noise_map
 from image_spatter.review import review_signals
 
@@ -195,3 +195,53 @@ class MetadataTests(unittest.TestCase):
             self.assertEqual(flags["GIMP 3"], "Known editor")
             self.assertEqual(flags["saved"], "Save history")
             self.assertEqual(flags["cropped"], "Edit history")
+
+    def test_truncation_warning_only_when_fields_are_omitted(self):
+        def warnings_for(count):
+            info = PngImagePlugin.PngInfo()
+            for i in range(count):
+                info.add_text(f"Field {i:03d}", "value")
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "fields.png"
+                Image.new("RGB", (8, 8)).save(path, pnginfo=info)
+                with Image.open(path) as image:
+                    image.load()
+                    return read_metadata(image)
+
+        exact = warnings_for(MAX_FIELDS)
+        self.assertEqual(len(exact["fields"]), MAX_FIELDS)
+        self.assertEqual(exact["warnings"], [])
+        over = warnings_for(MAX_FIELDS + 1)
+        self.assertEqual(len(over["fields"]), MAX_FIELDS)
+        self.assertEqual(over["warnings"], [f"Only the first {MAX_FIELDS} metadata fields are displayed."])
+
+
+class HighBitDepthTests(unittest.TestCase):
+    def decode(self, image, suffix):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / f"image{suffix}"
+            image.save(path)
+            pixels, _ = read_image(path)
+        return pixels
+
+    def test_16_bit_grayscale_png_keeps_its_tonal_range(self):
+        ramp = np.tile(np.linspace(0, 65535, 256).astype(np.uint16), (4, 1))
+        pixels = self.decode(Image.fromarray(ramp), ".png")
+        # Pillow's own conversion clips at 255, which would turn almost every pixel white.
+        self.assertEqual(pixels.dtype, np.uint8)
+        np.testing.assert_array_equal(pixels[0, :, 0], np.arange(256))
+        np.testing.assert_array_equal(pixels[..., 0], pixels[..., 2])
+
+    def test_floating_point_tiff_scales_normalized_and_wide_values(self):
+        normalized = np.tile(np.linspace(0, 1, 256, dtype=np.float32), (4, 1))
+        pixels = self.decode(Image.fromarray(normalized, "F"), ".tif")
+        np.testing.assert_array_equal(pixels[0, :, 0], np.arange(256))
+
+        wide = np.tile(np.linspace(-1000, 1000, 256, dtype=np.float32), (4, 1))
+        pixels = self.decode(Image.fromarray(wide, "F"), ".tif")
+        self.assertEqual((pixels.min(), pixels.max()), (0, 255))
+
+    def test_8_bit_images_decode_unchanged(self):
+        gray = np.arange(256, dtype=np.uint8).reshape(16, 16)
+        pixels = self.decode(Image.fromarray(gray), ".png")
+        np.testing.assert_array_equal(pixels[..., 1], gray)

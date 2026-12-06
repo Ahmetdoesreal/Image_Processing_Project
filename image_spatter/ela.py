@@ -13,11 +13,36 @@ def check_image_size(source):
         raise ValueError("Choose an image no larger than 24 megapixels.")
 
 
+def byte_grayscale(image):
+    """Scale 16-bit and floating-point grayscale to 0-255 instead of clipping it.
+
+    Pillow's own conversion clips these modes at 255, so a 16-bit PNG or TIFF
+    would otherwise decode as an almost white image.
+    """
+    if image.mode.startswith("I;16"):
+        values = np.asarray(image, dtype=np.float64) / 257
+    elif image.mode in {"I", "F"}:
+        values = np.asarray(image, dtype=np.float64)
+        finite = values[np.isfinite(values)]
+        low, high = (finite.min(), finite.max()) if finite.size else (0.0, 0.0)
+        if image.mode == "F" and low >= 0 and high <= 1:
+            values = values * 255  # Normalized floating-point brightness.
+        elif low >= 0 and high <= 65535 and high > 255:
+            values = values / 257  # 16-bit values stored in a 32-bit mode.
+        elif low < 0 or high > 65535:
+            values = (values - low) * (255 / (high - low)) if high > low else values * 0
+        values = np.nan_to_num(values, nan=0, posinf=255, neginf=0)
+    else:
+        return image
+    return Image.fromarray(np.rint(np.clip(values, 0, 255)).astype(np.uint8), "L")
+
+
 def oriented_rgb(source, *, require_byte_mode=False):
     """Return oriented RGB pixels and whether transparency was flattened."""
     image = ImageOps.exif_transpose(source)
     if require_byte_mode and image.mode not in BYTE_MODES:
         raise ValueError("Use an 8-bit image.")
+    image = byte_grayscale(image)
     transparent = "A" in image.getbands() or "transparency" in image.info
     if transparent:
         rgba = image.convert("RGBA")

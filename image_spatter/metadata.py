@@ -70,9 +70,13 @@ def read_metadata(image):
     """Read EXIF, GPS, PNG text, and supported XMP fields from an open Pillow image."""
     rows = []
     warnings = []
+    omitted = 0
 
     def add(source, key, value, ancestry=()):
-        if len(rows) < MAX_FIELDS:
+        nonlocal omitted
+        if len(rows) >= MAX_FIELDS:
+            omitted += 1
+        else:
             full_key = str(key)
             rows.append({
                 "source": source,
@@ -107,7 +111,8 @@ def read_metadata(image):
 
     def xmp_rows(node, key="", depth=0, ancestry=()):
         # XMP groups related fields in nested dictionaries and lists.
-        if depth > 8 or len(rows) == MAX_FIELDS:
+        # Stop once a field has been left out: the warning is already certain.
+        if depth > 8 or omitted:
             return
         if isinstance(node, dict):
             for field, value in node.items():
@@ -130,6 +135,6 @@ def read_metadata(image):
         return flag_rank, row["source"], row["name"]
 
     rows.sort(key=field_order)
-    if len(rows) == MAX_FIELDS:
+    if omitted:
         warnings.append(f"Only the first {MAX_FIELDS} metadata fields are displayed.")
     return {"fields": rows, "warnings": warnings}
