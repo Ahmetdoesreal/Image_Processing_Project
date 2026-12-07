@@ -2,10 +2,12 @@
 
 Image Spatter is a local image-inspection project. It compares JPEG recompression differences, highlights possible repeated regions, maps local noise variation, and shows metadata clues about capture and editing.
 
-- **Jupyter demo** · [Run the notebook](Image_Spatter_Demo.ipynb) to review your own photo or follow the ELA calculation. [Open in Google Colab](https://colab.research.google.com/github/Ahmetdoesreal/Image_Processing_Project/blob/main-candidate/Image_Spatter_Demo.ipynb)
+- **Jupyter demo** · [Run the notebook](Image_Spatter_Demo.ipynb) to review your own photo or follow the ELA calculation. [Open in Google Colab](https://colab.research.google.com/github/Ahmetdoesreal/Image_Processing_Project/blob/academic-submission/Image_Spatter_Demo.ipynb)
 - **Interactive desktop app** · Open an image in **Review** for automatic findings. Open the matching inspection tool or compare with an earlier copy.
 
 **[Desktop guide and GIFs](STUDIO_GUIDE.md)** · [Google Colab setup](COLAB.md) · [ELA comparison GIF walkthrough](ELECTRON_DEMO.md) · [Candidate changes](CANDIDATE_CHANGES.md)
+
+[Final report and class presentation](#reports-and-teaching-materials)
 
 ## Desktop application
 
@@ -89,8 +91,10 @@ The optional Studio tools follow the same pattern. Read the [Python analysis too
 
 | Resource | Contents |
 |---|---|
+| [Final project report](academic/final/Image_Spatter_Project_Report.docx) | Methods, evaluation, discussion and conclusions |
+| [Class presentation (PowerPoint)](academic/final/Image_Spatter_Sunum.pptx) and [PDF](academic/final/Image_Spatter_Sunum.pdf) | 21 slides with nine tools and live demo steps. The PowerPoint includes speaker notes. |
 | [Technical report](academic/REPORT.md) and [evaluation data](academic/evaluation.csv) | Controlled academic ELA experiment and measured quality comparison |
-| [Class presentation](academic/presentation.html) | Offline slides with keyboard navigation |
+| [V1 class presentation](academic/presentation.html) | Offline slides with keyboard navigation |
 | [Guided ELA notebook (revision 2)](Image_Spatter_Demo_V2_Anlatimli.ipynb) | Narrated version of the notebook experiment with its own output directory |
 | [V3 HTML demo](Image_Spatter_V3_Sade_Anlatim.html) | Standalone visual explanation with quality and opacity controls |
 | [V1 project overview](Image_Spatter_V1_Proje_Anlatimi.ipynb) | Original scope, architecture, schedule, and presentation notes |

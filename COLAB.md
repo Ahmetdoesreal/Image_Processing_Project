@@ -1,6 +1,6 @@
 # Run Image Spatter in Google Colab
 
-[Open the Image Spatter notebook in Colab](https://colab.research.google.com/github/Ahmetdoesreal/Image_Processing_Project/blob/main-candidate/Image_Spatter_Demo.ipynb) or [download the notebook file](https://raw.githubusercontent.com/Ahmetdoesreal/Image_Processing_Project/main-candidate/Image_Spatter_Demo.ipynb).
+[Open the Image Spatter notebook in Colab](https://colab.research.google.com/github/Ahmetdoesreal/Image_Processing_Project/blob/academic-submission/Image_Spatter_Demo.ipynb) or [download the notebook file](https://raw.githubusercontent.com/Ahmetdoesreal/Image_Processing_Project/academic-submission/Image_Spatter_Demo.ipynb).
 
 1. If you downloaded the `.ipynb`, open [Colab](https://colab.research.google.com/) and choose **File → Upload notebook**. Select `Image_Spatter_Demo.ipynb`.
 2. Click **Connect** and choose **Runtime → Run all** to run the astronaut demo. The first cell downloads the engine, the 100 teaching images, and the other files used by the notebook from the public GitHub branch. A CPU runtime is enough.
