@@ -118,7 +118,9 @@ def read_metadata(image):
             for field, value in node.items():
                 xmp_rows(value, field, depth + 1, (*ancestry, _field_name(key)))
         elif isinstance(node, list):
-            for value in node[:MAX_FIELDS]:
+            for value in node:
+                if omitted:
+                    break
                 xmp_rows(value, key, depth + 1, ancestry)
         elif key not in {"about", "xmlns", "xmptk"}:
             add("XMP", key, node, ancestry)

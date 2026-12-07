@@ -215,6 +215,30 @@ class MetadataTests(unittest.TestCase):
         self.assertEqual(len(over["fields"]), MAX_FIELDS)
         self.assertEqual(over["warnings"], [f"Only the first {MAX_FIELDS} metadata fields are displayed."])
 
+    def test_xmp_list_warns_only_when_an_item_is_left_out(self):
+        def read_list(count):
+            items = "".join(f"<rdf:li>item {i}</rdf:li>" for i in range(count))
+            packet = ('<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF '
+                      'xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
+                      '<rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/">'
+                      f'<dc:subject><rdf:Bag>{items}</rdf:Bag></dc:subject>'
+                      '</rdf:Description></rdf:RDF></x:xmpmeta>')
+            info = PngImagePlugin.PngInfo()
+            info.add_itxt("XML:com.adobe.xmp", packet)
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / "list.png"
+                Image.new("RGB", (8, 8)).save(path, pnginfo=info)
+                with Image.open(path) as image:
+                    image.load()
+                    return read_metadata(image)
+
+        exact = read_list(MAX_FIELDS)
+        self.assertEqual(len(exact["fields"]), MAX_FIELDS)
+        self.assertEqual(exact["warnings"], [])
+        over = read_list(MAX_FIELDS + 1)
+        self.assertEqual(len(over["fields"]), MAX_FIELDS)
+        self.assertEqual(over["warnings"], [f"Only the first {MAX_FIELDS} metadata fields are displayed."])
+
 
 class HighBitDepthTests(unittest.TestCase):
     def decode(self, image, suffix):
@@ -240,6 +264,24 @@ class HighBitDepthTests(unittest.TestCase):
         wide = np.tile(np.linspace(-1000, 1000, 256, dtype=np.float32), (4, 1))
         pixels = self.decode(Image.fromarray(wide, "F"), ".tif")
         self.assertEqual((pixels.min(), pixels.max()), (0, 255))
+
+    def test_floating_point_tiff_spreads_other_ranges(self):
+        values = np.tile(np.linspace(10, 1000, 256, dtype=np.float32), (4, 1))
+        pixels = self.decode(Image.fromarray(values, "F"), ".tif")
+        self.assertEqual((pixels.min(), pixels.max()), (0, 255))
+
+    def test_transparent_16_bit_key_becomes_white_only_for_that_value(self):
+        gray = np.full((4, 4), 30000, np.uint16)
+        gray[0, 0] = 1234  # Transparent key.
+        gray[0, 1] = 1240  # Opaque; rounds to the same 8-bit grey as the key.
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "key.png"
+            Image.fromarray(gray).save(path, transparency=1234)
+            pixels, _ = read_image(path)
+            with Image.open(path) as image:
+                self.assertIn("Transparent areas placed on white", decode_notes(image))
+        np.testing.assert_array_equal(pixels[0, 0], [255, 255, 255])
+        np.testing.assert_array_equal(pixels[0, 1], [5, 5, 5])
 
     def test_8_bit_images_decode_unchanged(self):
         gray = np.arange(256, dtype=np.uint8).reshape(16, 16)

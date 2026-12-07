@@ -17,24 +17,33 @@ def byte_grayscale(image):
     """Scale 16-bit and floating-point grayscale to 0-255 instead of clipping it.
 
     Pillow's own conversion clips these modes at 255, so a 16-bit PNG or TIFF
-    would otherwise decode as an almost white image.
+    would otherwise decode as an almost white image. A transparent grey key
+    (PNG tRNS) is turned into an alpha band before scaling, so that only that
+    exact value becomes transparent, not every value that rounds to the same byte.
     """
-    if image.mode.startswith("I;16"):
-        values = np.asarray(image, dtype=np.float64) / 257
-    elif image.mode in {"I", "F"}:
-        values = np.asarray(image, dtype=np.float64)
-        finite = values[np.isfinite(values)]
-        low, high = (finite.min(), finite.max()) if finite.size else (0.0, 0.0)
-        if image.mode == "F" and low >= 0 and high <= 1:
-            values = values * 255  # Normalized floating-point brightness.
-        elif low >= 0 and high <= 65535 and high > 255:
-            values = values / 257  # 16-bit values stored in a 32-bit mode.
-        elif low < 0 or high > 65535:
-            values = (values - low) * (255 / (high - low)) if high > low else values * 0
-        values = np.nan_to_num(values, nan=0, posinf=255, neginf=0)
-    else:
+    if not (image.mode.startswith("I;16") or image.mode in {"I", "F"}):
         return image
-    return Image.fromarray(np.rint(np.clip(values, 0, 255)).astype(np.uint8), "L")
+    raw = np.asarray(image, dtype=np.float64)
+    finite = raw[np.isfinite(raw)]
+    low, high = (finite.min(), finite.max()) if finite.size else (0.0, 0.0)
+    if image.mode.startswith("I;16"):
+        values = raw / 257
+    elif image.mode == "F" and low >= 0 and high <= 1:
+        values = raw * 255  # Normalized floating-point brightness.
+    elif low >= 0 and high <= 255:
+        values = raw  # Already in byte range.
+    elif image.mode == "I" and low >= 0 and high <= 65535:
+        values = raw / 257  # 16-bit values stored in a 32-bit mode.
+    else:
+        # Other ranges (for example floats from 10 to 1000): stretch to 0-255.
+        values = (raw - low) * (255 / (high - low)) if high > low else raw * 0
+    values = np.nan_to_num(values, nan=0, posinf=255, neginf=0)
+    gray = Image.fromarray(np.rint(np.clip(values, 0, 255)).astype(np.uint8), "L")
+    key = image.info.get("transparency")
+    if isinstance(key, (int, float)) and not isinstance(key, bool):
+        alpha = np.where(raw == key, 0, 255).astype(np.uint8)
+        return Image.merge("LA", (gray, Image.fromarray(alpha, "L")))
+    return gray
 
 
 def decode_notes(source):
